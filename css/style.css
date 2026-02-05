@@ -29,10 +29,10 @@
     --neo-cream: #f5f0e8;
     
     /* Accent Colors - Modify these for different themes */
-    --neo-primary: #ff5722;
-    --neo-primary-dark: #e64a19;
+    --neo-primary: #22c55e;
+    --neo-primary-dark: #16a34a;
     --neo-secondary: #2196f3;
-    --neo-accent: #ffeb3b;
+    --neo-accent: #bbf7d0;
     --neo-accent-alt: #4caf50;
     
     /* Neutral Colors */
@@ -206,7 +206,8 @@ a:hover {
     min-height: 100vh;
     display: flex;
     align-items: center;
-    padding: var(--neo-space-xxl) 0;
+    padding: var(--neo-space-md) 0;
+    padding-top: 0;
     background: linear-gradient(135deg, var(--neo-cream) 0%, var(--neo-white) 100%);
     position: relative;
     overflow: hidden;
@@ -404,74 +405,45 @@ a:hover {
 /* ============================================
    6. SKILLS SECTION
    ============================================ */
-.neo-skill-card {
-    background-color: var(--neo-white);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    padding: var(--neo-space-xl);
-    height: 100%;
-    transition: var(--neo-transition-normal);
-    position: relative;
-    overflow: hidden;
-}
-
-.neo-skill-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 6px;
-    background-color: var(--neo-primary);
-}
-
-.neo-skill-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 0 var(--neo-shadow-color);
-}
-
-.neo-skill-icon {
-    width: 60px;
-    height: 60px;
-    background-color: var(--neo-accent);
-    border: var(--neo-border-width) solid var(--neo-border-color);
+/* Skills Tags Container */
+.neo-skills-grid {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: var(--neo-space-lg);
+    flex-wrap: wrap;
+    gap: var(--neo-space-sm);
 }
 
-.neo-skill-icon i {
-    font-size: 1.75rem;
-    color: var(--neo-black);
-}
-
-.neo-skill-title {
-    font-size: 1.25rem;
-    font-weight: 700;
+/* Small Tag-like Skill Cards */
+.neo-skill-tag {
+    display: inline-block;
+    font-family: var(--neo-font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: var(--neo-space-sm) var(--neo-space-md);
+    background-color: var(--neo-white);
+    border: 2px solid var(--neo-border-color);
+    box-shadow: 3px 3px 0 var(--neo-shadow-color);
+    transition: var(--neo-transition-fast);
     text-transform: uppercase;
-    margin-bottom: var(--neo-space-md);
+    letter-spacing: 0.02em;
 }
 
+.neo-skill-tag:hover {
+    background-color: var(--neo-primary);
+    color: var(--neo-white);
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
+}
+
+.neo-skill-tag--highlight {
+    background-color: var(--neo-accent);
+}
+
+/* Legacy support - hide old skill card elements */
+.neo-skill-card,
+.neo-skill-icon,
+.neo-skill-title,
 .neo-skill-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.neo-skill-list li {
-    font-size: 0.95rem;
-    padding: var(--neo-space-sm) 0;
-    color: var(--neo-gray-700);
-    position: relative;
-    padding-left: var(--neo-space-lg);
-}
-
-.neo-skill-list li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
-    color: var(--neo-primary);
-    font-weight: bold;
+    display: none;
 }
 
 /* ============================================
@@ -577,35 +549,44 @@ a:hover {
    8. CONTACT & FORMS
    ============================================ */
 .neo-contact-links {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: var(--neo-space-md);
     margin-top: var(--neo-space-xl);
 }
 
 .neo-contact-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--neo-space-md);
-    padding: var(--neo-space-md);
-    background-color: var(--neo-gray-100);
+    justify-content: center;
+    gap: var(--neo-space-sm);
+    padding: var(--neo-space-xl) var(--neo-space-lg);
+    background-color: var(--neo-white);
     border: var(--neo-border-width) solid var(--neo-border-color);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
     color: var(--neo-black);
     transition: var(--neo-transition-normal);
+    text-align: center;
 }
 
 .neo-contact-item:hover {
-    background-color: var(--neo-accent);
-    transform: translateX(5px);
-    color: var(--neo-black);
+    background-color: var(--neo-primary);
+    color: var(--neo-white);
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
 }
 
 .neo-contact-item i {
-    font-size: 1.5rem;
+    font-size: 2rem;
 }
 
 .neo-contact-item span {
+    font-family: var(--neo-font-mono);
+    font-size: 0.85rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 /* Forms */
