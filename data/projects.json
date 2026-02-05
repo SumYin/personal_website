@@ -70,13 +70,6 @@
       "alt": "LRS Beach1"
     },
     {
-      "id": "stem-racing-1",
-      "title": "Stem Racing",
-      "category": "cgi",
-      "image": "images/lrs (1).png",
-      "alt": "LRS Planet"
-    },
-    {
       "id": "stem-racing-2",
       "title": "Stem Racing",
       "category": "cgi",
@@ -145,6 +138,14 @@
       "category": "cgi",
       "image": "images/juno.png",
       "alt": "juno"
+    },
+    {
+      "id": "unit2-0",
+      "title": "Unit2",
+      "category": "cgi",
+      "image": "images/unit2.jpg",
+      "alt": "unit2",
+      "behance": "https://www.behance.net/gallery/243617699/Boss-Fight-Challenge-Asuka-and-Unit-02?platform=direct"
     }
   ]
 }
