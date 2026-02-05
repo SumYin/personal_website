@@ -208,6 +208,7 @@ a:hover {
     align-items: center;
     padding: var(--neo-space-md) 0;
     padding-top: 0;
+    margin-top: -60px;
     background: linear-gradient(135deg, var(--neo-cream) 0%, var(--neo-white) 100%);
     position: relative;
     overflow: hidden;
@@ -378,6 +379,7 @@ a:hover {
 
 .neo-text-large {
     font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-weight: bold;
     line-height: 1.7;
     color: var(--neo-gray-800);
 }
@@ -449,6 +451,47 @@ a:hover {
 /* ============================================
    7. TIMELINE
    ============================================ */
+
+/* Timeline Toggle Buttons */
+.neo-timeline-toggle {
+    display: flex;
+    gap: var(--neo-space-sm);
+    margin-left: auto;
+}
+
+.neo-toggle-btn {
+    font-family: var(--neo-font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: var(--neo-space-sm) var(--neo-space-md);
+    background-color: var(--neo-white);
+    border: 2px solid var(--neo-border-color);
+    cursor: pointer;
+    transition: var(--neo-transition-fast);
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-xs);
+}
+
+.neo-toggle-btn:hover {
+    background-color: var(--neo-gray-200);
+}
+
+.neo-toggle-btn.active {
+    background-color: var(--neo-primary);
+    color: var(--neo-black);
+}
+
+/* Timeline View Container */
+.neo-timeline-view {
+    display: none;
+}
+
+.neo-timeline-view.active {
+    display: block;
+}
+
+/* Classic Timeline Styles */
 .neo-timeline {
     position: relative;
     padding-left: var(--neo-space-xxl);
@@ -509,16 +552,142 @@ a:hover {
     letter-spacing: 0.1em;
 }
 
+/* Gantt Chart Styles */
+.neo-gantt-timeline {
+    position: relative;
+    padding-top: var(--neo-space-xl);
+}
+
+.neo-gantt-years {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0 var(--neo-space-md) 0;
+    border-bottom: var(--neo-border-width) solid var(--neo-border-color);
+    margin-bottom: var(--neo-space-lg);
+}
+
+.neo-gantt-year {
+    font-family: var(--neo-font-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--neo-gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    flex: 1;
+    text-align: center;
+}
+
+.neo-gantt-year:first-child {
+    text-align: left;
+}
+
+.neo-gantt-year:last-child {
+    text-align: right;
+}
+
+.neo-gantt-grid {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.neo-gantt-gridline {
+    width: 1px;
+    background-color: var(--neo-gray-300);
+    height: 100%;
+}
+
+.neo-gantt-rows {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--neo-space-lg);
+}
+
+.neo-gantt-row {
+    position: relative;
+    min-height: 50px;
+}
+
+.neo-gantt-bar {
+    position: absolute;
+    top: 0;
+    height: 50px;
+    background-color: var(--neo-primary);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--neo-space-md);
+    cursor: pointer;
+    transition: var(--neo-transition-normal);
+    box-shadow: 3px 3px 0 var(--neo-shadow-color);
+    overflow: hidden;
+}
+
+.neo-gantt-bar:hover {
+    transform: translateY(-2px);
+    box-shadow: 5px 5px 0 var(--neo-shadow-color);
+}
+
+.neo-gantt-bar-alt {
+    background-color: var(--neo-accent);
+}
+
+.neo-gantt-bar-point {
+    background-color: var(--neo-secondary);
+    min-width: 80px;
+}
+
+.neo-gantt-bar-label {
+    font-family: var(--neo-font-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--neo-black);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.neo-gantt-detail {
+    display: none;
+    background-color: var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    padding: var(--neo-space-xl);
+    margin-top: 60px;
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+    animation: slideDown 0.3s ease;
+}
+
+.neo-gantt-row.active .neo-gantt-detail {
+    display: block;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .neo-timeline-title {
     font-size: 1.5rem;
     font-weight: 700;
-    margin: var(--neo-space-sm) 0;
+    margin: 0 0 var(--neo-space-sm) 0;
 }
 
 .neo-timeline-company {
     font-size: 1rem;
     font-weight: 600;
-    color: var(--neo-gray-600);
+    color: var(--neo-primary);
     margin-bottom: var(--neo-space-md);
 }
 
@@ -1001,11 +1170,24 @@ a:hover {
    ============================================ */
 @media (max-width: 991px) {
     .neo-hero {
-        padding-top: 100px;
+        padding-top: 60px;
+        margin-top: 0;
     }
     
     .neo-ascii-container {
         margin-bottom: var(--neo-space-xxl);
+    }
+    
+    .neo-gantt-bar-label {
+        font-size: 0.75rem;
+    }
+    
+    .neo-gantt-bar {
+        height: 40px;
+    }
+    
+    .neo-gantt-detail {
+        margin-top: 50px;
     }
     
     .neo-timeline {
@@ -1025,6 +1207,16 @@ a:hover {
     .neo-section-header {
         flex-direction: column;
         align-items: flex-start;
+        gap: var(--neo-space-md);
+    }
+    
+    .neo-timeline-toggle {
+        width: 100%;
+    }
+    
+    .neo-toggle-btn {
+        flex: 1;
+        justify-content: center;
     }
     
     .neo-hero-buttons {
@@ -1057,12 +1249,35 @@ a:hover {
     .neo-modal-body iframe {
         height: 50vh;
     }
+    
+    /* Gantt timeline mobile styles */
+    .neo-gantt-years {
+        font-size: 0.7rem;
+    }
+    
+    .neo-gantt-bar {
+        height: 35px;
+        padding: 0 var(--neo-space-sm);
+    }
+    
+    .neo-gantt-bar-label {
+        font-size: 0.65rem;
+    }
+    
+    .neo-gantt-detail {
+        margin-top: 45px;
+        padding: var(--neo-space-lg);
+    }
+    
+    .neo-gantt-bar-point {
+        min-width: 60px;
+    }
 }
 
 @media (max-width: 576px) {
     .neo-card,
     .neo-form,
-    .neo-timeline-content {
+    .neo-gantt-detail {
         padding: var(--neo-space-lg);
     }
     

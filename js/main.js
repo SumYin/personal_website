@@ -115,6 +115,62 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ============================================
+    // Timeline View Toggle
+    // ============================================
+    const toggleButtons = document.querySelectorAll('.neo-toggle-btn');
+    const timelineView = document.getElementById('timeline-view');
+    const ganttView = document.getElementById('gantt-view');
+
+    toggleButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const view = this.getAttribute('data-view');
+            
+            // Update button states
+            toggleButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show/hide views
+            if (view === 'timeline') {
+                timelineView.classList.add('active');
+                ganttView.classList.remove('active');
+            } else {
+                ganttView.classList.add('active');
+                timelineView.classList.remove('active');
+            }
+        });
+    });
+
+    // ============================================
+    // Gantt Timeline Interactivity
+    // ============================================
+    const ganttBars = document.querySelectorAll('.neo-gantt-bar');
+    const ganttRows = document.querySelectorAll('.neo-gantt-row');
+
+    ganttBars.forEach(bar => {
+        bar.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const parentRow = this.closest('.neo-gantt-row');
+            
+            // Close other open rows
+            ganttRows.forEach(row => {
+                if (row !== parentRow) {
+                    row.classList.remove('active');
+                }
+            });
+            
+            // Toggle current row
+            parentRow.classList.toggle('active');
+        });
+    });
+
+    // Close gantt details when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.neo-gantt-row')) {
+            ganttRows.forEach(row => row.classList.remove('active'));
+        }
+    });
+
+    // ============================================
     // Scroll Animations (Intersection Observer)
     // ============================================
     const observerOptions = {
@@ -133,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }, observerOptions);
 
     // Observe elements that should animate on scroll
-    document.querySelectorAll('.neo-card, .neo-skill-card, .neo-timeline-item, .neo-project-card').forEach(el => {
+    document.querySelectorAll('.neo-card, .neo-skill-card, .neo-gantt-row, .neo-timeline-item, .neo-project-card').forEach(el => {
         el.style.opacity = '0';
         observer.observe(el);
     });
