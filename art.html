@@ -63,142 +63,16 @@
             <div class="neo-filter-buttons">
                 <button class="neo-filter-btn active" data-filter="all">All</button>
                 <button class="neo-filter-btn" data-filter="cgi">CGI</button>
+                <button class="neo-filter-btn" data-filter="photography">Photography</button>
             </div>
         </div>
     </section>
 
-    <!-- Projects Gallery -->
+    <!-- Projects Gallery (loaded from data/projects.json) -->
     <section class="neo-section">
         <div class="container">
             <div class="neo-gallery">
-                <!-- Conscious Image 1 -->
-                <div class="neo-gallery-item" data-category="cgi" data-behance="https://www.behance.net/gallery/215732443/Conscious-Preservation-Device">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/conscious0.png" alt="Conscious - Preservation Device">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View on Behance</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Conscious</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Conscious Image 2 -->
-                <div class="neo-gallery-item" data-category="cgi" data-behance="https://www.behance.net/gallery/215732443/Conscious-Preservation-Device">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/conscious1.png" alt="Conscious - Detail View">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View on Behance</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Conscious</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scope Image 1 -->
-                <div class="neo-gallery-item" data-category="cgi" data-behance="https://www.behance.net/gallery/215846715/Hard-Surface-Weapon-Scope">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/scope0.png" alt="Scope">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View on Behance</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Scope</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scope Image 2 -->
-                <div class="neo-gallery-item" data-category="cgi" data-behance="https://www.behance.net/gallery/215846715/Hard-Surface-Weapon-Scope">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/scope1.png" alt="Scope - Detail">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View on Behance</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Scope</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scope Image 3 -->
-                <div class="neo-gallery-item" data-category="cgi" data-behance="https://www.behance.net/gallery/215846715/Hard-Surface-Weapon-Scope">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/scope2.png" alt="Scope - Detail 2">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View on Behance</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Scope</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Genga -->
-                <div class="neo-gallery-item" data-category="cgi" data-behance="https://www.behance.net/gallery/215860123/Kinetic-Rush-3D-Challenge-Genga-Styled-Render">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/genga0.png" alt="Genga">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View on Behance</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Genga</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Birds (Non-Behance) -->
-                <div class="neo-gallery-item" data-category="cgi" data-image="images/birds0.png">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/birds0.png" alt="Birds">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View Image</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Birds</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Cable (Non-Behance) -->
-                <div class="neo-gallery-item" data-category="cgi" data-image="images/cable0.png">
-                    <div class="neo-project-card">
-                        <div class="neo-project-image">
-                            <img src="images/cable0.png" alt="Cable">
-                            <div class="neo-project-overlay">
-                                <span class="neo-project-view">View Image</span>
-                            </div>
-                        </div>
-                        <div class="neo-project-info">
-                            <h3 class="neo-project-title">Cable</h3>
-                            <p class="neo-project-category">CGI</p>
-                        </div>
-                    </div>
-                </div>
-
+                <!-- Gallery items rendered dynamically by main.js -->
             </div>
         </div>
     </section>

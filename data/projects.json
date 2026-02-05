@@ -1,0 +1,129 @@
+{
+  "projects": [
+    {
+      "id": "conscious-0",
+      "title": "Conscious",
+      "category": "cgi",
+      "image": "images/conscious0.png",
+      "alt": "Conscious - Preservation Device",
+      "behance": "https://www.behance.net/gallery/215732443/Conscious-Preservation-Device"
+    },
+    {
+      "id": "conscious-1",
+      "title": "Conscious",
+      "category": "cgi",
+      "image": "images/conscious1.png",
+      "alt": "Conscious - Detail View",
+      "behance": "https://www.behance.net/gallery/215732443/Conscious-Preservation-Device"
+    },
+    {
+      "id": "scope-0",
+      "title": "Scope",
+      "category": "cgi",
+      "image": "images/scope0.png",
+      "alt": "Scope",
+      "behance": "https://www.behance.net/gallery/215846715/Hard-Surface-Weapon-Scope"
+    },
+    {
+      "id": "scope-1",
+      "title": "Scope",
+      "category": "cgi",
+      "image": "images/scope1.png",
+      "alt": "Scope - Detail",
+      "behance": "https://www.behance.net/gallery/215846715/Hard-Surface-Weapon-Scope"
+    },
+    {
+      "id": "scope-2",
+      "title": "Scope",
+      "category": "cgi",
+      "image": "images/scope2.png",
+      "alt": "Scope - Detail 2",
+      "behance": "https://www.behance.net/gallery/215846715/Hard-Surface-Weapon-Scope"
+    },
+    {
+      "id": "genga-0",
+      "title": "Genga",
+      "category": "cgi",
+      "image": "images/genga0.png",
+      "alt": "Genga",
+      "behance": "https://www.behance.net/gallery/215860123/Kinetic-Rush-3D-Challenge-Genga-Styled-Render"
+    },
+    {
+      "id": "birds-0",
+      "title": "Birds",
+      "category": "cgi",
+      "image": "images/birds0.png",
+      "alt": "Birds"
+    },
+    {
+      "id": "cable-0",
+      "title": "Cable",
+      "category": "cgi",
+      "image": "images/cable0.png",
+      "alt": "Cable"
+    },
+    {
+      "id": "stem-racing-0",
+      "title": "Stem Racing",
+      "category": "cgi",
+      "image": "images/lrs (2).png",
+      "alt": "LRS Beach1"
+    },
+    {
+      "id": "stem-racing-1",
+      "title": "Stem Racing",
+      "category": "cgi",
+      "image": "images/lrs (1).png",
+      "alt": "LRS Planet"
+    },
+    {
+      "id": "stem-racing-2",
+      "title": "Stem Racing",
+      "category": "cgi",
+      "image": "images/lrs (3).png",
+      "alt": "LRS Beach2"
+    },
+    {
+      "id": "stem-racing-3",
+      "title": "Stem Racing",
+      "category": "cgi",
+      "image": "images/lrs (4).png",
+      "alt": "LRS side"
+    },
+    {
+      "id": "carlos-0",
+      "title": "Carlos",
+      "category": "photography",
+      "image": "images/carlos.png",
+      "alt": "Carlos Sigma"
+    },
+    {
+      "id": "jupiter-0",
+      "title": "Jupiter",
+      "category": "cgi",
+      "image": "images/jupiter (1).png",
+      "alt": "Jupiter1"
+    },
+    {
+      "id": "jupiter-1",
+      "title": "Jupiter",
+      "category": "cgi",
+      "image": "images/jupiter (2).png",
+      "alt": "Jupiter2"
+    },
+    {
+      "id": "ryu-0",
+      "title": "Ryu",
+      "category": "photography",
+      "image": "images/ryu.JPG",
+      "alt": "Ryu Sigma"
+    },
+    {
+      "id": "canopy-0",
+      "title": "Canopy",
+      "category": "cgi",
+      "image": "images/canopy.png",
+      "alt": "canopy"
+    }
+  ]
+}
