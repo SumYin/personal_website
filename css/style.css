@@ -888,7 +888,8 @@ a:hover {
 /* Gallery Grid */
 .neo-gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: dense;
     gap: var(--neo-space-lg);
 }
 
@@ -901,24 +902,44 @@ a:hover {
     display: none;
 }
 
-.neo-gallery-large {
+/* Random size variations - assigned by JS */
+.neo-gallery-item.size-large {
+    grid-column: span 2;
+}
+
+.neo-gallery-item.size-tall {
+    grid-row: span 2;
+}
+
+.neo-gallery-item.size-featured {
     grid-column: span 2;
     grid-row: span 2;
 }
 
-.neo-gallery-medium {
-    grid-column: span 1;
-    grid-row: span 2;
-}
-
-.neo-gallery-small {
-    grid-column: span 1;
-    grid-row: span 1;
+@media (max-width: 992px) {
+    .neo-gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .neo-gallery-item.size-large,
+    .neo-gallery-item.size-featured {
+        grid-column: span 2;
+    }
+    
+    .neo-gallery-item.size-tall,
+    .neo-gallery-item.size-featured {
+        grid-row: span 1;
+    }
 }
 
 @media (max-width: 768px) {
-    .neo-gallery-large,
-    .neo-gallery-medium {
+    .neo-gallery {
+        grid-template-columns: 1fr;
+    }
+    
+    .neo-gallery-item.size-large,
+    .neo-gallery-item.size-tall,
+    .neo-gallery-item.size-featured {
         grid-column: span 1;
         grid-row: span 1;
     }
@@ -940,24 +961,17 @@ a:hover {
 .neo-project-image {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 4/3;
-}
-
-.neo-gallery-large .neo-project-image,
-.neo-gallery-medium .neo-project-image {
-    aspect-ratio: auto;
-    height: 100%;
 }
 
 .neo-project-image img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    display: block;
     transition: var(--neo-transition-slow);
 }
 
 .neo-project-card:hover .neo-project-image img {
-    transform: scale(1.05);
+    transform: scale(1.02);
 }
 
 .neo-project-overlay {
@@ -1084,13 +1098,29 @@ a:hover {
 
 .neo-modal-body {
     flex: 1;
-    overflow: hidden;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--neo-space-lg);
 }
 
 .neo-modal-body iframe {
     width: 100%;
     height: 70vh;
     border: none;
+}
+
+.neo-modal-body img {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    display: block;
+}
+
+.neo-modal-image-content {
+    max-width: 90vw;
+    width: auto;
 }
 
 /* ============================================

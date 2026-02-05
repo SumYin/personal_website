@@ -11,10 +11,40 @@
 document.addEventListener('DOMContentLoaded', function() {
     
     // ============================================
+    // Random Gallery Order & Size Assignment
+    // ============================================
+    const gallery = document.querySelector('.neo-gallery');
+    const galleryItems = Array.from(document.querySelectorAll('.neo-gallery-item'));
+    const sizeClasses = ['', '', '', 'size-large', 'size-tall', 'size-featured']; // More empty = more normal sized
+    
+    // Shuffle gallery items randomly
+    if (gallery && galleryItems.length > 0) {
+        // Fisher-Yates shuffle
+        for (let i = galleryItems.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [galleryItems[i], galleryItems[j]] = [galleryItems[j], galleryItems[i]];
+        }
+        
+        // Re-append in shuffled order and assign random sizes
+        galleryItems.forEach((item, index) => {
+            gallery.appendChild(item);
+            
+            // Assign random size, but ensure first item is always featured for visual impact
+            if (index === 0) {
+                item.classList.add('size-featured');
+            } else {
+                const randomSize = sizeClasses[Math.floor(Math.random() * sizeClasses.length)];
+                if (randomSize) {
+                    item.classList.add(randomSize);
+                }
+            }
+        });
+    }
+
+    // ============================================
     // Gallery Filter Functionality
     // ============================================
     const filterButtons = document.querySelectorAll('.neo-filter-btn');
-    const galleryItems = document.querySelectorAll('.neo-gallery-item');
 
     filterButtons.forEach(button => {
         button.addEventListener('click', function() {
@@ -39,22 +69,29 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ============================================
-    // Modal Functionality for Behance Embeds
+    // Modal Functionality for Images & Behance Links
     // ============================================
     const modal = document.getElementById('projectModal');
     const modalClose = document.getElementById('modalClose');
     const modalTitle = document.getElementById('modalTitle');
-    const behanceEmbed = document.getElementById('behanceEmbed');
+    const modalImage = document.getElementById('modalImage');
 
-    // Open modal when clicking on a project
+    // Handle click on gallery items
     galleryItems.forEach(item => {
         item.addEventListener('click', function() {
             const behanceUrl = this.getAttribute('data-behance');
+            const imageUrl = this.getAttribute('data-image');
             const projectTitle = this.querySelector('.neo-project-title').textContent;
-
-            if (behanceUrl && modal) {
+            
+            if (behanceUrl) {
+                // Open Behance gallery in new tab
+                window.open(behanceUrl, '_blank');
+            } else if (imageUrl && modal) {
+                // Open image in modal
                 modalTitle.textContent = projectTitle;
-                behanceEmbed.src = behanceUrl;
+                modalImage.src = imageUrl;
+                modalImage.alt = projectTitle;
+                modalImage.style.display = 'block';
                 modal.classList.add('active');
                 document.body.style.overflow = 'hidden';
             }
@@ -65,7 +102,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function closeModal() {
         if (modal) {
             modal.classList.remove('active');
-            behanceEmbed.src = '';
+            if (modalImage) {
+                modalImage.src = '';
+                modalImage.style.display = 'none';
+            }
             document.body.style.overflow = '';
         }
     }
