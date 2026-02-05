@@ -124,6 +124,27 @@
       "category": "cgi",
       "image": "images/canopy.png",
       "alt": "canopy"
+    },
+    {
+      "id": "mazda-0",
+      "title": "Mazda",
+      "category": "cgi",
+      "image": "images/mazda.png",
+      "alt": "mazda"
+    },
+    {
+      "id": "painting-0",
+      "title": "Painting",
+      "category": "Painting",
+      "image": "images/painting0.png",
+      "alt": "painting0"
+    },
+    {
+      "id": "juno-0",
+      "title": "Juno",
+      "category": "cgi",
+      "image": "images/juno.png",
+      "alt": "juno"
     }
   ]
 }
