@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     async function loadProjects() {
         try {
-            const response = await fetch('data/projects.json');
+            const response = await fetch('/data/projects.json');
             const data = await response.json();
             renderGallery(data.projects);
         } catch (error) {
@@ -50,17 +50,20 @@ document.addEventListener('DOMContentLoaded', function() {
             const item = document.createElement('div');
             item.className = 'neo-gallery-item';
             item.dataset.category = (project.category || '').toLowerCase();
+            const imageUrl = project.image && project.image.startsWith('/')
+                ? project.image
+                : `/${project.image || ''}`;
             
             if (project.behance) {
                 item.dataset.behance = project.behance;
             } else {
-                item.dataset.image = project.image;
+                item.dataset.image = imageUrl;
             }
 
             item.innerHTML = `
                 <div class="neo-project-card">
                     <div class="neo-project-image">
-                        <img src="${project.image}" alt="${project.alt || project.title}">
+                        <img src="${imageUrl}" alt="${project.alt || project.title}">
                         <div class="neo-project-overlay">
                             <span class="neo-project-view">${project.behance ? 'View on Behance' : 'View Image'}</span>
                         </div>
@@ -201,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function loadExperience() {
         try {
-            const response = await fetch('data/experience.json');
+            const response = await fetch('/data/experience.json');
             const data = await response.json();
             renderTimeline(data.experiences);
             renderGantt(data.experiences, data.ganttRange);
