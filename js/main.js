@@ -202,6 +202,18 @@ document.addEventListener('DOMContentLoaded', function() {
     // EXPERIENCE / TIMELINE & GANTT
     // ============================================
 
+    function getGradientColor(index, total) {
+        const safeTotal = Math.max(total, 1);
+        const t = safeTotal === 1 ? 0 : index / (safeTotal - 1);
+        const startHue = 120;
+        const endHue = 255;
+        const startLight = 62;
+        const endLight = 70;
+        const hue = Math.round(startHue + (endHue - startHue) * t);
+        const light = Math.round(startLight + (endLight - startLight) * t);
+        return `hsl(${hue}, 60%, ${light}%)`;
+    }
+
     async function loadExperience() {
         try {
             const response = await fetch('/data/experience.json');
@@ -220,9 +232,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         timelineView.innerHTML = '';
 
-        experiences.forEach(exp => {
+        experiences.forEach((exp, index) => {
             const item = document.createElement('div');
             item.className = 'neo-timeline-item';
+            item.style.setProperty('--neo-item-color', getGradientColor(index, experiences.length));
             
             const markerClass = exp.type === 'education' ? 'neo-timeline-marker neo-timeline-marker-alt' : 'neo-timeline-marker';
             
@@ -266,6 +279,17 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!ganttView) return;
 
         const totalYears = range.end - range.start;
+        const today = new Date();
+        const todayDecimal = today.getFullYear()
+            + (today.getMonth() / 12)
+            + ((today.getDate() - 1) / 365);
+        const futureStartPercent = ((todayDecimal - range.start) / totalYears) * 100;
+        const clampedFutureStart = Math.min(100, Math.max(0, futureStartPercent));
+        const todayLabel = today.toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
         
         // Build year markers
         let yearsHtml = '';
@@ -281,8 +305,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Build experience rows
         let rowsHtml = '';
-        experiences.forEach(exp => {
+        experiences.forEach((exp, index) => {
             const barClass = exp.type === 'education' ? 'neo-gantt-bar neo-gantt-bar-alt' : 'neo-gantt-bar';
+            const itemColor = getGradientColor(index, experiences.length);
             
             // Calculate position and width
             const startDecimal = exp.startYear + (exp.startMonth - 1) / 12;
@@ -308,9 +333,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }
 
+            const barStart = leftPercent;
+            const barEnd = leftPercent + widthPercent;
+            let futureOverlayHtml = '';
+
+            if (widthPercent > 0 && clampedFutureStart < barEnd) {
+                const futureStartInBar = Math.max(0, clampedFutureStart - barStart);
+                const futureWidth = Math.max(0, 100 - (futureStartInBar / widthPercent) * 100);
+
+                if (futureWidth > 0) {
+                    const futureLeft = Math.min(100, (futureStartInBar / widthPercent) * 100) + 0.2;
+                    futureOverlayHtml = `
+                        <span class="neo-gantt-bar-future" style="left: ${futureLeft}%; width: ${futureWidth}%;"></span>
+                    `;
+                }
+            }
+
             rowsHtml += `
                 <div class="neo-gantt-row">
-                    <div class="${barClass}" style="left: ${leftPercent}%; width: ${widthPercent}%;">
+                    <div class="${barClass}" style="left: ${leftPercent}%; width: ${widthPercent}%; --neo-item-color: ${itemColor};">
+                        ${futureOverlayHtml}
                         <span class="neo-gantt-bar-label">${exp.title}</span>
                     </div>
                     <div class="neo-gantt-detail">
@@ -325,9 +367,18 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         });
 
+        const todayMarkerHtml = (clampedFutureStart > 0 && clampedFutureStart < 100)
+            ? `
+                <div class="neo-gantt-today" style="left: ${clampedFutureStart}%;">
+                    <span class="neo-gantt-today-label">Today · ${todayLabel}</span>
+                </div>
+            `
+            : '';
+
         ganttView.innerHTML = `
             <div class="neo-gantt-years">${yearsHtml}</div>
             <div class="neo-gantt-grid">${gridHtml}</div>
+            ${todayMarkerHtml}
             <div class="neo-gantt-rows">${rowsHtml}</div>
         `;
     }
@@ -338,20 +389,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const timelineView = document.getElementById('timeline-view');
         const ganttView = document.getElementById('gantt-view');
 
+        function setActiveView(view) {
+            toggleButtons.forEach(b => {
+                const isActive = b.getAttribute('data-view') === view;
+                b.classList.toggle('active', isActive);
+            });
+
+            if (view === 'timeline') {
+                timelineView.classList.add('active');
+                ganttView.classList.remove('active');
+            } else {
+                ganttView.classList.add('active');
+                timelineView.classList.remove('active');
+            }
+        }
+
+        const prefersTimeline = window.matchMedia('(orientation: portrait)').matches
+            || window.innerHeight > window.innerWidth;
+        setActiveView(prefersTimeline ? 'timeline' : 'gantt');
+
         toggleButtons.forEach(btn => {
             btn.addEventListener('click', function() {
                 const view = this.getAttribute('data-view');
-                
-                toggleButtons.forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                
-                if (view === 'timeline') {
-                    timelineView.classList.add('active');
-                    ganttView.classList.remove('active');
-                } else {
-                    ganttView.classList.add('active');
-                    timelineView.classList.remove('active');
-                }
+
+                setActiveView(view);
             });
         });
 

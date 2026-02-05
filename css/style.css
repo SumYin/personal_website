@@ -510,6 +510,7 @@ a:hover {
 .neo-timeline-item {
     position: relative;
     margin-bottom: var(--neo-space-xxl);
+    --neo-item-color: var(--neo-primary);
 }
 
 .neo-timeline-item:last-child {
@@ -522,12 +523,12 @@ a:hover {
     top: 0;
     width: 20px;
     height: 20px;
-    background-color: var(--neo-primary);
+    background-color: var(--neo-item-color, var(--neo-primary));
     border: var(--neo-border-width) solid var(--neo-border-color);
 }
 
 .neo-timeline-marker-alt {
-    background-color: var(--neo-accent);
+    background-color: var(--neo-item-color, var(--neo-accent));
 }
 
 .neo-timeline-content {
@@ -547,7 +548,7 @@ a:hover {
     font-family: var(--neo-font-mono);
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--neo-primary);
+    color: var(--neo-item-color, var(--neo-primary));
     text-transform: uppercase;
     letter-spacing: 0.1em;
 }
@@ -573,16 +574,21 @@ a:hover {
     color: var(--neo-gray-600);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    flex: 1;
+    flex: 0 0 auto;
+    width: 0;
     text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
 }
 
 .neo-gantt-year:first-child {
     text-align: left;
+    transform: translateX(0);
 }
 
 .neo-gantt-year:last-child {
     text-align: right;
+    transform: translateX(-100%);
 }
 
 .neo-gantt-grid {
@@ -594,6 +600,34 @@ a:hover {
     display: flex;
     justify-content: space-between;
     pointer-events: none;
+    z-index: 0;
+}
+
+.neo-gantt-today {
+    position: absolute;
+    top: 60px;
+    bottom: 0;
+    width: 0;
+    border-left: 2px dashed var(--neo-black);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.neo-gantt-today-label {
+    position: absolute;
+    bottom: -26px;
+    left: 0;
+    transform: translateX(-50%);
+    font-family: var(--neo-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--neo-black);
+    background-color: var(--neo-white);
+    border: 2px solid var(--neo-border-color);
+    padding: 2px 6px;
+    white-space: nowrap;
 }
 
 .neo-gantt-gridline {
@@ -607,18 +641,21 @@ a:hover {
     display: flex;
     flex-direction: column;
     gap: var(--neo-space-lg);
+    z-index: 1;
 }
 
 .neo-gantt-row {
     position: relative;
     min-height: 50px;
+    --neo-item-color: var(--neo-primary);
 }
+
 
 .neo-gantt-bar {
     position: absolute;
     top: 0;
     height: 50px;
-    background-color: var(--neo-primary);
+    background-color: var(--neo-item-color, var(--neo-primary));
     border: var(--neo-border-width) solid var(--neo-border-color);
     display: flex;
     align-items: center;
@@ -627,6 +664,22 @@ a:hover {
     transition: var(--neo-transition-normal);
     box-shadow: 3px 3px 0 var(--neo-shadow-color);
     overflow: hidden;
+    z-index: 1;
+}
+
+.neo-gantt-bar-future {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.35) 0,
+        rgba(255, 255, 255, 0.35) 6px,
+        rgba(255, 255, 255, 0.05) 6px,
+        rgba(255, 255, 255, 0.05) 14px
+    );
+    pointer-events: none;
+    z-index: 2;
 }
 
 .neo-gantt-bar:hover {
@@ -635,11 +688,11 @@ a:hover {
 }
 
 .neo-gantt-bar-alt {
-    background-color: var(--neo-accent);
+    background-color: var(--neo-item-color, var(--neo-accent));
 }
 
 .neo-gantt-bar-point {
-    background-color: var(--neo-secondary);
+    background-color: var(--neo-item-color, var(--neo-secondary));
     min-width: 80px;
 }
 
@@ -661,6 +714,8 @@ a:hover {
     margin-top: 60px;
     box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
     animation: slideDown 0.3s ease;
+    position: relative;
+    z-index: 3;
 }
 
 .neo-gantt-row.active .neo-gantt-detail {
@@ -687,7 +742,7 @@ a:hover {
 .neo-timeline-company {
     font-size: 1rem;
     font-weight: 600;
-    color: var(--neo-primary);
+    color: var(--neo-item-color, var(--neo-primary));
     margin-bottom: var(--neo-space-md);
 }
 
@@ -845,6 +900,10 @@ a:hover {
 /* ============================================
    9. ART GALLERY
    ============================================ */
+.art-container{
+    max-width: calc(2560px - 9rem);
+}
+
 .neo-art-hero {
     padding: var(--neo-space-xxxl) 0 var(--neo-space-xl);
     background-color: var(--neo-white);

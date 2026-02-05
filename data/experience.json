@@ -1,7 +1,7 @@
 {
   "ganttRange": {
     "start": 2022,
-    "end": 2026
+    "end": 2027
   },
   "experiences": [
     {
@@ -22,11 +22,11 @@
       "id": "f1-in-schools",
       "title": "F1 in Schools / STEM Racing LRS Team",
       "company": "Club Co-Founder, Head of Engineering & Manufacturing",
-      "dateDisplay": "2024 – 2026",
+      "dateDisplay": "2024 – 2025",
       "startYear": 2024,
       "startMonth": 1,
-      "endYear": 2026,
-      "endMonth": 6,
+      "endYear": 2025,
+      "endMonth": 10,
       "description": "Led engineering and manufacturing for the LRS Team, co-founded the club, and managed technical development. Achievements include 2025 STEM Racing World Finals (DHL Fastest Lap), 2025 F1 in Schools Spanish National (3rd Place, Best Engineering, Best R&D).",
       "tags": ["Engineering", "Manufacturing", "Leadership"],
       "type": "work",
