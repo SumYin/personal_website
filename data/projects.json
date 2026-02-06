@@ -146,6 +146,13 @@
       "image": "images/unit2.jpg",
       "alt": "unit2",
       "behance": "https://www.behance.net/gallery/243617699/Boss-Fight-Challenge-Asuka-and-Unit-02?platform=direct"
+    },
+    {
+      "id": "rosetta",
+      "title": "Rosetta",
+      "category": "cgi",
+      "image": "images/rosetta.jpg",
+      "alt": "rosetta"
     }
   ]
 }
