@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formula Booklets | Sum Yin</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom Neobrutalist CSS -->
+    <link href="/css/style.css" rel="stylesheet">
+    <!-- Formula page specific CSS -->
+    <link href="/css/formulas.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg neo-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand neo-brand" href="/">HOME</a>
+            <button class="navbar-toggler neo-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link neo-link" href="/#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link neo-link" href="/#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link neo-link" href="/#timeline">Experience</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link neo-link" href="/#contact">Contact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link neo-link neo-link-active" href="/formulas/">Formulas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link neo-link neo-link-highlight" href="/art/">Art</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="neo-formulas-hero">
+        <div class="container">
+            <div class="neo-section-header">
+                <span class="neo-section-number"><i class="bi bi-journal-bookmark"></i></span>
+                <h2 class="neo-section-title">Formula Booklets</h2>
+            </div>
+            <p class="neo-text-large">
+                IB formula booklets for Physics, Chemistry, Maths, and more. Click any card to open the PDF.
+            </p>
+        </div>
+    </section>
+
+    <!-- Booklets Grid -->
+    <section class="neo-section">
+        <div class="container">
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="booklets-grid">
+                <!-- Cards are rendered by JS from the booklets list -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="neo-footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="neo-footer-text">&copy; 2026 Sum Yin. All rights reserved.</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="neo-footer-links">
+                        <a href="https://github.com/SumYin" target="_blank"><i class="bi bi-github"></i></a>
+                        <a href="https://linkedin.com/in/sumyin" target="_blank"><i class="bi bi-linkedin"></i></a>
+                        <a href="https://behance.net/sumyinz" target="_blank"><i class="bi bi-behance"></i></a>
+                        <a href="https://www.artstation.com/sumyin" target="_blank"><i class="bi bi-image"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Formula page JS (must load first to create cards) -->
+    <script src="/js/formulas.js" defer></script>
+    <!-- Card effects JS (attaches to cards created above) -->
+    <script src="/js/formula-effects.js" defer></script>
+</body>
+</html>

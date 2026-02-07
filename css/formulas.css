@@ -1,0 +1,135 @@
+/* ============================================
+   FORMULA BOOKLETS PAGE — STYLES
+   Neobrutalist theme, consistent with main site
+   ============================================ */
+
+/* Hero */
+.neo-formulas-hero {
+    padding: var(--neo-space-xxxl) 0 var(--neo-space-xl);
+    background-color: var(--neo-white);
+    border-bottom: var(--neo-border-width) solid var(--neo-border-color);
+}
+
+/* Card base */
+.neo-formula-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-color: var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+    transition: var(--neo-transition-normal);
+    text-decoration: none;
+    color: var(--neo-black);
+}
+
+.neo-formula-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: calc(var(--neo-shadow-offset) + 3px) calc(var(--neo-shadow-offset) + 3px) 0 var(--neo-shadow-color);
+    color: var(--neo-black);
+    text-decoration: none;
+}
+
+/* Card body */
+.neo-formula-card-body {
+    position: relative;
+    z-index: 2;
+    padding: var(--neo-space-xl);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.neo-formula-icon {
+    font-size: 2rem;
+    margin-bottom: var(--neo-space-md);
+    color: var(--neo-primary);
+}
+
+.neo-formula-title {
+    font-family: var(--neo-font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: var(--neo-space-sm);
+}
+
+.neo-formula-year {
+    font-family: var(--neo-font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--neo-gray-600);
+    margin-bottom: var(--neo-space-lg);
+}
+
+.neo-formula-action {
+    font-family: var(--neo-font-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--neo-primary);
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    transition: var(--neo-transition-fast);
+}
+
+.neo-formula-card:hover .neo-formula-action {
+    gap: var(--neo-space-md);
+}
+
+/* Card footer */
+.neo-formula-footer {
+    position: relative;
+    z-index: 2;
+    padding: var(--neo-space-sm) var(--neo-space-xl);
+    border-top: 2px solid var(--neo-border-color);
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    color: var(--neo-gray-500);
+    background-color: var(--neo-gray-100);
+}
+
+/* ============================================
+   FX CARD LAYERS — adapted for neo theme
+   ============================================ */
+
+
+
+/* FX cards: canvas layer */
+.fx-card .fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 240ms ease;
+}
+
+.fx-card:hover .fx-canvas {
+    opacity: 1;
+}
+
+/* Suppress pseudo-element glow on canvas-based effects */
+.fx-card[data-fx="vector-field"]::before,
+.fx-card[data-fx="vector-field"]::after,
+.fx-card[data-fx="molecules"]::before,
+.fx-card[data-fx="molecules"]::after,
+.fx-card[data-fx="math-symbols"]::before,
+.fx-card[data-fx="math-symbols"]::after {
+    display: none;
+}
+
+/* Ensure body/footer stay on top of effects */
+.fx-card .neo-formula-card-body,
+.fx-card .neo-formula-footer {
+    position: relative;
+    z-index: 2;
+}

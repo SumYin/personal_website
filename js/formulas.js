@@ -1,0 +1,73 @@
+/**
+ * Formula Booklets Page — static card builder
+ */
+
+(function () {
+  const BOOKLETS = [
+    { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'math-symbols' },
+    { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols' },
+    { filename: 'Physics_2025.pdf',  name: 'Physics',     year: '2025', effect: 'vector-field' },
+    { filename: 'Chemistry_2025.pdf',name: 'Chemistry',   year: '2025', effect: 'molecules' },
+    { filename: 'Business_2022.pdf', name: 'Business',    year: '2022', effect: '' },
+    { filename: 'Ess_2018.pdf',      name: 'ESS',         year: '2018', effect: '' },
+    { filename: 'Examination-Schedule-May_2026.pdf', name: 'Exam Schedule (May)', year: '2026', effect: '' },
+  ];
+
+  function subjectIcon(name) {
+    const n = name.toLowerCase();
+    if (n.includes('math'))    return 'bi-calculator';
+    if (n.includes('physics')) return 'bi-lightning';
+    if (n.includes('chem'))    return 'bi-droplet-half';
+    if (n.includes('business'))return 'bi-briefcase';
+    if (n.includes('ess'))     return 'bi-tree';
+    if (n.includes('exam'))    return 'bi-calendar-event';
+    return 'bi-journal-bookmark';
+  }
+
+  function render() {
+    const grid = document.getElementById('booklets-grid');
+    if (!grid) return;
+
+    BOOKLETS.forEach(item => {
+      const col = document.createElement('div');
+      col.className = 'col';
+
+      const hasFx = !!item.effect;
+      const cardClass = hasFx ? 'neo-formula-card fx-card' : 'neo-formula-card';
+      const fxAttr = hasFx ? ` data-fx="${item.effect}"` : '';
+
+      let fxLayer = '';
+      if (item.effect === 'math-symbols') {
+        fxLayer = '<canvas class="fx-canvas" aria-hidden="true"></canvas>';
+      } else if (item.effect === 'molecules' || item.effect === 'vector-field') {
+        fxLayer = '<canvas class="fx-canvas" aria-hidden="true"></canvas>';
+      }
+
+      col.innerHTML = `
+        <a href="/booklets/${item.filename}" target="_blank" rel="noopener"
+           class="${cardClass}"${fxAttr}>
+          ${fxLayer}
+          <div class="neo-formula-card-body">
+            <div class="neo-formula-icon">
+              <i class="bi ${subjectIcon(item.name)}"></i>
+            </div>
+            <h3 class="neo-formula-title">${item.name}</h3>
+            <p class="neo-formula-year">${item.year}</p>
+            <span class="neo-formula-action">Open PDF <i class="bi bi-arrow-right"></i></span>
+          </div>
+          <div class="neo-formula-footer">
+            ${item.filename}
+          </div>
+        </a>
+      `;
+
+      grid.appendChild(col);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', render);
+  } else {
+    render();
+  }
+})();
