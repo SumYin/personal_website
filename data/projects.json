@@ -43,7 +43,7 @@
     {
       "id": "genga-0",
       "title": "Genga",
-      "category": "cgi",
+      "category": "genga",
       "image": "images/genga0.png",
       "alt": "Genga",
       "behance": "https://www.behance.net/gallery/215860123/Kinetic-Rush-3D-Challenge-Genga-Styled-Render"
@@ -58,7 +58,7 @@
     {
       "id": "cable-0",
       "title": "Cable",
-      "category": "cgi",
+      "category": "genga",
       "image": "images/cable0.png",
       "alt": "Cable"
     },
@@ -93,14 +93,14 @@
     {
       "id": "jupiter-0",
       "title": "Jupiter",
-      "category": "cgi",
+      "category": "space",
       "image": "images/jupiter (1).png",
       "alt": "Jupiter1"
     },
     {
       "id": "jupiter-1",
       "title": "Jupiter",
-      "category": "cgi",
+      "category": "space",
       "image": "images/jupiter (2).png",
       "alt": "Jupiter2"
     },
@@ -127,15 +127,15 @@
     },
     {
       "id": "painting-0",
-      "title": "Painting",
-      "category": "Painting",
+      "title": "DRAWINGS",
+      "category": "drawings",
       "image": "images/painting0.png",
       "alt": "painting0"
     },
     {
       "id": "juno-0",
       "title": "Juno",
-      "category": "cgi",
+      "category": "space",
       "image": "images/juno.png",
       "alt": "juno"
     },
@@ -150,7 +150,7 @@
     {
       "id": "rosetta",
       "title": "Rosetta",
-      "category": "cgi",
+      "category": "space",
       "image": "images/rosetta.jpg",
       "alt": "rosetta"
     }
