@@ -5,9 +5,10 @@
 (function () {
   const BOOKLETS = [
     { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'math-symbols' },
-    { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols' },
     { filename: 'Physics_2025.pdf',  name: 'Physics',     year: '2025', effect: 'vector-field' },
     { filename: 'Chemistry_2025.pdf',name: 'Chemistry',   year: '2025', effect: 'molecules' },
+    { filename: 'ComputerScience_2018.pdf', name: 'Computer Science', year: '2018', effect: '' },
+    { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols' },
     { filename: 'Business_2022.pdf', name: 'Business',    year: '2022', effect: '' },
     { filename: 'Ess_2018.pdf',      name: 'ESS',         year: '2018', effect: '' },
     { filename: 'Examination-Schedule-May_2026.pdf', name: 'Exam Schedule (May)', year: '2026', effect: '' },
@@ -18,6 +19,7 @@
     if (n.includes('math'))    return 'bi-calculator';
     if (n.includes('physics')) return 'bi-lightning';
     if (n.includes('chem'))    return 'bi-droplet-half';
+    if (n.includes('computer'))return 'bi-laptop';
     if (n.includes('business'))return 'bi-briefcase';
     if (n.includes('ess'))     return 'bi-tree';
     if (n.includes('exam'))    return 'bi-calendar-event';
