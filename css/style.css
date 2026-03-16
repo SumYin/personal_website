@@ -805,6 +805,11 @@ a:hover {
     font-size: 2rem;
 }
 
+.neo-contact-item svg {
+    width: 2rem;
+    height: 2rem;
+}
+
 .neo-contact-item span {
     font-family: var(--neo-font-mono);
     font-size: 0.85rem;
@@ -1213,6 +1218,10 @@ a:hover {
 .neo-footer-links a:hover {
     color: var(--neo-primary);
     transform: translateY(-3px);
+}
+
+.neo-footer-links a svg {
+    vertical-align: -0.125em;
 }
 
 /* ============================================
