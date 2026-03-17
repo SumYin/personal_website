@@ -38,6 +38,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    function getThumbUrl(imageUrl) {
+        // "/images/conscious0.png" → "/images/thumbs/conscious0.webp"
+        var lastSlash = imageUrl.lastIndexOf('/');
+        var dir = imageUrl.substring(0, lastSlash);
+        var filename = imageUrl.substring(lastSlash + 1);
+        var dotIndex = filename.lastIndexOf('.');
+        var basename = dotIndex >= 0 ? filename.substring(0, dotIndex) : filename;
+        return dir + '/thumbs/' + basename + '.webp';
+    }
+
     function renderGallery(projects) {
         const gallery = document.querySelector('.neo-gallery');
         if (!gallery) return;
@@ -53,17 +63,19 @@ document.addEventListener('DOMContentLoaded', function() {
             const imageUrl = project.image && project.image.startsWith('/')
                 ? project.image
                 : `/${project.image || ''}`;
-            
+            const thumbUrl = getThumbUrl(imageUrl);
+
+            item.dataset.image = imageUrl;
+
             if (project.behance) {
                 item.dataset.behance = project.behance;
-            } else {
-                item.dataset.image = imageUrl;
             }
 
             item.innerHTML = `
                 <div class="neo-project-card">
                     <div class="neo-project-image">
-                        <img src="${imageUrl}" alt="${project.alt || project.title}">
+                        <img src="${thumbUrl}" alt="${project.alt || project.title}" loading="lazy"
+                             onerror="this.onerror=null; this.src='${imageUrl}';">
                         <div class="neo-project-overlay">
                             <span class="neo-project-view">${project.behance ? 'View on Behance' : 'View Image'}</span>
                         </div>

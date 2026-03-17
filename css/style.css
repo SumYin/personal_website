@@ -1025,6 +1025,8 @@ a:hover {
 .neo-project-image {
     position: relative;
     overflow: hidden;
+    background-color: var(--neo-gray-200);
+    min-height: 120px;
 }
 
 .neo-project-image img {
