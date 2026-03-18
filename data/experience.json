@@ -67,6 +67,23 @@
       ]
     },
     {
+      "id": "hp-codewars",
+      "title": "HP CodeWars",
+      "company": "American School of Barcelona",
+      "dateDisplay": "Mar 2025 – Mar 2026",
+      "startYear": 2025,
+      "startMonth": 3,
+      "endYear": 2026,
+      "endMonth": 3,
+      "description": "Participated and took part of the school team in HP CodeWars. Won the Barcelona competition and later won the Houston competition a year later. Partnered with Andrii Basov (HARD CARRY) and Arsenii Korytko.",
+      "tags": ["Competitive Programming", "Teamwork", "Problem Solving"],
+      "type": "work",
+      "links": [
+        { "text": "Andrii Basov", "url": "https://www.linkedin.com/in/andrii-basov/" },
+        { "text": "Arsenii Korytko", "url": "https://www.linkedin.com/in/arsenii-korytko-731220354/" }
+      ]
+    },
+    {
       "id": "maker-space",
       "title": "Maker Space Assistant",
       "company": "American School of Barcelona",
