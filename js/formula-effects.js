@@ -3,6 +3,7 @@
      - 'vector-field'  (Physics)  — magnetic field lines following cursor
      - 'molecules'     (Chemistry) — floating molecule diagrams
      - 'math-symbols'  (Maths)    — floating math symbols & equations
+  - 'terminal-cli'  (Computer Science) — typed shell commands with scrolling output
 */
 
 (function () {
@@ -12,6 +13,7 @@
     'vector-field': createVectorFieldEffect,
     'molecules': createMoleculesEffect,
     'math-symbols': createMathSymbolsEffect,
+    'terminal-cli': createTerminalCliEffect,
   };
 
   const controllers = new WeakMap();
@@ -660,6 +662,139 @@
       rebuild();
     });
     ro.observe(card);
+
+    return {
+      onEnter: () => start(),
+      onLeave: () => stop(),
+    };
+  }
+
+  // =========================================================================
+  // Effect: terminal-cli (Computer Science) — type commands and auto-scroll
+  // =========================================================================
+
+  function createTerminalCliEffect(card) {
+    const linesEl = card.querySelector('.fx-terminal-lines');
+    const bodyEl = card.querySelector('.fx-terminal-body');
+    if (!linesEl || !bodyEl) return {};
+
+    const script = [
+      { cmd: 'whoami', out: 'sumyin@formula-shell' },
+      { cmd: 'ls -1 /booklets | grep -i computer', out: 'ComputerScience_2018.pdf' },
+      { cmd: 'open ComputerScience_2018.pdf', out: 'Opening IB CS Formula Booklet...' },
+      { cmd: 'grep -n "Big O" cheatsheet.txt', out: '12: O(1) O(log n) O(n) O(n log n) O(n^2)' },
+      { cmd: 'printf "Stack | Queue | HashMap | Tree\n"', out: 'Stack | Queue | HashMap | Tree' },
+      { cmd: 'python3 -c "print(2**10)"', out: '1024' },
+      { cmd: 'echo "Ready for Paper 1"', out: 'Ready for Paper 1' },
+      { cmd: 'git commit -m "study: final review"', out: '[main 1a2b3c4] study: final review' },
+    ];
+
+    let running = false;
+    let scriptIndex = 0;
+    let charIndex = 0;
+    let activeLineEl = null;
+    let loopTimer = 0;
+
+    const timings = {
+      charMs: 26,
+      afterCommandMs: 220,
+      afterOutputMs: 360,
+      betweenLoopsMs: 640,
+    };
+
+    function clearAll() {
+      if (loopTimer) {
+        clearTimeout(loopTimer);
+        loopTimer = 0;
+      }
+      linesEl.textContent = '';
+      scriptIndex = 0;
+      charIndex = 0;
+      activeLineEl = null;
+      bodyEl.scrollTop = 0;
+    }
+
+    function appendLine(text, className) {
+      const line = document.createElement('div');
+      line.className = className || 'fx-terminal-line';
+      line.textContent = text;
+      linesEl.appendChild(line);
+      bodyEl.scrollTop = bodyEl.scrollHeight;
+    }
+
+    function pruneLines(maxLines) {
+      while (linesEl.children.length > maxLines) {
+        linesEl.removeChild(linesEl.firstElementChild);
+      }
+    }
+
+    function schedule(fn, delay) {
+      if (!running) return;
+      loopTimer = setTimeout(fn, delay);
+    }
+
+    function writeCommandCharByChar() {
+      if (!running) return;
+
+      const item = script[scriptIndex];
+      const fullText = '$ ' + item.cmd;
+
+      if (!activeLineEl) {
+        activeLineEl = document.createElement('div');
+        activeLineEl.className = 'fx-terminal-line';
+        activeLineEl.textContent = '';
+        linesEl.appendChild(activeLineEl);
+      }
+
+      if (charIndex < fullText.length) {
+        activeLineEl.textContent += fullText.charAt(charIndex);
+        charIndex += 1;
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+        schedule(writeCommandCharByChar, timings.charMs);
+        return;
+      }
+
+      activeLineEl = null;
+      charIndex = 0;
+      schedule(() => {
+        appendLine(item.out, 'fx-terminal-line-echo');
+        appendLine('>', 'fx-terminal-line-accent');
+        pruneLines(10);
+
+        scriptIndex += 1;
+        if (scriptIndex >= script.length) {
+          schedule(() => {
+            if (!running) return;
+            linesEl.textContent = '';
+            appendLine('$ clear', 'fx-terminal-line');
+            appendLine('[screen cleared]', 'fx-terminal-line-echo');
+            scriptIndex = 0;
+            schedule(writeCommandCharByChar, timings.betweenLoopsMs);
+          }, timings.afterOutputMs);
+          return;
+        }
+
+        schedule(writeCommandCharByChar, timings.afterCommandMs);
+      }, timings.afterCommandMs);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      if (!linesEl.children.length) {
+        appendLine('ComputerScience_2018.pdf', 'fx-terminal-line-accent');
+      }
+      schedule(writeCommandCharByChar, 130);
+    }
+
+    function stop() {
+      running = false;
+      if (loopTimer) {
+        clearTimeout(loopTimer);
+        loopTimer = 0;
+      }
+      clearAll();
+    }
 
     return {
       onEnter: () => start(),

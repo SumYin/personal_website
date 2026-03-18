@@ -7,7 +7,7 @@
     { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'math-symbols' },
     { filename: 'Physics_2025.pdf',  name: 'Physics',     year: '2025', effect: 'vector-field' },
     { filename: 'Chemistry_2025.pdf',name: 'Chemistry',   year: '2025', effect: 'molecules' },
-    { filename: 'ComputerScience_2018.pdf', name: 'Computer Science', year: '2018', effect: '' },
+    { filename: 'ComputerScience_2018.pdf', name: 'Computer Science', year: '2018', effect: 'terminal-cli' },
     { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols' },
     { filename: 'Business_2022.pdf', name: 'Business',    year: '2022', effect: '' },
     { filename: 'Ess_2018.pdf',      name: 'ESS',         year: '2018', effect: '' },
@@ -43,6 +43,20 @@
         fxLayer = '<canvas class="fx-canvas" aria-hidden="true"></canvas>';
       } else if (item.effect === 'molecules' || item.effect === 'vector-field') {
         fxLayer = '<canvas class="fx-canvas" aria-hidden="true"></canvas>';
+      } else if (item.effect === 'terminal-cli') {
+        fxLayer = `
+          <div class="fx-terminal" aria-hidden="true">
+            <div class="fx-terminal-header">
+              <span class="fx-terminal-dot fx-terminal-dot-red"></span>
+              <span class="fx-terminal-dot fx-terminal-dot-yellow"></span>
+              <span class="fx-terminal-dot fx-terminal-dot-green"></span>
+              <span class="fx-terminal-title">formula-shell</span>
+            </div>
+            <div class="fx-terminal-body">
+              <div class="fx-terminal-lines"></div>
+            </div>
+          </div>
+        `;
       }
 
       col.innerHTML = `

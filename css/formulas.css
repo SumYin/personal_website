@@ -133,3 +133,103 @@
     position: relative;
     z-index: 2;
 }
+
+/* Computer Science terminal effect */
+.fx-card .fx-terminal {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+    z-index: 1;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: #1e6d4f;
+    opacity: 0;
+    transition: opacity 220ms ease;
+}
+
+.fx-card[data-fx="terminal-cli"]:hover .fx-terminal {
+    opacity: 1;
+}
+
+.fx-terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 31px;
+    padding: 0 12px;
+    border-bottom: 1px solid rgba(26, 26, 26, 0.15);
+    background: #e9eef5;
+    color: #3b485a;
+    font-family: var(--neo-font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+}
+
+.fx-terminal-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.fx-terminal-dot-red {
+    background: #ff5f56;
+}
+
+.fx-terminal-dot-yellow {
+    background: #ffbd2e;
+}
+
+.fx-terminal-dot-green {
+    background: #27c93f;
+}
+
+.fx-terminal-title {
+    margin-left: auto;
+    opacity: 0.88;
+}
+
+.fx-terminal-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 8px 12px;
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    line-height: 1.45;
+}
+
+.fx-terminal-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    white-space: pre;
+}
+
+.fx-terminal-line {
+    color: #1e6d4f;
+}
+
+.fx-terminal-line-echo {
+    color: #4d5b6f;
+}
+
+.fx-terminal-line-accent {
+    color: #236fcd;
+}
+
+/* Keep card content clear of the terminal title bar on CS card */
+.fx-card[data-fx="terminal-cli"] .neo-formula-card-body {
+    padding-top: calc(var(--neo-space-xl) + 24px);
+}
+
+.fx-card[data-fx="terminal-cli"] .neo-formula-card-body {
+    transition: opacity 220ms ease;
+}
+
+.fx-card[data-fx="terminal-cli"]:hover .neo-formula-card-body {
+    opacity: 0.1;
+}
