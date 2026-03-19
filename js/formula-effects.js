@@ -504,7 +504,7 @@
 
   // =========================================================================
   // Effect: math-symbols (Maths) — floating math symbols & equations
-  // Similar to molecules but with text-based math symbols floating around.
+  // Now with proper fraction notation and equation evolution for AA HL vs AI
   // =========================================================================
 
   function createMathSymbolsEffect(card) {
@@ -513,6 +513,9 @@
 
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return {};
+
+    // Detect if this is Math AI (simpler) or Math AA (complex)
+    const isMathAI = card.textContent.includes('Math AI');
 
     let running = false;
     let rafId = 0;
@@ -528,35 +531,102 @@
       maxCount: 22,
       pixelsPerSymbol: 4500,
       maxFps: 30,
+      evolutionSpeed: 0.3, // Speed of equation morphing
     };
 
-    // Pool of math symbols and equations to float
-    const MATH_ITEMS = [
-      // Single symbols
-      '∫', '∑', 'π', 'e', '∞', '∂', '√', 'Δ', 'θ', 'λ',
-      'α', 'β', 'γ', 'σ', 'μ', 'φ', 'ω', '∇', '±', '≈',
-      '≠', '≤', '≥', '∈', '∀', '∃', '⊂', '∪', '∩', '→',
-      // Short equations / expressions
-      'y=mx+b',
-      'E=mc²',
-      'a²+b²=c²',
-      'eⁱᵖ+1=0',
-      'F=ma',
-      'x=−b±√Δ/2a',
-      'sin²+cos²=1',
-      'dy/dx',
-      '∫f(x)dx',
-      '∑n²',
-      'lim x→∞',
-      'ln(e)=1',
-      'i²=−1',
-      'n!',
-      'ΔS≥0',
-      'PV=nRT',
-      'f′(x)',
-      '∮B·dl',
-      'det(A)',
-      'Ax=λx',
+    // Math AI: Simple arithmetic and basic operations
+    const MATH_AI_ITEMS = [
+      // Super simple arithmetic
+      { type: 'simple', text: '1+1=2' },
+      { type: 'simple', text: '2+2=4' },
+      { type: 'simple', text: '3×4=12' },
+      { type: 'simple', text: '10÷2=5' },
+      { type: 'simple', text: '5−3=2' },
+      { type: 'simple', text: '6+3=9' },
+      { type: 'simple', text: '8÷4=2' },
+      { type: 'simple', text: '7−2=5' },
+      // Basic symbols
+      { type: 'symbol', text: '+' },
+      { type: 'symbol', text: '−' },
+      { type: 'symbol', text: '×' },
+      { type: 'symbol', text: '÷' },
+      { type: 'symbol', text: '=' },
+      { type: 'symbol', text: '%' },
+      // Simple fractions with proper notation
+      { type: 'fraction', num: '1', den: '2' },
+      { type: 'fraction', num: '1', den: '4' },
+      { type: 'fraction', num: '3', den: '4' },
+      { type: 'fraction', num: '2', den: '3' },
+      // Evolvable simple equations
+      { type: 'evolve', states: ['2x=4', 'x=2'] },
+      { type: 'evolve', states: ['x+3=7', 'x=4'] },
+      { type: 'evolve', states: ['3y=9', 'y=3'] },
+    ];
+
+    // Math AA HL: Complex mathematics with calculus, linear algebra, etc.
+    const MATH_AA_ITEMS = [
+      // Advanced symbols
+      { type: 'symbol', text: '∫' },
+      { type: 'symbol', text: '∑' },
+      { type: 'symbol', text: '∏' },
+      { type: 'symbol', text: '∂' },
+      { type: 'symbol', text: '∇' },
+      { type: 'symbol', text: '∞' },
+      { type: 'symbol', text: 'π' },
+      { type: 'symbol', text: 'e' },
+      { type: 'symbol', text: '√' },
+      { type: 'symbol', text: 'Δ' },
+      { type: 'symbol', text: 'θ' },
+      { type: 'symbol', text: 'λ' },
+      { type: 'symbol', text: 'α' },
+      { type: 'symbol', text: 'β' },
+      { type: 'symbol', text: 'γ' },
+      { type: 'symbol', text: 'σ' },
+      { type: 'symbol', text: 'μ' },
+      { type: 'symbol', text: 'φ' },
+      { type: 'symbol', text: 'ω' },
+      { type: 'symbol', text: '±' },
+      { type: 'symbol', text: '≈' },
+      { type: 'symbol', text: '≠' },
+      { type: 'symbol', text: '≤' },
+      { type: 'symbol', text: '≥' },
+      { type: 'symbol', text: '∈' },
+      { type: 'symbol', text: '∀' },
+      { type: 'symbol', text: '∃' },
+      { type: 'symbol', text: '⊂' },
+      { type: 'symbol', text: '∪' },
+      { type: 'symbol', text: '∩' },
+      { type: 'symbol', text: '→' },
+      // Complex equations
+      { type: 'simple', text: 'E=mc²' },
+      { type: 'simple', text: 'a²+b²=c²' },
+      { type: 'simple', text: 'eⁱᵖ+1=0' },
+      { type: 'simple', text: 'sin²θ+cos²θ=1' },
+      { type: 'simple', text: '∫f(x)dx' },
+      { type: 'simple', text: '∑n²' },
+      { type: 'simple', text: 'lim x→∞' },
+      { type: 'simple', text: 'ln(e)=1' },
+      { type: 'simple', text: 'i²=−1' },
+      { type: 'simple', text: 'det(A)' },
+      { type: 'simple', text: 'Ax=λx' },
+      // Proper fractions for complex math
+      { type: 'fraction', num: '−b±√Δ', den: '2a' },
+      { type: 'fraction', num: 'dy', den: 'dx' },
+      { type: 'fraction', num: 'df', den: 'dt' },
+      { type: 'fraction', num: '∂f', den: '∂x' },
+      { type: 'fraction', num: 'sin(x)', den: 'cos(x)' },
+      { type: 'fraction', num: 'n!', den: 'r!(n−r)!' },
+      { type: 'fraction', num: 'a', den: 'b+c' },
+      { type: 'fraction', num: '1', den: 'x²' },
+      { type: 'fraction', num: 'eˣ', den: 'x' },
+      // Evolvable complex equations (simplify/unsimplify like Manim)
+      { type: 'evolve', states: ['∫2x dx', 'x²+C'] },
+      { type: 'evolve', states: ['(x+2)(x−3)', 'x²−x−6'] },
+      { type: 'evolve', states: ['eⁱˣ', 'cos(x)+i·sin(x)'] },
+      { type: 'evolve', states: ['ln(eˣ)', 'x'] },
+      { type: 'evolve', states: ['√(x²)', '|x|'] },
+      { type: 'evolve', states: ['sin(2θ)', '2sin(θ)cos(θ)'] },
+      { type: 'evolve', states: ['lim(h→0) (f(x+h)−f(x))', 'f′(x)'] },
     ];
 
     // Color palette — use theme-consistent colors with varying opacities
@@ -588,23 +658,42 @@
     function rand(min, max) { return min + Math.random() * (max - min); }
 
     function makeSymbol() {
-      const text = MATH_ITEMS[(Math.random() * MATH_ITEMS.length) | 0];
+      const items = isMathAI ? MATH_AI_ITEMS : MATH_AA_ITEMS;
+      const item = items[(Math.random() * items.length) | 0];
       const color = COLORS[(Math.random() * COLORS.length) | 0];
-      const isEquation = text.length > 2;
-      const fontSize = isEquation ? rand(10, 15) : rand(14, 26);
 
-      return {
-        text: text,
+      // Determine font size based on type
+      let fontSize;
+      if (item.type === 'symbol') {
+        fontSize = rand(16, 28);
+      } else if (item.type === 'fraction') {
+        fontSize = rand(11, 16);
+      } else if (item.type === 'evolve') {
+        fontSize = rand(10, 14);
+      } else {
+        fontSize = rand(11, 16);
+      }
+
+      const symbol = {
+        item: item,
         x: rand(0, width),
         y: rand(0, height),
         vx: rand(-15, 15),
         vy: rand(-15, 15),
-        rot: rand(-0.3, 0.3),           // slight tilt
-        vrot: rand(-0.2, 0.2),          // slow rotation
+        rot: rand(-0.3, 0.3),
+        vrot: rand(-0.2, 0.2),
         fontSize: fontSize,
         color: color,
         alpha: rand(0.15, 0.45),
       };
+
+      // For evolving equations, add evolution state
+      if (item.type === 'evolve') {
+        symbol.evolutionPhase = rand(0, Math.PI * 2);
+        symbol.evolutionSpeed = config.evolutionSpeed * rand(0.7, 1.3);
+      }
+
+      return symbol;
     }
 
     function rebuild() {
@@ -613,15 +702,67 @@
       for (let i = 0; i < n; i++) symbols.push(makeSymbol());
     }
 
-    function drawSymbol(s) {
+    function drawFraction(num, den, fontSize, color, alpha) {
+      const numSize = fontSize * 0.85;
+      const denSize = fontSize * 0.85;
+      const gap = fontSize * 0.2;
+      const lineWidth = fontSize * 0.08;
+
+      ctx.font = `${numSize}px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Measure text widths
+      const numWidth = ctx.measureText(num).width;
+      const denWidth = ctx.measureText(den).width;
+      const maxWidth = Math.max(numWidth, denWidth);
+
+      // Draw numerator
+      ctx.fillStyle = rgba(color, alpha);
+      ctx.fillText(num, 0, -gap - numSize * 0.3);
+
+      // Draw fraction line
+      ctx.strokeStyle = rgba(color, alpha);
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(-maxWidth * 0.55, 0);
+      ctx.lineTo(maxWidth * 0.55, 0);
+      ctx.stroke();
+
+      // Draw denominator
+      ctx.fillText(den, 0, gap + denSize * 0.3);
+    }
+
+    function drawSymbol(s, time) {
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.rot);
-      ctx.font = `${s.fontSize}px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace`;
-      ctx.fillStyle = rgba(s.color, s.alpha);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.text, 0, 0);
+
+      const item = s.item;
+
+      if (item.type === 'fraction') {
+        drawFraction(item.num, item.den, s.fontSize, s.color, s.alpha);
+      } else if (item.type === 'evolve') {
+        // Evolving equation: morph between states
+        s.evolutionPhase += s.evolutionSpeed * 0.016;
+        const stateIndex = Math.floor((Math.sin(s.evolutionPhase) * 0.5 + 0.5) * item.states.length);
+        const clampedIndex = Math.max(0, Math.min(item.states.length - 1, stateIndex));
+        const text = item.states[clampedIndex];
+
+        ctx.font = `${s.fontSize}px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace`;
+        ctx.fillStyle = rgba(s.color, s.alpha);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0, 0);
+      } else {
+        // Simple text or symbol
+        ctx.font = `${s.fontSize}px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace`;
+        ctx.fillStyle = rgba(s.color, s.alpha);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.text, 0, 0);
+      }
+
       ctx.restore();
     }
 
@@ -645,13 +786,13 @@
         s.rot += s.vrot * dt;
 
         // Wrap around
-        const margin = 30;
+        const margin = 40;
         if (s.x < -margin) s.x = width + margin;
         else if (s.x > width + margin) s.x = -margin;
         if (s.y < -margin) s.y = height + margin;
         else if (s.y > height + margin) s.y = -margin;
 
-        drawSymbol(s);
+        drawSymbol(s, ts * 0.001);
       }
 
       rafId = requestAnimationFrame(step);
