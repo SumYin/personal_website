@@ -3,6 +3,7 @@
      - 'vector-field'  (Physics)  — magnetic field lines following cursor
      - 'molecules'     (Chemistry) — floating molecule diagrams
      - 'math-symbols'  (Maths)    — floating math symbols & equations
+     - 'lorenz-attractor' (Math AA) — single Lorenz system trajectory
   - 'terminal-cli'  (Computer Science) — typed shell commands with scrolling output
 */
 
@@ -13,6 +14,7 @@
     'vector-field': createVectorFieldEffect,
     'molecules': createMoleculesEffect,
     'math-symbols': createMathSymbolsEffect,
+    'lorenz-attractor': createLorenzAttractorEffect,
     'terminal-cli': createTerminalCliEffect,
   };
 
@@ -682,6 +684,171 @@
       if (!running) return;
       resize();
       rebuild();
+    });
+    ro.observe(card);
+
+    return {
+      onEnter: () => start(),
+      onLeave: () => stop(),
+    };
+  }
+
+  // =========================================================================
+  // Effect: lorenz-attractor (Math AA) — one random seed per hover
+  // =========================================================================
+
+  function createLorenzAttractorEffect(card) {
+    const canvas = card.querySelector('canvas.fx-canvas');
+    if (!canvas) return {};
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return {};
+
+    let running = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let dpr = 1;
+    let clearTimer = null;
+    let width = 0;
+    let height = 0;
+
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    let px = 0;
+    let py = 0;
+    let hasPrev = false;
+    let hueOffset = 0;
+    let frameCount = 0;
+
+    const cfg = {
+      sigma: 10,
+      rho: 28,
+      beta: 8 / 3,
+      dt: 0.0075,
+      stepsPerFrame: 14,
+      maxFps: 60,
+      fadeAlpha: 0.045,
+      fadeBoostAlpha: 0.11,
+      fadeBoostEvery: 18,
+      lineWidth: 1.1,
+      xExtent: 30,
+      yExtent: 34,
+      zMin: 0,
+      zMax: 52,
+    };
+
+    function resize() {
+      const rect = card.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function mapToCanvas(lx, ly, lz) {
+      const tx = clamp01((lx + cfg.xExtent) / (2 * cfg.xExtent));
+      const ty = clamp01((ly + cfg.yExtent) / (2 * cfg.yExtent));
+      const tz = clamp01((lz - cfg.zMin) / (cfg.zMax - cfg.zMin));
+
+      const sx = width * (0.1 + 0.8 * tx);
+      const sy = height * (0.84 - 0.68 * (0.22 * ty + 0.78 * tz));
+      return [sx, sy];
+    }
+
+    function randomSeed() {
+      x = (Math.random() - 0.5) * 16;
+      y = (Math.random() - 0.5) * 16;
+      z = 16 + Math.random() * 18;
+      hasPrev = false;
+      hueOffset = (Math.random() * 40) - 20;
+    }
+
+    function step(ts) {
+      if (!running) return;
+
+      const minFrameMs = 1000 / cfg.maxFps;
+      if (ts - lastTs < minFrameMs) {
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+      lastTs = ts;
+      frameCount += 1;
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${cfg.fadeAlpha})`;
+      ctx.fillRect(0, 0, width, height);
+      if (frameCount % cfg.fadeBoostEvery === 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${cfg.fadeBoostAlpha})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      ctx.lineWidth = cfg.lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (let i = 0; i < cfg.stepsPerFrame; i++) {
+        const dx = cfg.sigma * (y - x);
+        const dy = x * (cfg.rho - z) - y;
+        const dz = x * y - cfg.beta * z;
+
+        x += dx * cfg.dt;
+        y += dy * cfg.dt;
+        z += dz * cfg.dt;
+
+        const p = mapToCanvas(x, y, z);
+        const nx = p[0];
+        const ny = p[1];
+        if (hasPrev) {
+          const t = clamp01((z - cfg.zMin) / (cfg.zMax - cfg.zMin));
+          const hue = 120 + hueOffset + t * 28;
+          const alpha = 0.2 + t * 0.5;
+          ctx.strokeStyle = `hsla(${hue}, 78%, 38%, ${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+        }
+        px = nx;
+        py = ny;
+        hasPrev = true;
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (running) return;
+      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+      resize();
+      randomSeed();
+      ctx.fillStyle = 'rgb(255, 255, 255)';
+      ctx.fillRect(0, 0, width, height);
+      running = true;
+      frameCount = 0;
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (clearTimer) clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => {
+        ctx.clearRect(0, 0, width, height);
+        clearTimer = null;
+      }, 260);
+    }
+
+    const ro = new ResizeObserver(() => {
+      if (!running) return;
+      resize();
+      ctx.clearRect(0, 0, width, height);
+      hasPrev = false;
     });
     ro.observe(card);
 

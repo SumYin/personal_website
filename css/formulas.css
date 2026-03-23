@@ -123,7 +123,9 @@
 .fx-card[data-fx="molecules"]::before,
 .fx-card[data-fx="molecules"]::after,
 .fx-card[data-fx="math-symbols"]::before,
-.fx-card[data-fx="math-symbols"]::after {
+.fx-card[data-fx="math-symbols"]::after,
+.fx-card[data-fx="lorenz-attractor"]::before,
+.fx-card[data-fx="lorenz-attractor"]::after {
     display: none;
 }
 

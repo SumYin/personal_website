@@ -4,7 +4,7 @@
 
 (function () {
   const BOOKLETS = [
-    { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'math-symbols' },
+    { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'lorenz-attractor' },
     { filename: 'Physics_2025.pdf',  name: 'Physics',     year: '2025', effect: 'vector-field' },
     { filename: 'Chemistry_2025.pdf',name: 'Chemistry',   year: '2025', effect: 'molecules' },
     { filename: 'ComputerScience_2018.pdf', name: 'Computer Science', year: '2018', effect: 'terminal-cli' },
@@ -39,7 +39,7 @@
       const fxAttr = hasFx ? ` data-fx="${item.effect}"` : '';
 
       let fxLayer = '';
-      if (item.effect === 'math-symbols') {
+      if (item.effect === 'math-symbols' || item.effect === 'lorenz-attractor') {
         fxLayer = '<canvas class="fx-canvas" aria-hidden="true"></canvas>';
       } else if (item.effect === 'molecules' || item.effect === 'vector-field') {
         fxLayer = '<canvas class="fx-canvas" aria-hidden="true"></canvas>';
