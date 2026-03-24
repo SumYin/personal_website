@@ -505,8 +505,7 @@
   }
 
   // =========================================================================
-  // Effect: math-symbols (Maths) — floating math symbols & equations
-  // Similar to molecules but with text-based math symbols floating around.
+  // Effect: math-symbols (Maths) — floating arithmetic prompts
   // =========================================================================
 
   function createMathSymbolsEffect(card) {
@@ -526,48 +525,16 @@
     let symbols = [];
 
     const config = {
-      minCount: 12,
-      maxCount: 22,
-      pixelsPerSymbol: 4500,
+      minCount: 10,
+      maxCount: 16,
+      pixelsPerSymbol: 5200,
       maxFps: 30,
     };
 
-    // Pool of math symbols and equations to float
-    const MATH_ITEMS = [
-      // Single symbols
-      '∫', '∑', 'π', 'e', '∞', '∂', '√', 'Δ', 'θ', 'λ',
-      'α', 'β', 'γ', 'σ', 'μ', 'φ', 'ω', '∇', '±', '≈',
-      '≠', '≤', '≥', '∈', '∀', '∃', '⊂', '∪', '∩', '→',
-      // Short equations / expressions
-      'y=mx+b',
-      'E=mc²',
-      'a²+b²=c²',
-      'eⁱᵖ+1=0',
-      'F=ma',
-      'x=−b±√Δ/2a',
-      'sin²+cos²=1',
-      'dy/dx',
-      '∫f(x)dx',
-      '∑n²',
-      'lim x→∞',
-      'ln(e)=1',
-      'i²=−1',
-      'n!',
-      'ΔS≥0',
-      'PV=nRT',
-      'f′(x)',
-      '∮B·dl',
-      'det(A)',
-      'Ax=λx',
-    ];
-
-    // Color palette — use theme-consistent colors with varying opacities
+    // Keep palette restrained to avoid the previous high-contrast, layered feel.
     const COLORS = [
-      NEO_PRIMARY,  // green
-      NEO_BLUE,     // blue
-      NEO_DANGER,   // red
-      NEO_BLACK,    // dark
-      NEO_WARNING,  // yellow
+      NEO_BLACK,
+      NEO_PRIMARY,
     ];
 
     function desiredCount() {
@@ -589,23 +556,34 @@
 
     function rand(min, max) { return min + Math.random() * (max - min); }
 
+    function makeQuestion() {
+      const isAdd = Math.random() < 0.5;
+      if (isAdd) {
+        const a = (rand(1, 10) | 0);
+        const b = (rand(1, 10) | 0);
+        return `${a}+${b}`;
+      }
+
+      // Keep subtraction prompts non-negative and single-digit.
+      const a = (rand(1, 10) | 0);
+      const b = (rand(1, a) | 0);
+      return `${a}-${b}`;
+    }
+
     function makeSymbol() {
-      const text = MATH_ITEMS[(Math.random() * MATH_ITEMS.length) | 0];
+      const text = makeQuestion();
       const color = COLORS[(Math.random() * COLORS.length) | 0];
-      const isEquation = text.length > 2;
-      const fontSize = isEquation ? rand(10, 15) : rand(14, 26);
+      const fontSize = rand(13, 16);
 
       return {
         text: text,
         x: rand(0, width),
         y: rand(0, height),
-        vx: rand(-15, 15),
-        vy: rand(-15, 15),
-        rot: rand(-0.3, 0.3),           // slight tilt
-        vrot: rand(-0.2, 0.2),          // slow rotation
+        vx: rand(-6, 6),
+        vy: rand(-16, -8),
         fontSize: fontSize,
         color: color,
-        alpha: rand(0.15, 0.45),
+        alpha: rand(0.2, 0.35),
       };
     }
 
@@ -616,15 +594,11 @@
     }
 
     function drawSymbol(s) {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(s.rot);
       ctx.font = `${s.fontSize}px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace`;
       ctx.fillStyle = rgba(s.color, s.alpha);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(s.text, 0, 0);
-      ctx.restore();
+      ctx.fillText(s.text, s.x, s.y);
     }
 
     function step(ts) {
@@ -644,14 +618,17 @@
         const s = symbols[i];
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        s.rot += s.vrot * dt;
 
-        // Wrap around
-        const margin = 30;
-        if (s.x < -margin) s.x = width + margin;
-        else if (s.x > width + margin) s.x = -margin;
-        if (s.y < -margin) s.y = height + margin;
-        else if (s.y > height + margin) s.y = -margin;
+        // Gentle horizontal drift without fake depth cues.
+        if (s.x < 24) s.vx = Math.abs(s.vx);
+        else if (s.x > width - 24) s.vx = -Math.abs(s.vx);
+
+        // Recycle to bottom once text floats out of view.
+        if (s.y < -20) {
+          s.y = height + rand(8, 28);
+          s.x = rand(30, width - 30);
+          s.text = makeQuestion();
+        }
 
         drawSymbol(s);
       }
