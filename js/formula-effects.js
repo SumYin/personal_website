@@ -689,11 +689,7 @@
     let width = 0;
     let height = 0;
 
-    let x = 0;
-    let y = 0;
-    let z = 0;
-    let px = 0;
-    let py = 0;
+    let particles = [];
     let hasPrev = false;
     let hueOffset = 0;
     let frameCount = 0;
@@ -703,7 +699,7 @@
       rho: 28,
       beta: 8 / 3,
       dt: 0.0075,
-      stepsPerFrame: 14,
+      stepsPerFrame: 9,
       maxFps: 60,
       fadeAlpha: 0.045,
       fadeBoostAlpha: 0.11,
@@ -738,9 +734,15 @@
     }
 
     function randomSeed() {
-      x = (Math.random() - 0.5) * 16;
-      y = (Math.random() - 0.5) * 16;
-      z = 16 + Math.random() * 18;
+      const baseX = (Math.random() - 0.5) * 16;
+      const baseY = (Math.random() - 0.5) * 16;
+      const baseZ = 16 + Math.random() * 18;
+      
+      particles = [
+        { x: baseX + 0.0001, y: baseY + 0.0001, z: baseZ, px: 0, py: 0, hOffset: 100 },
+        { x: baseX, y: baseY, z: baseZ, px: 0, py: 0, hOffset: 0 }
+      ];
+
       hasPrev = false;
       hueOffset = (Math.random() * 40) - 20;
     }
@@ -768,29 +770,31 @@
       ctx.lineJoin = 'round';
 
       for (let i = 0; i < cfg.stepsPerFrame; i++) {
-        const dx = cfg.sigma * (y - x);
-        const dy = x * (cfg.rho - z) - y;
-        const dz = x * y - cfg.beta * z;
+        for (let p of particles) {
+          const dx = cfg.sigma * (p.y - p.x);
+          const dy = p.x * (cfg.rho - p.z) - p.y;
+          const dz = p.x * p.y - cfg.beta * p.z;
 
-        x += dx * cfg.dt;
-        y += dy * cfg.dt;
-        z += dz * cfg.dt;
+          p.x += dx * cfg.dt;
+          p.y += dy * cfg.dt;
+          p.z += dz * cfg.dt;
 
-        const p = mapToCanvas(x, y, z);
-        const nx = p[0];
-        const ny = p[1];
-        if (hasPrev) {
-          const t = clamp01((z - cfg.zMin) / (cfg.zMax - cfg.zMin));
-          const hue = 120 + hueOffset + t * 28;
-          const alpha = 0.2 + t * 0.5;
-          ctx.strokeStyle = `hsla(${hue}, 78%, 38%, ${alpha})`;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(nx, ny);
-          ctx.stroke();
+          const pMap = mapToCanvas(p.x, p.y, p.z);
+          const nx = pMap[0];
+          const ny = pMap[1];
+          if (hasPrev) {
+            const t = clamp01((p.z - cfg.zMin) / (cfg.zMax - cfg.zMin));
+            const hue = (120 + hueOffset + p.hOffset + t * 28) % 360;
+            const alpha = 0.2 + t * 0.5;
+            ctx.strokeStyle = `hsla(${hue}, 78%, 38%, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(nx, ny);
+            ctx.stroke();
+          }
+          p.px = nx;
+          p.py = ny;
         }
-        px = nx;
-        py = ny;
         hasPrev = true;
       }
 
