@@ -274,3 +274,112 @@
 .fx-card[data-fx="terminal-cli"].fx-force-active .neo-formula-card-body {
     opacity: 0.1;
 }
+
+/* ============================================
+   FORMULA PDF MODAL
+   ============================================ */
+
+.neo-formula-modal-content {
+    max-width: min(1280px, 96vw);
+}
+
+.neo-formula-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--neo-space-lg);
+}
+
+.neo-formula-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--neo-space-sm);
+    margin-top: var(--neo-space-sm);
+    padding-right: 64px;
+}
+
+.neo-formula-modal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    font-family: var(--neo-font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.55rem 0.75rem;
+    border: 2px solid var(--neo-border-color);
+    background-color: var(--neo-white);
+    color: var(--neo-black);
+    box-shadow: 3px 3px 0 var(--neo-shadow-color);
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--neo-transition-fast);
+}
+
+.neo-formula-modal-btn:hover {
+    background-color: var(--neo-accent);
+    color: var(--neo-black);
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
+    text-decoration: none;
+}
+
+.neo-formula-modal-btn-toggle.is-active {
+    background-color: var(--neo-black);
+    color: var(--neo-white);
+}
+
+.neo-formula-modal-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--neo-accent), 3px 3px 0 var(--neo-shadow-color);
+}
+
+.neo-formula-modal-body {
+    padding: 0;
+    background-color: var(--neo-gray-200);
+    min-height: 60vh;
+}
+
+.neo-formula-modal-body iframe {
+    width: 100%;
+    height: min(78vh, calc(100vh - 260px));
+    min-height: 440px;
+    border: none;
+    display: block;
+    background-color: #ffffff;
+    transition: filter var(--neo-transition-fast);
+}
+
+.neo-formula-modal-body.is-inverted iframe {
+    filter: invert(1) hue-rotate(180deg) contrast(0.95);
+}
+
+@media (max-width: 992px) {
+    .neo-formula-modal-header {
+        flex-direction: column;
+    }
+
+    .neo-formula-modal-actions {
+        width: 100%;
+        justify-content: flex-start;
+        padding-right: 0;
+    }
+
+    .neo-formula-modal-body iframe {
+        height: 68vh;
+        min-height: 420px;
+    }
+}
+
+@media (max-width: 576px) {
+    .neo-formula-modal-content {
+        max-width: 100%;
+    }
+
+    .neo-formula-modal-body iframe {
+        height: 62vh;
+        min-height: 320px;
+    }
+}

@@ -80,6 +80,35 @@
         </div>
     </section>
 
+    <!-- Formula PDF Modal -->
+    <div class="neo-modal" id="formulaModal" aria-hidden="true">
+        <div class="neo-modal-content neo-formula-modal-content" role="dialog" aria-modal="true" aria-labelledby="formulaModalTitle">
+            <button class="neo-modal-close" id="formulaModalClose" aria-label="Close PDF viewer">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="neo-modal-header neo-formula-modal-header">
+                <h2 class="neo-modal-title" id="formulaModalTitle">Formula PDF</h2>
+                <div class="neo-formula-modal-actions" role="toolbar" aria-label="PDF actions">
+                    <a id="formulaOpenTab" class="neo-formula-modal-btn" href="#" target="_blank" rel="noopener">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                        Open in Tab
+                    </a>
+                    <a id="formulaDownload" class="neo-formula-modal-btn" href="#" download>
+                        <i class="bi bi-download"></i>
+                        Download
+                    </a>
+                    <button id="formulaInvert" class="neo-formula-modal-btn neo-formula-modal-btn-toggle" type="button" aria-pressed="false">
+                        <i class="bi bi-circle-half"></i>
+                        Invert
+                    </button>
+                </div>
+            </div>
+            <div class="neo-modal-body neo-formula-modal-body" id="formulaModalBody">
+                <iframe id="formulaPdfFrame" title="Formula PDF viewer" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            </div>
+        </div>
+    </div>
+
     <footer class="neo-footer">
         <div class="container">
             <div class="row align-items-center">

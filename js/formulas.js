@@ -14,6 +14,112 @@
     { filename: 'Examination-Schedule-May_2026.pdf', name: 'Exam Schedule (May)', year: '2026', effect: '' },
   ];
 
+  const modalState = {
+    modal: null,
+    body: null,
+    closeBtn: null,
+    title: null,
+    frame: null,
+    openTabBtn: null,
+    downloadBtn: null,
+    invertBtn: null,
+    currentPdfUrl: '',
+    currentFilename: '',
+  };
+
+  function buildPdfViewerUrl(pdfUrl) {
+    const joiner = pdfUrl.includes('#') ? '&' : '#';
+    return `${pdfUrl}${joiner}toolbar=0&navpanes=0&view=FitH`;
+  }
+
+  function setInvertMode(enabled) {
+    if (!modalState.body || !modalState.invertBtn) return;
+    modalState.body.classList.toggle('is-inverted', enabled);
+    modalState.invertBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    modalState.invertBtn.classList.toggle('is-active', enabled);
+  }
+
+  function closePdfModal() {
+    if (!modalState.modal) return;
+    modalState.modal.classList.remove('active');
+    modalState.modal.setAttribute('aria-hidden', 'true');
+    setInvertMode(false);
+
+    if (modalState.frame) {
+      modalState.frame.src = 'about:blank';
+    }
+
+    modalState.currentPdfUrl = '';
+    modalState.currentFilename = '';
+    document.body.style.overflow = '';
+  }
+
+  function openPdfModal(item, pdfUrl) {
+    if (!modalState.modal || !modalState.frame) {
+      window.open(pdfUrl, '_blank', 'noopener');
+      return;
+    }
+
+    modalState.currentPdfUrl = pdfUrl;
+    modalState.currentFilename = item.filename;
+
+    if (modalState.title) {
+      modalState.title.textContent = `${item.name} (${item.year})`;
+    }
+
+    if (modalState.openTabBtn) {
+      modalState.openTabBtn.href = pdfUrl;
+    }
+
+    if (modalState.downloadBtn) {
+      modalState.downloadBtn.href = pdfUrl;
+      modalState.downloadBtn.setAttribute('download', item.filename);
+    }
+
+    setInvertMode(false);
+    modalState.frame.src = buildPdfViewerUrl(pdfUrl);
+
+    modalState.modal.classList.add('active');
+    modalState.modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function initPdfModal() {
+    modalState.modal = document.getElementById('formulaModal');
+    modalState.body = document.getElementById('formulaModalBody');
+    modalState.closeBtn = document.getElementById('formulaModalClose');
+    modalState.title = document.getElementById('formulaModalTitle');
+    modalState.frame = document.getElementById('formulaPdfFrame');
+    modalState.openTabBtn = document.getElementById('formulaOpenTab');
+    modalState.downloadBtn = document.getElementById('formulaDownload');
+    modalState.invertBtn = document.getElementById('formulaInvert');
+
+    if (!modalState.modal) return;
+
+    if (modalState.closeBtn) {
+      modalState.closeBtn.addEventListener('click', closePdfModal);
+    }
+
+    modalState.modal.addEventListener('click', (e) => {
+      if (e.target === modalState.modal) {
+        closePdfModal();
+      }
+    });
+
+    if (modalState.invertBtn) {
+      modalState.invertBtn.addEventListener('click', () => {
+        const next = !(modalState.body && modalState.body.classList.contains('is-inverted'));
+        setInvertMode(next);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalState.modal.classList.contains('active')) {
+        closePdfModal();
+      }
+    });
+  }
+
   function subjectIcon(name) {
     const n = name.toLowerCase();
     if (n.includes('math'))    return 'bi-calculator';
@@ -61,7 +167,7 @@
 
       col.innerHTML = `
         <div class="neo-formula-card-wrapper" style="position:relative; height: 100%;">
-          <a href="/booklets/${item.filename}" target="_blank" rel="noopener"
+          <a href="/booklets/${item.filename}" rel="noopener"
              class="${cardClass}"${fxAttr}>
             ${fxLayer}
             <div class="neo-formula-card-body">
@@ -85,6 +191,17 @@
       `;
 
       grid.appendChild(col);
+
+      const cardLink = col.querySelector('.neo-formula-card');
+      if (cardLink) {
+        const pdfUrl = `/booklets/${item.filename}`;
+        cardLink.addEventListener('click', (e) => {
+          if (e.defaultPrevented) return;
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          openPdfModal(item, pdfUrl);
+        });
+      }
       
       const btn = col.querySelector('.neo-fx-btn');
       if (btn) {
@@ -114,8 +231,12 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', render);
+    document.addEventListener('DOMContentLoaded', () => {
+      initPdfModal();
+      render();
+    });
   } else {
+    initPdfModal();
     render();
   }
 })();
