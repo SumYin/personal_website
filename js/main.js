@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Neobrutalist Personal Website - Main JavaScript
  * ================================================
  * Data-driven architecture: loads content from JSON files
@@ -6,8 +6,8 @@
  * - data/experience.json  Timeline & Gantt views
  */
 
-document.addEventListener('DOMContentLoaded', function() {
-    
+document.addEventListener('DOMContentLoaded', function () {
+
     // Detect which page we're on
     const isArtPage = document.querySelector('.neo-gallery') !== null;
     const isIndexPage = document.getElementById('timeline-view') !== null;
@@ -15,11 +15,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // ============================================
     // DATA LOADING & RENDERING
     // ============================================
-    
+
     if (isArtPage) {
         loadProjects();
     }
-    
+
     if (isIndexPage) {
         loadExperience();
     }
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ============================================
     // PROJECTS / ART GALLERY
     // ============================================
-    
+
     async function loadProjects() {
         try {
             const response = await fetch('/data/projects.json');
@@ -122,10 +122,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Initialize filter buttons
         initFilterButtons(galleryItems);
-        
+
         // Initialize modal for gallery items
         initGalleryModal(galleryItems);
-        
+
         // Initialize scroll animations for gallery
         initScrollAnimations();
     }
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const filterButtons = document.querySelectorAll('.neo-filter-btn');
 
         filterButtons.forEach(button => {
-            button.addEventListener('click', function() {
+            button.addEventListener('click', function () {
                 filterButtons.forEach(btn => btn.classList.remove('active'));
                 this.classList.add('active');
 
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 galleryItems.forEach(item => {
                     const category = (item.getAttribute('data-category') || '').toLowerCase();
-                    
+
                     if (filter === 'all' || category === filter) {
                         item.classList.remove('hidden');
                         item.style.animation = 'neo-fade-in 0.4s ease forwards';
@@ -161,11 +161,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const modalImage = document.getElementById('modalImage');
 
         galleryItems.forEach(item => {
-            item.addEventListener('click', function() {
+            item.addEventListener('click', function () {
                 const behanceUrl = this.getAttribute('data-behance');
                 const imageUrl = this.getAttribute('data-image');
                 const projectTitle = this.querySelector('.neo-project-title').textContent;
-                
+
                 if (behanceUrl) {
                     window.open(behanceUrl, '_blank');
                 } else if (imageUrl && modal) {
@@ -196,14 +196,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         if (modal) {
-            modal.addEventListener('click', function(e) {
+            modal.addEventListener('click', function (e) {
                 if (e.target === modal) {
                     closeModal();
                 }
             });
         }
 
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 closeModal();
             }
@@ -248,13 +248,13 @@ document.addEventListener('DOMContentLoaded', function() {
             const item = document.createElement('div');
             item.className = 'neo-timeline-item';
             item.style.setProperty('--neo-item-color', getGradientColor(index, experiences.length));
-            
+
             const markerClass = exp.type === 'education' ? 'neo-timeline-marker neo-timeline-marker-alt' : 'neo-timeline-marker';
-            
+
             // Build links HTML
             let linksHtml = '';
             if (exp.links && exp.links.length > 0) {
-                linksHtml = exp.links.map(link => 
+                linksHtml = exp.links.map(link =>
                     `<a href="${link.url}" target="_blank">${link.text}</a>`
                 ).join(' ');
             }
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function() {
             day: 'numeric',
             year: 'numeric'
         });
-        
+
         // Build year markers
         let yearsHtml = '';
         for (let year = range.start; year <= range.end; year++) {
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function() {
         experiences.forEach((exp, index) => {
             const barClass = exp.type === 'education' ? 'neo-gantt-bar neo-gantt-bar-alt' : 'neo-gantt-bar';
             const itemColor = getGradientColor(index, experiences.length);
-            
+
             // Calculate position and width
             const startDecimal = exp.startYear + (exp.startMonth - 1) / 12;
             const endDecimal = exp.endYear + (exp.endMonth - 1) / 12;
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Build links HTML for gantt detail
             let linksHtml = '';
             if (exp.links && exp.links.length > 0) {
-                linksHtml = exp.links.map(link => 
+                linksHtml = exp.links.map(link =>
                     `<a href="${link.url}" target="_blank">${link.text}</a>`
                 ).join(' ');
             }
@@ -421,7 +421,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setActiveView(prefersTimeline ? 'timeline' : 'gantt');
 
         toggleButtons.forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 const view = this.getAttribute('data-view');
 
                 setActiveView(view);
@@ -433,21 +433,21 @@ document.addEventListener('DOMContentLoaded', function() {
         const ganttRows = document.querySelectorAll('.neo-gantt-row');
 
         ganttBars.forEach(bar => {
-            bar.addEventListener('click', function(e) {
+            bar.addEventListener('click', function (e) {
                 e.stopPropagation();
                 const parentRow = this.closest('.neo-gantt-row');
-                
+
                 ganttRows.forEach(row => {
                     if (row !== parentRow) {
                         row.classList.remove('active');
                     }
                 });
-                
+
                 parentRow.classList.toggle('active');
             });
         });
 
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             if (!e.target.closest('.neo-gantt-row')) {
                 ganttRows.forEach(row => row.classList.remove('active'));
             }
@@ -487,18 +487,18 @@ document.addEventListener('DOMContentLoaded', function() {
     // Smooth Scroll for Anchor Links
     // ============================================
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
+        anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
-            
+
             if (href !== '#') {
                 e.preventDefault();
                 const target = document.querySelector(href);
-                
+
                 if (target) {
                     const navbar = document.querySelector('.neo-navbar');
                     const navHeight = navbar ? navbar.offsetHeight : 0;
                     const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
-                    
+
                     window.scrollTo({
                         top: targetPosition,
                         behavior: 'smooth'
@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
                 navLinks.forEach(link => {
                     link.classList.remove('neo-link-active');
-                    if (link.getAttribute('href') === `#${sectionId}` || 
+                    if (link.getAttribute('href') === `#${sectionId}` ||
                         link.getAttribute('href') === `index.html#${sectionId}`) {
                         link.classList.add('neo-link-active');
                     }

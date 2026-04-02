@@ -60,24 +60,56 @@
       }
 
       col.innerHTML = `
-        <a href="/booklets/${item.filename}" target="_blank" rel="noopener"
-           class="${cardClass}"${fxAttr}>
-          ${fxLayer}
-          <div class="neo-formula-card-body">
-            <div class="neo-formula-icon">
-              <i class="bi ${subjectIcon(item.name)}"></i>
+        <div class="neo-formula-card-wrapper" style="position:relative; height: 100%;">
+          <a href="/booklets/${item.filename}" target="_blank" rel="noopener"
+             class="${cardClass}"${fxAttr}>
+            ${fxLayer}
+            <div class="neo-formula-card-body">
+              <div class="neo-formula-icon">
+                <i class="bi ${subjectIcon(item.name)}"></i>
+              </div>
+              <h3 class="neo-formula-title">${item.name}</h3>
+              <p class="neo-formula-year">${item.year}</p>
+              <span class="neo-formula-action">Open PDF <i class="bi bi-arrow-right"></i></span>
             </div>
-            <h3 class="neo-formula-title">${item.name}</h3>
-            <p class="neo-formula-year">${item.year}</p>
-            <span class="neo-formula-action">Open PDF <i class="bi bi-arrow-right"></i></span>
-          </div>
-          <div class="neo-formula-footer">
-            ${item.filename}
-          </div>
-        </a>
+            <div class="neo-formula-footer">
+              ${item.filename}
+            </div>
+          </a>
+          ${hasFx ? `
+          <button class="neo-fx-btn" aria-label="Preview Effect" title="Preview Effect">
+            <i class="bi bi-magic"></i>
+          </button>
+          ` : ''}
+        </div>
       `;
 
       grid.appendChild(col);
+      
+      const btn = col.querySelector('.neo-fx-btn');
+      if (btn) {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const card = col.querySelector('.neo-formula-card');
+          const isActive = card.classList.toggle('fx-force-active');
+          if (isActive) {
+              const rect = card.getBoundingClientRect();
+              const fakeEnter = new MouseEvent('mouseenter', {
+                  clientX: rect.left + rect.width / 2,
+                  clientY: rect.top + rect.height / 2
+              });
+              card.dispatchEvent(fakeEnter);
+              const fakeMove = new MouseEvent('mousemove', {
+                  clientX: rect.left + rect.width / 2,
+                  clientY: rect.top + rect.height / 2
+              });
+              card.dispatchEvent(fakeMove);
+          } else {
+              card.dispatchEvent(new Event('mouseleave'));
+          }
+        });
+      }
     });
   }
 

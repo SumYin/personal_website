@@ -28,10 +28,17 @@
       "endYear": 2025,
       "endMonth": 10,
       "description": "Led engineering and manufacturing for the LRS Team, co-founded the club, and managed technical development. Achievements include 2025 STEM Racing World Finals (DHL Fastest Lap), 2025 F1 in Schools Spanish National (3rd Place, Best Engineering, Best R&D).",
-      "tags": ["Engineering", "Manufacturing", "Leadership"],
+      "tags": [
+        "Engineering",
+        "Manufacturing",
+        "Leadership"
+      ],
       "type": "work",
       "links": [
-        { "text": "Instagram", "url": "https://www.instagram.com/lynxracing.spain/" }
+        {
+          "text": "Instagram",
+          "url": "https://www.instagram.com/lynxracing.spain/"
+        }
       ]
     },
     {
@@ -44,10 +51,16 @@
       "endYear": 2024,
       "endMonth": 6,
       "description": "Oversaw technology and design for LIMC, building digital infrastructure and branding.",
-      "tags": ["Technology", "Design"],
+      "tags": [
+        "Technology",
+        "Design"
+      ],
       "type": "work",
       "links": [
-        { "text": "Website", "url": "https://limc.onrender.com/" }
+        {
+          "text": "Website",
+          "url": "https://limc.onrender.com/"
+        }
       ]
     },
     {
@@ -60,10 +73,16 @@
       "endYear": 2025,
       "endMonth": 6,
       "description": "Assisted Ivo Lopez-Puccio with discovering and disclosing technical vulnerabilities within the school's backend. Self-taught the foundations of the field and worked closely with the tech office.",
-      "tags": ["Cybersecurity", "Vulnerability Disclosure"],
+      "tags": [
+        "Cybersecurity",
+        "Vulnerability Disclosure"
+      ],
       "type": "work",
       "links": [
-        { "text": "Ivo Lopez-Puccio", "url": "https://ivolp.com" }
+        {
+          "text": "Ivo Lopez-Puccio",
+          "url": "https://ivolp.com"
+        }
       ]
     },
     {
@@ -76,11 +95,21 @@
       "endYear": 2026,
       "endMonth": 3,
       "description": "Participated and took part of the school team in HP CodeWars. Won the Barcelona competition and later won the Houston competition a year later. Partnered with Andrii Basov (HARD CARRY) and Arsenii Korytko.",
-      "tags": ["Competitive Programming", "Teamwork", "Problem Solving"],
+      "tags": [
+        "Competitive Programming",
+        "Teamwork",
+        "Problem Solving"
+      ],
       "type": "work",
       "links": [
-        { "text": "Andrii Basov", "url": "https://www.linkedin.com/in/andrii-basov/" },
-        { "text": "Arsenii Korytko", "url": "https://www.linkedin.com/in/arsenii-korytko-731220354/" }
+        {
+          "text": "Andrii Basov",
+          "url": "https://www.linkedin.com/in/andrii-basov/"
+        },
+        {
+          "text": "Arsenii Korytko",
+          "url": "https://www.linkedin.com/in/arsenii-korytko-731220354/"
+        }
       ]
     },
     {
@@ -92,11 +121,18 @@
       "startMonth": 9,
       "endYear": 2023,
       "endMonth": 6,
-      "description": "Worked alongside Samuel J. Jonson to assemble and troubleshoot 3D printers for the school's maker space.",
-      "tags": ["3D Printing", "Hardware", "Troubleshooting"],
+      "description": "Worked alongside 3Deity to assemble and troubleshoot 3D printers for the school's maker space.",
+      "tags": [
+        "3D Printing",
+        "Hardware",
+        "Troubleshooting"
+      ],
       "type": "work",
       "links": [
-        { "text": "Samuel J. Jonson", "url": "https://3deity.space" }
+        {
+          "text": "3Deity",
+          "url": "https://3deity.space"
+        }
       ]
     }
   ]

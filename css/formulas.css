@@ -129,6 +129,44 @@
     display: none;
 }
 
+/* Force hover state if .fx-force-active is applied */
+.fx-card.fx-force-active .fx-canvas,
+.fx-card.fx-force-active .fx-terminal {
+    opacity: 1 !important;
+}
+
+/* FX Trigger Button (Mobile/Tablet) */
+.neo-fx-btn {
+    position: absolute;
+    top: var(--neo-space-md);
+    right: var(--neo-space-md);
+    z-index: 10;
+    background: var(--neo-white);
+    border: 2px solid var(--neo-black);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neo-black);
+    box-shadow: 2px 2px 0 var(--neo-black);
+    cursor: pointer;
+    transition: var(--neo-transition-fast);
+}
+
+.neo-fx-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--neo-black);
+}
+
+@media (pointer: fine) {
+    .neo-fx-btn {
+        display: none; /* Hide on devices with a mouse */
+    }
+}
+
+
 /* Ensure body/footer stay on top of effects */
 .fx-card .neo-formula-card-body,
 .fx-card .neo-formula-footer {
@@ -232,6 +270,7 @@
     transition: opacity 220ms ease;
 }
 
-.fx-card[data-fx="terminal-cli"]:hover .neo-formula-card-body {
+.fx-card[data-fx="terminal-cli"]:hover .neo-formula-card-body,
+.fx-card[data-fx="terminal-cli"].fx-force-active .neo-formula-card-body {
     opacity: 0.1;
 }
