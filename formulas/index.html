@@ -12,7 +12,21 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formula Booklets | Sum Yin</title>
+    <title>IB Formula Booklet PDFs (Math AA, AI, Physics, Chemistry) | Sum Yin</title>
+    <meta name="description" content="Free IB formula booklet PDFs for Mathematics AA, Mathematics AI, Physics, Chemistry, Computer Science, ESS, and Business. Open online or download quickly.">
+    <meta name="keywords" content="IB formula booklet, IB Math AA formula booklet, IB Math AI formula booklet, IB Physics formula booklet, IB Chemistry formula booklet, IB Computer Science formula booklet, IB ESS formula booklet, IB Business formula booklet, IB exam schedule">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://www.sumyinz.com/formulas/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="IB Formula Booklet PDFs (Math AA, AI, Physics, Chemistry)">
+    <meta property="og:description" content="Find and open IB formula booklet PDFs by subject and exam year, including Math AA, Math AI, Physics, and Chemistry.">
+    <meta property="og:url" content="https://www.sumyinz.com/formulas/">
+    <meta property="og:site_name" content="Sum Yin">
+    <meta property="og:image" content="https://www.sumyinz.com/logo.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="IB Formula Booklet PDFs">
+    <meta name="twitter:description" content="IB formula booklets for Math AA, Math AI, Physics, Chemistry, and more.">
+    <meta name="twitter:image" content="https://www.sumyinz.com/logo.svg">
     <link rel="icon" type="image/svg+xml" href="/logo.svg">
 
     <!-- Bootstrap CSS -->
@@ -23,6 +37,58 @@
     <link href="/css/style.css" rel="stylesheet">
     <!-- Formula page specific CSS -->
     <link href="/css/formulas.css" rel="stylesheet">
+
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "IB Formula Booklets",
+            "url": "https://www.sumyinz.com/formulas/",
+            "description": "IB formula booklet PDFs for Mathematics AA, Mathematics AI, Physics, Chemistry, Computer Science, ESS, and Business.",
+            "about": [
+                "International Baccalaureate",
+                "IB Diploma Programme",
+                "IB Formula Booklet"
+            ],
+            "hasPart": [
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Mathematics: Analysis and Approaches Formula Booklet (2021)",
+                    "url": "https://www.sumyinz.com/booklets/MathAA_2021.pdf"
+                },
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Mathematics: Applications and Interpretation Formula Booklet (2021)",
+                    "url": "https://www.sumyinz.com/booklets/MathAI_2021.pdf"
+                },
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Physics Formula Booklet (2025)",
+                    "url": "https://www.sumyinz.com/booklets/Physics_2025.pdf"
+                },
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Chemistry Formula Booklet (2025)",
+                    "url": "https://www.sumyinz.com/booklets/Chemistry_2025.pdf"
+                },
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Computer Science Formula Booklet (2018)",
+                    "url": "https://www.sumyinz.com/booklets/ComputerScience_2018.pdf"
+                },
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Business Management Formula Booklet (2022)",
+                    "url": "https://www.sumyinz.com/booklets/Business_2022.pdf"
+                },
+                {
+                    "@type": "CreativeWork",
+                    "name": "IB Environmental Systems and Societies Formula Booklet (2018)",
+                    "url": "https://www.sumyinz.com/booklets/Ess_2018.pdf"
+                }
+            ]
+        }
+        </script>
 </head>
 <body>
 
@@ -58,27 +124,33 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="neo-formulas-hero">
-        <div class="container">
-            <div class="neo-section-header">
-                <span class="neo-section-number"><i class="bi bi-journal-bookmark"></i></span>
-                <h2 class="neo-section-title">Formula Booklets</h2>
+    <main>
+        <!-- Hero Section -->
+        <section class="neo-formulas-hero">
+            <div class="container">
+                <div class="neo-section-header">
+                    <span class="neo-section-number"><i class="bi bi-journal-bookmark"></i></span>
+                    <h1 class="neo-section-title">IB Formula Booklets</h1>
+                </div>
+                <p class="neo-text-large">
+                    IB formula booklets for Physics, Chemistry, Maths, and more. Click any card to open the PDF.
+                </p>
+                <p class="neo-text mb-0">
+                    Free International Baccalaureate (IB) formula booklet PDFs for Mathematics: Analysis and Approaches (Math AA), Mathematics: Applications and Interpretation (Math AI), Physics, Chemistry, Computer Science, Business, and ESS.
+                </p>
             </div>
-            <p class="neo-text-large">
-                IB formula booklets for Physics, Chemistry, Maths, and more. Click any card to open the PDF.
-            </p>
-        </div>
-    </section>
+        </section>
 
-    <!-- Booklets Grid -->
-    <section class="neo-section">
-        <div class="container">
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="booklets-grid">
-                <!-- Cards are rendered by JS from the booklets list -->
+        <!-- Booklets Grid -->
+        <section class="neo-section" aria-labelledby="ib-booklets-heading">
+            <div class="container">
+                <h2 id="ib-booklets-heading" class="visually-hidden">IB Formula Booklet PDFs by Subject</h2>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="booklets-grid">
+                    <!-- Cards are rendered by JS from the booklets list -->
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <!-- Formula PDF Modal -->
     <div class="neo-modal" id="formulaModal" aria-hidden="true">

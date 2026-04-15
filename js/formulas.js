@@ -4,14 +4,14 @@
 
 (function () {
   const BOOKLETS = [
-    { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'lorenz-attractor' },
-    { filename: 'Physics_2025.pdf',  name: 'Physics',     year: '2025', effect: 'vector-field' },
-    { filename: 'Chemistry_2025.pdf',name: 'Chemistry',   year: '2025', effect: 'molecules' },
-    { filename: 'ComputerScience_2018.pdf', name: 'Computer Science', year: '2018', effect: 'terminal-cli' },
-    { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols' },
-    { filename: 'Business_2022.pdf', name: 'Business',    year: '2022', effect: '' },
-    { filename: 'Ess_2018.pdf',      name: 'ESS',         year: '2018', effect: '' },
-    { filename: 'Examination-Schedule-May_2026.pdf', name: 'Exam Schedule (May)', year: '2026', effect: '' },
+    { filename: 'MathAA_2021.pdf',   name: 'Math AA',     year: '2021', effect: 'lorenz-attractor', seoName: 'Mathematics: Analysis and Approaches (AA)' },
+    { filename: 'Physics_2025.pdf',  name: 'Physics',     year: '2025', effect: 'vector-field', seoName: 'Physics' },
+    { filename: 'Chemistry_2025.pdf',name: 'Chemistry',   year: '2025', effect: 'molecules', seoName: 'Chemistry' },
+    { filename: 'ComputerScience_2018.pdf', name: 'Computer Science', year: '2018', effect: 'terminal-cli', seoName: 'Computer Science' },
+    { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols', seoName: 'Mathematics: Applications and Interpretation (AI)' },
+    { filename: 'Business_2022.pdf', name: 'Business',    year: '2022', effect: '', seoName: 'Business Management' },
+    { filename: 'Ess_2018.pdf',      name: 'ESS',         year: '2018', effect: '', seoName: 'Environmental Systems and Societies (ESS)' },
+    { filename: 'Examination-Schedule-May_2026.pdf', name: 'Exam Schedule (May)', year: '2026', effect: '', seoName: 'Examination Schedule (May)' },
   ];
 
   const modalState = {
@@ -132,6 +132,14 @@
     return 'bi-journal-bookmark';
   }
 
+  function buildAriaLabel(item) {
+    const subject = item.seoName || item.name;
+    if (subject.toLowerCase().includes('examination schedule')) {
+      return `Open IB ${subject} PDF (${item.year})`;
+    }
+    return `Open IB ${subject} formula booklet PDF (${item.year})`;
+  }
+
   function render() {
     const grid = document.getElementById('booklets-grid');
     if (!grid) return;
@@ -168,6 +176,8 @@
       col.innerHTML = `
         <div class="neo-formula-card-wrapper" style="position:relative; height: 100%;">
           <a href="/booklets/${item.filename}" rel="noopener"
+             aria-label="${buildAriaLabel(item)}"
+             title="${buildAriaLabel(item)}"
              class="${cardClass}"${fxAttr}>
             ${fxLayer}
             <div class="neo-formula-card-body">
