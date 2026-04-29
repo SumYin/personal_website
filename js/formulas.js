@@ -11,6 +11,7 @@
     { filename: 'MathAI_2021.pdf',   name: 'Math AI',     year: '2021', effect: 'math-symbols', seoName: 'Mathematics: Applications and Interpretation (AI)' },
     { filename: 'Business_2022.pdf', name: 'Business',    year: '2022', effect: '', seoName: 'Business Management' },
     { filename: 'Ess_2018.pdf',      name: 'ESS',         year: '2018', effect: '', seoName: 'Environmental Systems and Societies (ESS)' },
+    { filename: 'BrainrotHL_2067.pdf', name: 'Brainrot HL', year: '2067', effect: '', seoName: 'Brainrot Higher Level' },
     { filename: 'Examination-Schedule-May_2026.pdf', name: 'Exam Schedule (May)', year: '2026', effect: '', seoName: 'Examination Schedule (May)' },
   ];
 
@@ -128,6 +129,7 @@
     if (n.includes('computer'))return 'bi-laptop';
     if (n.includes('business'))return 'bi-briefcase';
     if (n.includes('ess'))     return 'bi-tree';
+    if (n.includes('brainrot')) return 'bi-heartbreak';
     if (n.includes('exam'))    return 'bi-calendar-event';
     return 'bi-journal-bookmark';
   }
