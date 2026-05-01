@@ -26,6 +26,22 @@
     color: var(--neo-black);
 }
 
+.neo-formula-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--neo-fx-canvas-bg-rgb));
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 220ms ease;
+}
+
+:root[data-theme="dark"] .neo-formula-card:hover::before,
+:root[data-theme="dark"] .neo-formula-card.fx-force-active::before {
+    opacity: 1;
+}
+
 .neo-formula-card:hover {
     transform: translate(-3px, -3px);
     box-shadow: calc(var(--neo-shadow-offset) + 3px) calc(var(--neo-shadow-offset) + 3px) 0 var(--neo-shadow-color);
@@ -36,7 +52,7 @@
 /* Card body */
 .neo-formula-card-body {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     padding: var(--neo-space-xl);
     flex: 1;
     display: flex;
@@ -86,7 +102,7 @@
 /* Card footer */
 .neo-formula-footer {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     padding: var(--neo-space-sm) var(--neo-space-xl);
     border-top: 2px solid var(--neo-border-color);
     font-family: var(--neo-font-mono);
@@ -107,26 +123,15 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    background-color: rgb(var(--neo-fx-canvas-bg-rgb));
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
     opacity: 0;
     transition: opacity 240ms ease;
 }
 
 .fx-card:hover .fx-canvas {
     opacity: 1;
-}
-
-/* Suppress pseudo-element glow on canvas-based effects */
-.fx-card[data-fx="vector-field"]::before,
-.fx-card[data-fx="vector-field"]::after,
-.fx-card[data-fx="molecules"]::before,
-.fx-card[data-fx="molecules"]::after,
-.fx-card[data-fx="math-symbols"]::before,
-.fx-card[data-fx="math-symbols"]::after,
-.fx-card[data-fx="lorenz-attractor"]::before,
-.fx-card[data-fx="lorenz-attractor"]::after {
-    display: none;
 }
 
 /* Force hover state if .fx-force-active is applied */
@@ -142,7 +147,7 @@
     right: var(--neo-space-md);
     z-index: 10;
     background: var(--neo-white);
-    border: 2px solid var(--neo-black);
+    border: 2px solid var(--neo-border-color);
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -150,14 +155,14 @@
     align-items: center;
     justify-content: center;
     color: var(--neo-black);
-    box-shadow: 2px 2px 0 var(--neo-black);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
     cursor: pointer;
     transition: var(--neo-transition-fast);
 }
 
 .neo-fx-btn:active {
     transform: translate(2px, 2px);
-    box-shadow: 0 0 0 var(--neo-black);
+    box-shadow: 0 0 0 var(--neo-shadow-color);
 }
 
 @media (pointer: fine) {
@@ -171,7 +176,7 @@
 .fx-card .neo-formula-card-body,
 .fx-card .neo-formula-footer {
     position: relative;
-    z-index: 2;
+    z-index: 3;
 }
 
 /* Computer Science terminal effect */
@@ -182,11 +187,11 @@
     display: flex;
     flex-direction: column;
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
     border: 0;
     box-shadow: none;
-    background: transparent;
-    color: #1e6d4f;
+    background: rgb(var(--neo-fx-canvas-bg-rgb));
+    color: var(--neo-fx-terminal-text);
     opacity: 0;
     transition: opacity 220ms ease;
 }
@@ -201,9 +206,9 @@
     gap: 7px;
     height: 31px;
     padding: 0 12px;
-    border-bottom: 1px solid rgba(26, 26, 26, 0.15);
-    background: #e9eef5;
-    color: #3b485a;
+    border-bottom: 1px solid rgba(var(--neo-overlay-rgb), 0.15);
+    background: var(--neo-fx-terminal-header-bg);
+    color: var(--neo-fx-terminal-header-text);
     font-family: var(--neo-font-mono);
     font-size: 0.65rem;
     letter-spacing: 0.02em;
@@ -250,15 +255,15 @@
 }
 
 .fx-terminal-line {
-    color: #1e6d4f;
+    color: var(--neo-fx-terminal-text);
 }
 
 .fx-terminal-line-echo {
-    color: #4d5b6f;
+    color: var(--neo-fx-terminal-line-echo);
 }
 
 .fx-terminal-line-accent {
-    color: #236fcd;
+    color: var(--neo-fx-terminal-line-accent);
 }
 
 /* Keep card content clear of the terminal title bar on CS card */
@@ -327,8 +332,8 @@
 }
 
 .neo-formula-modal-btn-toggle.is-active {
-    background-color: var(--neo-black);
-    color: var(--neo-white);
+    background-color: var(--neo-inverse-surface);
+    color: var(--neo-on-inverse);
 }
 
 .neo-formula-modal-btn:focus-visible {
@@ -348,7 +353,7 @@
     min-height: 440px;
     border: none;
     display: block;
-    background-color: #ffffff;
+    background-color: var(--neo-fx-pdf-surface);
     transition: filter var(--neo-transition-fast);
 }
 

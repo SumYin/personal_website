@@ -283,7 +283,7 @@
     const dangerRgb  = NEO_DANGER;
     const warningRgb = NEO_WARNING;
     const successRgb = NEO_SUCCESS;
-    const bodyRgb    = NEO_BLACK;
+    let bodyRgb      = NEO_BLACK;
     const pageBgRgb  = NEO_BG;
 
     let running = false;
@@ -301,6 +301,11 @@
       pixelsPerMolecule: 6500,
       maxFps: 30,
     };
+
+    function syncThemeColors() {
+      const styles = getComputedStyle(card);
+      bodyRgb = parseRgbTriplet(styles.getPropertyValue('--neo-fx-molecule-bond-rgb'));
+    }
 
     function desiredCount() {
       const byArea = Math.max(1, Math.round((width * height) / config.pixelsPerMolecule));
@@ -474,6 +479,7 @@
       if (running) return;
       if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
       resize();
+      syncThemeColors();
       rebuild();
       running = true;
       lastTs = 0;
@@ -497,6 +503,12 @@
       rebuild();
     });
     ro.observe(card);
+
+    window.addEventListener('neo-theme-change', () => {
+      syncThemeColors();
+      if (!running) return;
+      rebuild();
+    });
 
     return {
       onEnter: () => start(),
@@ -693,6 +705,7 @@
     let hasPrev = false;
     let hueOffset = 0;
     let frameCount = 0;
+    let canvasBgRgb = [255, 255, 255];
 
     const cfg = {
       sigma: 10,
@@ -710,6 +723,11 @@
       zMin: 0,
       zMax: 52,
     };
+
+    function syncThemeColors() {
+      const styles = getComputedStyle(card);
+      canvasBgRgb = parseRgbTriplet(styles.getPropertyValue('--neo-fx-canvas-bg-rgb'));
+    }
 
     function resize() {
       const rect = card.getBoundingClientRect();
@@ -758,10 +776,10 @@
       lastTs = ts;
       frameCount += 1;
 
-      ctx.fillStyle = `rgba(255, 255, 255, ${cfg.fadeAlpha})`;
+      ctx.fillStyle = rgba(canvasBgRgb, cfg.fadeAlpha);
       ctx.fillRect(0, 0, width, height);
       if (frameCount % cfg.fadeBoostEvery === 0) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${cfg.fadeBoostAlpha})`;
+        ctx.fillStyle = rgba(canvasBgRgb, cfg.fadeBoostAlpha);
         ctx.fillRect(0, 0, width, height);
       }
 
@@ -805,8 +823,9 @@
       if (running) return;
       if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
       resize();
+      syncThemeColors();
       randomSeed();
-      ctx.fillStyle = 'rgb(255, 255, 255)';
+      ctx.fillStyle = rgba(canvasBgRgb, 1);
       ctx.fillRect(0, 0, width, height);
       running = true;
       frameCount = 0;
@@ -832,6 +851,14 @@
       hasPrev = false;
     });
     ro.observe(card);
+
+    window.addEventListener('neo-theme-change', () => {
+      syncThemeColors();
+      if (!running) return;
+      ctx.fillStyle = rgba(canvasBgRgb, 1);
+      ctx.fillRect(0, 0, width, height);
+      hasPrev = false;
+    });
 
     return {
       onEnter: () => start(),

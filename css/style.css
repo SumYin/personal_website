@@ -23,40 +23,90 @@
    1. CSS VARIABLES / DESIGN TOKENS
    ============================================ */
 :root {
-    /* Primary Colors */
-    --neo-black: #1a1a1a;
-    --neo-white: #fafafa;
-    --neo-cream: #f5f0e8;
-    
-    /* Accent Colors - Modify these for different themes */
-    --neo-primary: #22c55e;
-    --neo-primary-dark: #16a34a;
-    --neo-secondary: #2196f3;
-    --neo-accent: #bbf7d0;
-    --neo-accent-alt: #4caf50;
-    
-    /* Neutral Colors */
-    --neo-gray-100: #f5f5f5;
-    --neo-gray-200: #eeeeee;
-    --neo-gray-300: #e0e0e0;
-    --neo-gray-400: #bdbdbd;
-    --neo-gray-500: #9e9e9e;
-    --neo-gray-600: #757575;
-    --neo-gray-700: #616161;
-    --neo-gray-800: #424242;
-    --neo-gray-900: #212121;
-    
-    /* Border & Shadow */
+    color-scheme: light;
+
+    /* Theme palette: defaults (light) */
+    --neo-theme-black: #1a1a1a;
+    --neo-theme-white: #fafafa;
+    --neo-theme-cream: #f5f0e8;
+    --neo-theme-primary: #22c55e;
+    --neo-theme-primary-dark: #16a34a;
+    --neo-theme-secondary: #2196f3;
+    --neo-theme-accent: #bbf7d0;
+    --neo-theme-accent-alt: #4caf50;
+    --neo-theme-gray-100: #f5f5f5;
+    --neo-theme-gray-200: #eeeeee;
+    --neo-theme-gray-300: #e0e0e0;
+    --neo-theme-gray-400: #bdbdbd;
+    --neo-theme-gray-500: #9e9e9e;
+    --neo-theme-gray-600: #757575;
+    --neo-theme-gray-700: #616161;
+    --neo-theme-gray-800: #424242;
+    --neo-theme-gray-900: #212121;
+    --neo-theme-border-color: var(--neo-theme-black);
+    --neo-theme-shadow-color: var(--neo-theme-black);
+    --neo-theme-inverse-surface: #1a1a1a;
+    --neo-theme-on-inverse: #fafafa;
+    --neo-theme-on-primary: #fafafa;
+    --neo-theme-overlay-rgb: 26, 26, 26;
+    --neo-theme-stripe-strong: rgba(255, 255, 255, 0.35);
+    --neo-theme-stripe-soft: rgba(255, 255, 255, 0.05);
+    --neo-theme-toggler-icon-filter: none;
+    --neo-theme-fx-terminal-text: #1e6d4f;
+    --neo-theme-fx-terminal-header-bg: #e9eef5;
+    --neo-theme-fx-terminal-header-text: #3b485a;
+    --neo-theme-fx-terminal-line-echo: #4d5b6f;
+    --neo-theme-fx-terminal-line-accent: #236fcd;
+    --neo-theme-fx-pdf-surface: #ffffff;
+    --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
+    --neo-theme-fx-molecule-bond-rgb: 26, 26, 26;
+    --neo-theme-gantt-bar-label: #0f172a;
+
+    /* Public design tokens */
+    --neo-black: var(--neo-theme-black);
+    --neo-white: var(--neo-theme-white);
+    --neo-cream: var(--neo-theme-cream);
+    --neo-primary: var(--neo-theme-primary);
+    --neo-primary-dark: var(--neo-theme-primary-dark);
+    --neo-secondary: var(--neo-theme-secondary);
+    --neo-accent: var(--neo-theme-accent);
+    --neo-accent-alt: var(--neo-theme-accent-alt);
+    --neo-gray-100: var(--neo-theme-gray-100);
+    --neo-gray-200: var(--neo-theme-gray-200);
+    --neo-gray-300: var(--neo-theme-gray-300);
+    --neo-gray-400: var(--neo-theme-gray-400);
+    --neo-gray-500: var(--neo-theme-gray-500);
+    --neo-gray-600: var(--neo-theme-gray-600);
+    --neo-gray-700: var(--neo-theme-gray-700);
+    --neo-gray-800: var(--neo-theme-gray-800);
+    --neo-gray-900: var(--neo-theme-gray-900);
+
     --neo-border-width: 3px;
-    --neo-border-color: var(--neo-black);
+    --neo-border-color: var(--neo-theme-border-color);
     --neo-shadow-offset: 5px;
-    --neo-shadow-color: var(--neo-black);
-    
+    --neo-shadow-color: var(--neo-theme-shadow-color);
+    --neo-inverse-surface: var(--neo-theme-inverse-surface);
+    --neo-on-inverse: var(--neo-theme-on-inverse);
+    --neo-on-primary: var(--neo-theme-on-primary);
+    --neo-overlay-rgb: var(--neo-theme-overlay-rgb);
+    --neo-stripe-strong: var(--neo-theme-stripe-strong);
+    --neo-stripe-soft: var(--neo-theme-stripe-soft);
+    --neo-toggler-icon-filter: var(--neo-theme-toggler-icon-filter);
+    --neo-fx-terminal-text: var(--neo-theme-fx-terminal-text);
+    --neo-fx-terminal-header-bg: var(--neo-theme-fx-terminal-header-bg);
+    --neo-fx-terminal-header-text: var(--neo-theme-fx-terminal-header-text);
+    --neo-fx-terminal-line-echo: var(--neo-theme-fx-terminal-line-echo);
+    --neo-fx-terminal-line-accent: var(--neo-theme-fx-terminal-line-accent);
+    --neo-fx-pdf-surface: var(--neo-theme-fx-pdf-surface);
+    --neo-fx-canvas-bg-rgb: var(--neo-theme-fx-canvas-bg-rgb);
+    --neo-fx-molecule-bond-rgb: var(--neo-theme-fx-molecule-bond-rgb);
+    --neo-gantt-bar-label-color: var(--neo-theme-gantt-bar-label);
+
     /* Typography */
     --neo-font-primary: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --neo-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     --neo-font-display: 'Space Grotesk', 'Bebas Neue', sans-serif;
-    
+
     /* Spacing */
     --neo-space-xs: 0.25rem;
     --neo-space-sm: 0.5rem;
@@ -65,16 +115,55 @@
     --neo-space-xl: 2rem;
     --neo-space-xxl: 3rem;
     --neo-space-xxxl: 5rem;
-    
+
     /* Transitions */
     --neo-transition-fast: 0.15s ease;
     --neo-transition-normal: 0.3s ease;
     --neo-transition-slow: 0.5s ease;
-    
+
     /* Border Radius */
     --neo-radius-none: 0;
     --neo-radius-sm: 4px;
     --neo-radius-md: 8px;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --neo-theme-black: #e8edf7;
+    --neo-theme-white: #161d27;
+    --neo-theme-cream: #0f141c;
+    --neo-theme-primary: #4ade80;
+    --neo-theme-primary-dark: #22c55e;
+    --neo-theme-secondary: #60a5fa;
+    --neo-theme-accent: #1d4d35;
+    --neo-theme-accent-alt: #34d399;
+    --neo-theme-gray-100: #1b2430;
+    --neo-theme-gray-200: #223040;
+    --neo-theme-gray-300: #314256;
+    --neo-theme-gray-400: #5a6f87;
+    --neo-theme-gray-500: #7d90a6;
+    --neo-theme-gray-600: #9db0c7;
+    --neo-theme-gray-700: #bdcadb;
+    --neo-theme-gray-800: #d7e0ee;
+    --neo-theme-gray-900: #eef3fb;
+    --neo-theme-border-color: #9eb0c7;
+    --neo-theme-shadow-color: #060910;
+    --neo-theme-inverse-surface: #080d14;
+    --neo-theme-on-inverse: #f8fafc;
+    --neo-theme-on-primary: #04120a;
+    --neo-theme-overlay-rgb: 8, 13, 20;
+    --neo-theme-stripe-strong: rgba(248, 250, 252, 0.22);
+    --neo-theme-stripe-soft: rgba(248, 250, 252, 0.08);
+    --neo-theme-toggler-icon-filter: invert(1) brightness(1.6);
+    --neo-theme-fx-terminal-text: #8ae8bf;
+    --neo-theme-fx-terminal-header-bg: #243141;
+    --neo-theme-fx-terminal-header-text: #d8e1f0;
+    --neo-theme-fx-terminal-line-echo: #b8c7dc;
+    --neo-theme-fx-terminal-line-accent: #80b9ff;
+    --neo-theme-fx-pdf-surface: #101723;
+    --neo-theme-fx-canvas-bg-rgb: 16, 23, 35;
+    --neo-theme-fx-molecule-bond-rgb: 216, 228, 245;
+    --neo-theme-gantt-bar-label: #071018;
 }
 
 /* ============================================
@@ -191,12 +280,60 @@ a:hover {
 
 .neo-link-active {
     background-color: var(--neo-primary) !important;
-    color: var(--neo-white) !important;
+    color: var(--neo-on-primary) !important;
 }
 
 .neo-toggler {
     border: var(--neo-border-width) solid var(--neo-border-color);
     border-radius: var(--neo-radius-none);
+}
+
+.neo-toggler .navbar-toggler-icon {
+    filter: var(--neo-toggler-icon-filter);
+}
+
+.neo-theme-toggle-item {
+    display: flex;
+    align-items: center;
+    margin-left: var(--neo-space-sm);
+}
+
+.neo-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--neo-space-sm);
+    min-width: 118px;
+    padding: calc(var(--neo-space-sm) - 1px) var(--neo-space-md);
+    font-family: var(--neo-font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background-color: var(--neo-white);
+    color: var(--neo-black);
+    border: 2px solid var(--neo-border-color);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
+    transition: var(--neo-transition-fast);
+}
+
+.neo-theme-toggle:hover {
+    background-color: var(--neo-accent);
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--neo-shadow-color);
+}
+
+.neo-theme-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--neo-primary), 2px 2px 0 var(--neo-shadow-color);
+}
+
+.neo-theme-toggle i {
+    font-size: 0.95rem;
+}
+
+.neo-theme-toggle-label {
+    line-height: 1;
 }
 
 /* ============================================
@@ -270,7 +407,7 @@ a:hover {
 
 /* ASCII Art Container */
 .neo-ascii-container {
-    background-color: var(--neo-black);
+    background-color: var(--neo-inverse-surface);
     border: var(--neo-border-width) solid var(--neo-border-color);
     box-shadow: 8px 8px 0 var(--neo-primary);
     padding: var(--neo-space-lg);
@@ -283,7 +420,7 @@ a:hover {
     font-size: clamp(0.4rem, 0.5vw, 0.7rem);
     line-height: 1;
     letter-spacing: 0;
-    color: var(--neo-white);
+    color: var(--neo-on-inverse);
     white-space: pre;
     margin: 0;
     overflow-x: auto;
@@ -327,7 +464,7 @@ a:hover {
     font-family: var(--neo-font-mono);
     font-size: 1rem;
     font-weight: 600;
-    color: var(--neo-white);
+    color: var(--neo-on-primary);
     background-color: var(--neo-primary);
     padding: var(--neo-space-sm) var(--neo-space-md);
     border: var(--neo-border-width) solid var(--neo-border-color);
@@ -434,7 +571,7 @@ a:hover {
 
 .neo-skill-tag:hover {
     background-color: var(--neo-primary);
-    color: var(--neo-white);
+    color: var(--neo-on-primary);
     transform: translate(1px, 1px);
     box-shadow: 2px 2px 0 var(--neo-shadow-color);
 }
@@ -682,10 +819,10 @@ a:hover {
     bottom: 0;
     background-image: repeating-linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.35) 0,
-        rgba(255, 255, 255, 0.35) 6px,
-        rgba(255, 255, 255, 0.05) 6px,
-        rgba(255, 255, 255, 0.05) 14px
+        var(--neo-stripe-strong) 0,
+        var(--neo-stripe-strong) 6px,
+        var(--neo-stripe-soft) 6px,
+        var(--neo-stripe-soft) 14px
     );
     pointer-events: none;
     z-index: 2;
@@ -709,7 +846,7 @@ a:hover {
     font-family: var(--neo-font-primary);
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--neo-black);
+    color: var(--neo-gantt-bar-label-color);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -805,7 +942,7 @@ a:hover {
 
 .neo-contact-item:hover {
     background-color: var(--neo-primary);
-    color: var(--neo-white);
+    color: var(--neo-on-primary);
     transform: translate(-2px, -2px);
     box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
 }
@@ -883,13 +1020,13 @@ a:hover {
 
 .neo-btn-primary {
     background-color: var(--neo-primary);
-    color: var(--neo-white);
+    color: var(--neo-on-primary);
     box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
 }
 
 .neo-btn-primary:hover {
     background-color: var(--neo-primary-dark);
-    color: var(--neo-white);
+    color: var(--neo-on-primary);
     transform: translate(2px, 2px);
     box-shadow: 3px 3px 0 var(--neo-shadow-color);
 }
@@ -954,8 +1091,8 @@ a:hover {
 
 .neo-filter-btn:hover,
 .neo-filter-btn.active {
-    background-color: var(--neo-black);
-    color: var(--neo-white);
+    background-color: var(--neo-inverse-surface);
+    color: var(--neo-on-inverse);
 }
 
 /* Gallery Grid */
@@ -1055,7 +1192,7 @@ a:hover {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(26, 26, 26, 0.85);
+    background-color: rgba(var(--neo-overlay-rgb), 0.85);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1073,9 +1210,9 @@ a:hover {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--neo-white);
+    color: var(--neo-on-inverse);
     padding: var(--neo-space-md) var(--neo-space-xl);
-    border: var(--neo-border-width) solid var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-on-inverse);
     transition: var(--neo-transition-fast);
 }
 
@@ -1113,7 +1250,7 @@ a:hover {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(26, 26, 26, 0.95);
+    background-color: rgba(var(--neo-overlay-rgb), 0.95);
     z-index: 2000;
     padding: var(--neo-space-xl);
     overflow-y: auto;
@@ -1143,8 +1280,8 @@ a:hover {
     right: var(--neo-space-md);
     width: 50px;
     height: 50px;
-    background-color: var(--neo-black);
-    color: var(--neo-white);
+    background-color: var(--neo-inverse-surface);
+    color: var(--neo-on-inverse);
     border: none;
     cursor: pointer;
     display: flex;
@@ -1202,8 +1339,8 @@ a:hover {
    11. FOOTER
    ============================================ */
 .neo-footer {
-    background-color: var(--neo-black);
-    color: var(--neo-white);
+    background-color: var(--neo-inverse-surface);
+    color: var(--neo-on-inverse);
     padding: var(--neo-space-xl) 0;
     border-top: var(--neo-border-width) solid var(--neo-accent);
 }
@@ -1221,7 +1358,7 @@ a:hover {
 }
 
 .neo-footer-links a {
-    color: var(--neo-white);
+    color: var(--neo-on-inverse);
     font-size: 1.5rem;
     transition: var(--neo-transition-fast);
 }
@@ -1305,6 +1442,16 @@ a:hover {
     
     .neo-timeline-marker {
         left: calc(-1 * var(--neo-space-xl) - 8px);
+    }
+
+    .neo-theme-toggle-item {
+        margin-top: var(--neo-space-sm);
+        margin-left: 0;
+    }
+
+    .neo-theme-toggle {
+        width: 100%;
+        justify-content: center;
     }
 }
 
