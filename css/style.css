@@ -295,41 +295,34 @@ a:hover {
 .neo-theme-toggle-item {
     display: flex;
     align-items: center;
-    margin-left: var(--neo-space-sm);
 }
 
 .neo-theme-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--neo-space-sm);
-    min-width: 118px;
-    padding: calc(var(--neo-space-sm) - 1px) var(--neo-space-md);
-    font-family: var(--neo-font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    background-color: var(--neo-white);
+    gap: 0;
+    background-color: transparent;
     color: var(--neo-black);
-    border: 2px solid var(--neo-border-color);
-    box-shadow: 2px 2px 0 var(--neo-shadow-color);
+    border: 0;
+    box-shadow: none;
+    cursor: pointer;
     transition: var(--neo-transition-fast);
 }
 
 .neo-theme-toggle:hover {
-    background-color: var(--neo-accent);
-    transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0 var(--neo-shadow-color);
+    background-color: transparent;
+    transform: none;
+    box-shadow: none;
 }
 
 .neo-theme-toggle:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--neo-primary), 2px 2px 0 var(--neo-shadow-color);
+    box-shadow: 0 0 0 3px var(--neo-primary);
 }
 
 .neo-theme-toggle i {
-    font-size: 0.95rem;
+    font-size: 1rem;
 }
 
 .neo-theme-toggle-label {
@@ -1445,13 +1438,13 @@ a:hover {
     }
 
     .neo-theme-toggle-item {
-        margin-top: var(--neo-space-sm);
+        margin-top: 0;
         margin-left: 0;
     }
 
     .neo-theme-toggle {
         width: 100%;
-        justify-content: center;
+        justify-content: flex-start;
     }
 }
 

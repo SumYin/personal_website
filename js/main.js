@@ -511,30 +511,51 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================
     // Active Nav Link on Scroll
     // ============================================
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('.neo-link');
+    const sections = Array.from(document.querySelectorAll('section[id]'));
+    const navLinks = document.querySelectorAll('.neo-link[href]');
 
     function updateActiveNav() {
-        const scrollPosition = window.scrollY + 100;
+        if (sections.length === 0 || navLinks.length === 0) {
+            return;
+        }
+
+        const navbar = document.querySelector('.neo-navbar');
+        const navHeight = navbar ? navbar.offsetHeight : 0;
+        const scrollPosition = window.scrollY + navHeight + 16;
+        const pageBottom = window.scrollY + window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+        let activeSectionId = null;
 
         sections.forEach(section => {
             const sectionTop = section.offsetTop;
-            const sectionHeight = section.offsetHeight;
-            const sectionId = section.getAttribute('id');
+            const sectionBottom = sectionTop + section.offsetHeight;
 
-            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                navLinks.forEach(link => {
-                    link.classList.remove('neo-link-active');
-                    if (link.getAttribute('href') === `#${sectionId}` ||
-                        link.getAttribute('href') === `index.html#${sectionId}`) {
-                        link.classList.add('neo-link-active');
-                    }
-                });
+            if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+                activeSectionId = section.id;
             }
+        });
+
+        // Ensure the final section can become active even when it's shorter than the viewport.
+        if (pageBottom >= docHeight - 2) {
+            activeSectionId = sections[sections.length - 1].id;
+        }
+
+        if (!activeSectionId) {
+            return;
+        }
+
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            const isMatch = href === `#${activeSectionId}`
+                || href === `index.html#${activeSectionId}`
+                || href === `/#${activeSectionId}`;
+            link.classList.toggle('neo-link-active', isMatch);
         });
     }
 
     window.addEventListener('scroll', updateActiveNav);
+    window.addEventListener('resize', updateActiveNav);
+    updateActiveNav();
 
     // ============================================
     // Mobile Menu Close on Link Click
