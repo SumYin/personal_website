@@ -84,13 +84,6 @@
       "alt": "LRS side"
     },
     {
-      "id": "carlos-0",
-      "title": "Carlos",
-      "category": "photography",
-      "image": "images/carlos.png",
-      "alt": "Carlos Sigma"
-    },
-    {
       "id": "jupiter-0",
       "title": "Jupiter",
       "category": "space",
@@ -103,13 +96,6 @@
       "category": "space",
       "image": "images/jupiter (2).png",
       "alt": "Jupiter2"
-    },
-    {
-      "id": "ryu-0",
-      "title": "Ryu",
-      "category": "photography",
-      "image": "images/ryu.JPG",
-      "alt": "Ryu Sigma"
     },
     {
       "id": "canopy-0",
