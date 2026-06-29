@@ -1,5 +1,5 @@
 /* ============================================
-   FORMULA BOOKLETS PAGE — STYLES
+   PLAYGROUND PAGE — STYLES
    Neobrutalist theme, consistent with main site
    ============================================ */
 
@@ -387,4 +387,96 @@
         height: 62vh;
         min-height: 320px;
     }
+}
+
+/* ============================================
+   PLAYGROUND EXHIBIT MODAL ("plaque")
+   ============================================ */
+
+.neo-exhibit-modal-content {
+    max-width: min(760px, 94vw);
+}
+
+.neo-exhibit-modal-header {
+    padding-right: 64px; /* clear the close button */
+}
+
+.neo-exhibit-body {
+    display: block;          /* override base .neo-modal-body flex centering */
+    text-align: left;
+    padding: var(--neo-space-xl);
+    background-color: var(--neo-white);
+}
+
+/* Live effect preview at the top of the plaque */
+.neo-exhibit-preview-slot {
+    margin-bottom: var(--neo-space-xl);
+}
+
+.neo-exhibit-preview {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+    isolation: isolate;
+    border: 2px solid var(--neo-border-color);
+    box-shadow: 4px 4px 0 var(--neo-shadow-color);
+    background-color: rgb(var(--neo-fx-canvas-bg-rgb));
+}
+
+@media (max-width: 576px) {
+    .neo-exhibit-preview {
+        height: 180px;
+    }
+}
+
+.neo-exhibit-tagline {
+    font-family: var(--neo-font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--neo-primary);
+    margin-bottom: var(--neo-space-lg);
+}
+
+.neo-exhibit-subhead {
+    font-family: var(--neo-font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--neo-gray-600);
+    margin: var(--neo-space-lg) 0 var(--neo-space-sm);
+}
+
+.neo-exhibit-text {
+    font-family: var(--neo-font-primary);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--neo-black);
+    margin-bottom: var(--neo-space-md);
+}
+
+.neo-exhibit-code {
+    margin: var(--neo-space-sm) 0 var(--neo-space-lg);
+    padding: var(--neo-space-lg);
+    background-color: var(--neo-gray-100);
+    border: 2px solid var(--neo-border-color);
+    box-shadow: 3px 3px 0 var(--neo-shadow-color);
+    overflow-x: auto;
+    font-family: var(--neo-font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--neo-black);
+    white-space: pre;
+}
+
+.neo-exhibit-code code {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    padding: 0;
+    white-space: pre;
+}
+
+.neo-exhibit-source {
+    margin-top: var(--neo-space-sm);
 }

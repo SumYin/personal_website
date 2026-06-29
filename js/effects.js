@@ -1,10 +1,13 @@
-/* Formula card hover effects registry.
+/* Playground — interactive effect registry.
+   Each effect attaches to a card via its data-fx attribute (see attachCard).
    Registry:
-     - 'vector-field'  (Physics)  — magnetic field lines following cursor
-     - 'molecules'     (Chemistry) — floating molecule diagrams
-     - 'math-symbols'  (Maths)    — floating math symbols & equations
-     - 'lorenz-attractor' (Math AA) — single Lorenz system trajectory
-  - 'terminal-cli'  (Computer Science) — typed shell commands with scrolling output
+     - 'lorenz-attractor' — animated Lorenz strange attractor (canvas)
+     - 'vector-field'     — field lines that bend toward the cursor (canvas)
+     - 'molecules'        — molecules drawn from atom/bond tables (canvas)
+     - 'terminal-cli'     — a self-typing fake terminal (DOM)
+     - 'game-of-life'     — Conway's cellular automaton (canvas)
+     - 'boids'            — Reynolds flocking simulation (canvas)
+     - 'harmonograph'     — damped Lissajous curves (canvas)
 */
 
 (function () {
@@ -13,10 +16,15 @@
   const registry = {
     'vector-field': createVectorFieldEffect,
     'molecules': createMoleculesEffect,
-    'math-symbols': createMathSymbolsEffect,
     'lorenz-attractor': createLorenzAttractorEffect,
     'terminal-cli': createTerminalCliEffect,
+    'game-of-life': createGameOfLifeEffect,
+    'boids': createBoidsEffect,
+    'harmonograph': createHarmonographEffect,
   };
+
+  // Exposed so the Playground modal can mount a live preview of an effect.
+  window.PlaygroundEffects = registry;
 
   const controllers = new WeakMap();
 
@@ -517,172 +525,6 @@
   }
 
   // =========================================================================
-  // Effect: math-symbols (Maths) — floating arithmetic prompts
-  // =========================================================================
-
-  function createMathSymbolsEffect(card) {
-    const canvas = card.querySelector('canvas.fx-canvas');
-    if (!canvas) return {};
-
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return {};
-
-    let running = false;
-    let rafId = 0;
-    let lastTs = 0;
-    let dpr = 1;
-    let clearTimer = null;
-    let width = 0;
-    let height = 0;
-    let symbols = [];
-
-    const config = {
-      minCount: 10,
-      maxCount: 16,
-      pixelsPerSymbol: 5200,
-      maxFps: 30,
-    };
-
-    // Keep palette restrained to avoid the previous high-contrast, layered feel.
-    const COLORS = [
-      NEO_BLACK,
-      NEO_PRIMARY,
-    ];
-
-    function desiredCount() {
-      const byArea = Math.max(1, Math.round((width * height) / config.pixelsPerSymbol));
-      return Math.max(config.minCount, Math.min(config.maxCount, byArea));
-    }
-
-    function resize() {
-      const rect = card.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = width + 'px';
-      canvas.style.height = height + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function rand(min, max) { return min + Math.random() * (max - min); }
-
-    function makeQuestion() {
-      const isAdd = Math.random() < 0.5;
-      if (isAdd) {
-        const a = (rand(1, 10) | 0);
-        const b = (rand(1, 10) | 0);
-        return `${a}+${b}`;
-      }
-
-      // Keep subtraction prompts non-negative and single-digit.
-      const a = (rand(1, 10) | 0);
-      const b = (rand(1, a) | 0);
-      return `${a}-${b}`;
-    }
-
-    function makeSymbol() {
-      const text = makeQuestion();
-      const color = COLORS[(Math.random() * COLORS.length) | 0];
-      const fontSize = rand(13, 16);
-
-      return {
-        text: text,
-        x: rand(0, width),
-        y: rand(0, height),
-        vx: rand(-6, 6),
-        vy: rand(-16, -8),
-        fontSize: fontSize,
-        color: color,
-        alpha: rand(0.2, 0.35),
-      };
-    }
-
-    function rebuild() {
-      symbols = [];
-      const n = desiredCount();
-      for (let i = 0; i < n; i++) symbols.push(makeSymbol());
-    }
-
-    function drawSymbol(s) {
-      ctx.font = `${s.fontSize}px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace`;
-      ctx.fillStyle = rgba(s.color, s.alpha);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.text, s.x, s.y);
-    }
-
-    function step(ts) {
-      if (!running) return;
-
-      const minFrameMs = 1000 / config.maxFps;
-      if (ts - lastTs < minFrameMs) {
-        rafId = requestAnimationFrame(step);
-        return;
-      }
-      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
-      lastTs = ts;
-
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < symbols.length; i++) {
-        const s = symbols[i];
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-
-        // Gentle horizontal drift without fake depth cues.
-        if (s.x < 24) s.vx = Math.abs(s.vx);
-        else if (s.x > width - 24) s.vx = -Math.abs(s.vx);
-
-        // Recycle to bottom once text floats out of view.
-        if (s.y < -20) {
-          s.y = height + rand(8, 28);
-          s.x = rand(30, width - 30);
-          s.text = makeQuestion();
-        }
-
-        drawSymbol(s);
-      }
-
-      rafId = requestAnimationFrame(step);
-    }
-
-    function start() {
-      if (running) return;
-      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
-      resize();
-      rebuild();
-      running = true;
-      lastTs = 0;
-      rafId = requestAnimationFrame(step);
-    }
-
-    function stop() {
-      running = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
-      if (clearTimer) clearTimeout(clearTimer);
-      clearTimer = setTimeout(() => {
-        ctx.clearRect(0, 0, width, height);
-        clearTimer = null;
-      }, 260);
-    }
-
-    const ro = new ResizeObserver(() => {
-      if (!running) return;
-      resize();
-      rebuild();
-    });
-    ro.observe(card);
-
-    return {
-      onEnter: () => start(),
-      onLeave: () => stop(),
-    };
-  }
-
-  // =========================================================================
   // Effect: lorenz-attractor (Math AA) — one random seed per hover
   // =========================================================================
 
@@ -876,14 +718,14 @@
     if (!linesEl || !bodyEl) return {};
 
     const script = [
-      { cmd: 'whoami', out: 'sumyin@formula-shell' },
-      { cmd: 'ls -1 /booklets | grep -i computer', out: 'ComputerScience_2018.pdf' },
-      { cmd: 'open ComputerScience_2018.pdf', out: 'Opening IB CS Formula Booklet...' },
-      { cmd: 'grep -n "Big O" cheatsheet.txt', out: '12: O(1) O(log n) O(n) O(n log n) O(n^2)' },
+      { cmd: 'whoami', out: 'sumyin@playground' },
+      { cmd: 'ls -1 effects/', out: 'lorenz.js  vector-field.js  molecules.js  terminal.js' },
+      { cmd: 'wc -l effects/terminal.js', out: '141 effects/terminal.js' },
+      { cmd: 'grep -n "Big O" notes.txt', out: '12: O(1) O(log n) O(n) O(n log n) O(n^2)' },
       { cmd: 'printf "Stack | Queue | HashMap | Tree\n"', out: 'Stack | Queue | HashMap | Tree' },
       { cmd: 'python3 -c "print(2**10)"', out: '1024' },
-      { cmd: 'echo "Ready for Paper 1"', out: 'Ready for Paper 1' },
-      { cmd: 'git commit -m "study: final review"', out: '[main 1a2b3c4] study: final review' },
+      { cmd: 'echo "hello, world"', out: 'hello, world' },
+      { cmd: 'git commit -m "add: terminal exhibit"', out: '[main 1a2b3c4] add: terminal exhibit' },
     ];
 
     let running = false;
@@ -979,7 +821,7 @@
       if (running) return;
       running = true;
       if (!linesEl.children.length) {
-        appendLine('ComputerScience_2018.pdf', 'fx-terminal-line-accent');
+        appendLine('# playground — terminal exhibit', 'fx-terminal-line-accent');
       }
       schedule(writeCommandCharByChar, 130);
     }
@@ -992,6 +834,481 @@
       }
       clearAll();
     }
+
+    return {
+      onEnter: () => start(),
+      onLeave: () => stop(),
+    };
+  }
+
+  // =========================================================================
+  // Effect: game-of-life — Conway's cellular automaton
+  // =========================================================================
+
+  function createGameOfLifeEffect(card) {
+    const canvas = card.querySelector('canvas.fx-canvas');
+    if (!canvas) return {};
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return {};
+
+    let running = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let dpr = 1;
+    let clearTimer = null;
+    let width = 0, height = 0;
+    let cols = 0, rows = 0;
+    let grid = null, next = null, age = null;
+    let accMs = 0;
+
+    const cfg = {
+      cell: 13,
+      stepMs: 120,
+      density: 0.3,
+      maxFps: 30,
+    };
+
+    function resize() {
+      const rect = card.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.max(2, Math.floor(width / cfg.cell));
+      rows = Math.max(2, Math.floor(height / cfg.cell));
+    }
+
+    function seed() {
+      const n = cols * rows;
+      grid = new Uint8Array(n);
+      next = new Uint8Array(n);
+      age = new Uint16Array(n);
+      for (let i = 0; i < n; i++) {
+        grid[i] = Math.random() < cfg.density ? 1 : 0;
+        age[i] = grid[i];
+      }
+    }
+
+    function liveNeighbours(x, y) {
+      let c = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = (x + dx + cols) % cols;
+          const ny = (y + dy + rows) % rows;
+          c += grid[ny * cols + nx];
+        }
+      }
+      return c;
+    }
+
+    function generation() {
+      let live = 0;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x;
+          const n = liveNeighbours(x, y);
+          const willLive = grid[i] ? (n === 2 || n === 3) : (n === 3);
+          next[i] = willLive ? 1 : 0;
+          if (willLive) { age[i] = grid[i] ? Math.min(age[i] + 1, 999) : 1; live++; }
+          else age[i] = 0;
+        }
+      }
+      const tmp = grid; grid = next; next = tmp;
+      return live;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      const pad = 1.5;
+      const size = cfg.cell - pad * 2;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x;
+          if (!grid[i]) continue;
+          const hue = 142 - Math.min(64, age[i] * 7); // fresh green -> aged teal/blue
+          ctx.fillStyle = `hsla(${hue}, 68%, 46%, 0.88)`;
+          ctx.fillRect(x * cfg.cell + pad, y * cfg.cell + pad, size, size);
+        }
+      }
+    }
+
+    function step(ts) {
+      if (!running) return;
+      const minFrameMs = 1000 / cfg.maxFps;
+      if (ts - lastTs < minFrameMs) { rafId = requestAnimationFrame(step); return; }
+      const dt = lastTs ? (ts - lastTs) : 16;
+      lastTs = ts;
+      accMs += dt;
+      let changed = false;
+      while (accMs >= cfg.stepMs) {
+        const live = generation();
+        accMs -= cfg.stepMs;
+        changed = true;
+        if (live === 0) seed();
+      }
+      if (changed) draw();
+      rafId = requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (running) return;
+      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+      resize();
+      seed();
+      draw();
+      running = true;
+      lastTs = 0;
+      accMs = 0;
+      rafId = requestAnimationFrame(step);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (clearTimer) clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { ctx.clearRect(0, 0, width, height); clearTimer = null; }, 260);
+    }
+
+    const ro = new ResizeObserver(() => {
+      if (!running) return;
+      resize();
+      seed();
+      draw();
+    });
+    ro.observe(card);
+
+    return {
+      onEnter: () => start(),
+      onLeave: () => stop(),
+    };
+  }
+
+  // =========================================================================
+  // Effect: boids — Reynolds flocking (separation, alignment, cohesion)
+  // =========================================================================
+
+  function createBoidsEffect(card) {
+    const canvas = card.querySelector('canvas.fx-canvas');
+    if (!canvas) return {};
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return {};
+
+    let running = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let dpr = 1;
+    let clearTimer = null;
+    let width = 0, height = 0;
+    let boids = [];
+
+    const cfg = {
+      maxCount: 60,
+      maxSpeed: 70,
+      minSpeed: 26,
+      maxForce: 3.2,
+      perception: 44,
+      sepDist: 20,
+      maxFps: 60,
+    };
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function setMag(x, y, m) {
+      const d = Math.hypot(x, y);
+      if (d === 0) return [0, 0];
+      return [x / d * m, y / d * m];
+    }
+
+    function limitMag(x, y, m) {
+      const d = Math.hypot(x, y);
+      if (d > m && d > 0) return [x / d * m, y / d * m];
+      return [x, y];
+    }
+
+    function resize() {
+      const rect = card.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function seed() {
+      const n = Math.max(16, Math.min(cfg.maxCount, Math.round((width * height) / 2600)));
+      boids = [];
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2);
+        const s = rand(cfg.minSpeed, cfg.maxSpeed);
+        boids.push({ x: rand(0, width), y: rand(0, height), vx: Math.cos(a) * s, vy: Math.sin(a) * s, ax: 0, ay: 0 });
+      }
+    }
+
+    function flock(dt) {
+      const per2 = cfg.perception * cfg.perception;
+      const sep2 = cfg.sepDist * cfg.sepDist;
+
+      for (let i = 0; i < boids.length; i++) {
+        const b = boids[i];
+        let alX = 0, alY = 0, coX = 0, coY = 0, seX = 0, seY = 0, n = 0, ns = 0;
+        for (let j = 0; j < boids.length; j++) {
+          if (i === j) continue;
+          const o = boids[j];
+          const dx = o.x - b.x, dy = o.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > per2 || d2 === 0) continue;
+          alX += o.vx; alY += o.vy;
+          coX += o.x; coY += o.y;
+          n++;
+          if (d2 < sep2) { const d = Math.sqrt(d2); seX -= dx / d; seY -= dy / d; ns++; }
+        }
+
+        let ax = 0, ay = 0;
+        if (n > 0) {
+          const [dax, day] = setMag(alX / n, alY / n, cfg.maxSpeed);
+          const [sax, say] = limitMag(dax - b.vx, day - b.vy, cfg.maxForce);
+          ax += sax; ay += say;
+          const [dcx, dcy] = setMag(coX / n - b.x, coY / n - b.y, cfg.maxSpeed);
+          const [scx, scy] = limitMag(dcx - b.vx, dcy - b.vy, cfg.maxForce);
+          ax += scx * 0.9; ay += scy * 0.9;
+        }
+        if (ns > 0) {
+          const [dsx, dsy] = setMag(seX / ns, seY / ns, cfg.maxSpeed);
+          const [ssx, ssy] = limitMag(dsx - b.vx, dsy - b.vy, cfg.maxForce);
+          ax += ssx * 1.6; ay += ssy * 1.6;
+        }
+        b.ax = ax; b.ay = ay;
+      }
+
+      for (let i = 0; i < boids.length; i++) {
+        const b = boids[i];
+        b.vx += b.ax; b.vy += b.ay;
+        const sp = Math.hypot(b.vx, b.vy);
+        if (sp > cfg.maxSpeed) { b.vx = b.vx / sp * cfg.maxSpeed; b.vy = b.vy / sp * cfg.maxSpeed; }
+        else if (sp < cfg.minSpeed && sp > 0) { b.vx = b.vx / sp * cfg.minSpeed; b.vy = b.vy / sp * cfg.minSpeed; }
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < 0) b.x += width; else if (b.x >= width) b.x -= width;
+        if (b.y < 0) b.y += height; else if (b.y >= height) b.y -= height;
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      const span = Math.max(1, cfg.maxSpeed - cfg.minSpeed);
+      for (let i = 0; i < boids.length; i++) {
+        const b = boids[i];
+        const ang = Math.atan2(b.vy, b.vx);
+        const sp = Math.hypot(b.vx, b.vy);
+        const hue = 150 + ((sp - cfg.minSpeed) / span) * 60; // green -> cyan by speed
+        ctx.fillStyle = `hsla(${hue}, 70%, 44%, 0.9)`;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-4, 3);
+        ctx.lineTo(-4, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function step(ts) {
+      if (!running) return;
+      const minFrameMs = 1000 / cfg.maxFps;
+      if (ts - lastTs < minFrameMs) { rafId = requestAnimationFrame(step); return; }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      flock(dt);
+      draw();
+      rafId = requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (running) return;
+      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+      resize();
+      seed();
+      running = true;
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (clearTimer) clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { ctx.clearRect(0, 0, width, height); clearTimer = null; }, 260);
+    }
+
+    const ro = new ResizeObserver(() => {
+      if (!running) return;
+      resize();
+      seed();
+    });
+    ro.observe(card);
+
+    return {
+      onEnter: () => start(),
+      onLeave: () => stop(),
+    };
+  }
+
+  // =========================================================================
+  // Effect: harmonograph — sum of damped sine waves (Lissajous figures)
+  // =========================================================================
+
+  function createHarmonographEffect(card) {
+    const canvas = card.querySelector('canvas.fx-canvas');
+    if (!canvas) return {};
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return {};
+
+    let running = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let dpr = 1;
+    let clearTimer = null;
+    let width = 0, height = 0;
+    let canvasBgRgb = [245, 240, 232];
+    let params = null;
+    let t = 0;
+    let prev = null;
+    let hue = 150;
+
+    const cfg = {
+      maxFps: 60,
+      dt: 0.02,
+      stepsPerFrame: 6,
+      tMax: 60,
+      lineWidth: 1.1,
+      fade: 0.012,
+    };
+
+    function syncThemeColors() {
+      canvasBgRgb = parseRgbTriplet(getComputedStyle(card).getPropertyValue('--neo-fx-canvas-bg-rgb'));
+    }
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function reseed() {
+      const freq = () => (2 + Math.floor(rand(0, 3))) + rand(-0.02, 0.02);
+      const damp = () => rand(0.006, 0.018);
+      params = {
+        f1: freq(), p1: rand(0, Math.PI * 2), d1: damp(),
+        f2: freq(), p2: rand(0, Math.PI * 2), d2: damp(),
+        f3: freq(), p3: rand(0, Math.PI * 2), d3: damp(),
+        f4: freq(), p4: rand(0, Math.PI * 2), d4: damp(),
+      };
+      t = 0;
+      prev = null;
+      hue = rand(120, 210);
+    }
+
+    function resize() {
+      const rect = card.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function point(tt) {
+      const p = params;
+      const a = Math.min(width, height) * 0.32;
+      const x = a * 0.5 * (Math.sin(p.f1 * tt + p.p1) * Math.exp(-p.d1 * tt)
+                         + Math.sin(p.f2 * tt + p.p2) * Math.exp(-p.d2 * tt));
+      const y = a * 0.5 * (Math.sin(p.f3 * tt + p.p3) * Math.exp(-p.d3 * tt)
+                         + Math.sin(p.f4 * tt + p.p4) * Math.exp(-p.d4 * tt));
+      return [width / 2 + x, height / 2 + y];
+    }
+
+    function fadeCanvas(alpha) {
+      ctx.fillStyle = rgba(canvasBgRgb, alpha);
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function step(ts) {
+      if (!running) return;
+      const minFrameMs = 1000 / cfg.maxFps;
+      if (ts - lastTs < minFrameMs) { rafId = requestAnimationFrame(step); return; }
+      lastTs = ts;
+
+      fadeCanvas(cfg.fade);
+      ctx.lineWidth = cfg.lineWidth;
+      ctx.lineCap = 'round';
+
+      for (let s = 0; s < cfg.stepsPerFrame; s++) {
+        const cur = point(t);
+        if (prev) {
+          ctx.strokeStyle = `hsla(${(hue + t * 0.7) % 360}, 72%, 44%, 0.55)`;
+          ctx.beginPath();
+          ctx.moveTo(prev[0], prev[1]);
+          ctx.lineTo(cur[0], cur[1]);
+          ctx.stroke();
+        }
+        prev = cur;
+        t += cfg.dt;
+      }
+
+      if (t > cfg.tMax) {
+        reseed();
+        fadeCanvas(1);
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (running) return;
+      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+      resize();
+      syncThemeColors();
+      reseed();
+      fadeCanvas(1);
+      running = true;
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (clearTimer) clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { ctx.clearRect(0, 0, width, height); clearTimer = null; }, 260);
+    }
+
+    const ro = new ResizeObserver(() => {
+      if (!running) return;
+      resize();
+      fadeCanvas(1);
+      prev = null;
+    });
+    ro.observe(card);
+
+    window.addEventListener('neo-theme-change', () => {
+      syncThemeColors();
+      if (running) { fadeCanvas(1); prev = null; }
+    });
 
     return {
       onEnter: () => start(),
