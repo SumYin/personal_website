@@ -103,34 +103,30 @@
         </div>
     </section>
 
-    <!-- About Section -->
-    <section id="about" class="neo-section neo-section-alt">
+    <!-- Timeline Section -->
+    <section id="timeline" class="neo-section neo-section-alt">
         <div class="container">
             <div class="neo-section-header">
                 <span class="neo-section-number">01</span>
-                <h2 class="neo-section-title">About Me</h2>
+                <h2 class="neo-section-title">Experience</h2>
+                <div class="neo-timeline-toggle">
+                    <button class="neo-toggle-btn" data-view="timeline">
+                        <i class="bi bi-list-ul"></i> Timeline
+                    </button>
+                    <button class="neo-toggle-btn active" data-view="gantt">
+                        <i class="bi bi-bar-chart-steps"></i> Gantt
+                    </button>
+                </div>
             </div>
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="neo-card neo-card-large">
-                        <p class="neo-text-large">
-                            I like to make things!                       </p>
-                        <p class="neo-text">
-                            I currently study at the American School of Barcelona and hold an offer to study Engineering in the UK, Hopefully starting 2026. Still finishing my IB Diploma and my interests span engineering, design, and technology.
-                        </p>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="neo-card neo-card-highlight">
-                        <h3 class="neo-card-title">Quick Facts</h3>
-                        <ul class="neo-list">
-                            <li><strong>Location:</strong> Barcelona, Spain</li>
-                            <li><strong>Education:</strong> American School of Barcelona (2022–2026)</li>
-                            <li><strong>Languages:</strong> English (Native), Chinese (Native), Spanish (IB B)</li>
-                            <li><strong>Status:</strong> Senior IB DP Student</li>
-                        </ul>
-                    </div>
-                </div>
+
+            <!-- Classic Timeline View (loaded from data/experience.json) -->
+            <div class="neo-timeline neo-timeline-view" id="timeline-view">
+                <!-- Timeline items rendered dynamically by main.js -->
+            </div>
+
+            <!-- Gantt Chart View (loaded from data/experience.json) -->
+            <div class="neo-gantt-timeline neo-timeline-view active" id="gantt-view">
+                <!-- Gantt chart rendered dynamically by main.js -->
             </div>
         </div>
     </section>
@@ -155,34 +151,40 @@
                 <span class="neo-skill-tag">Hard-Surface Modeling</span>
                 <span class="neo-skill-tag">Material Texturing</span>
                 <span class="neo-skill-tag">Compositing</span>
+                <span class="neo-skill-tag">Rocket League??</span>
+
             </div>
         </div>
     </section>
 
-    <!-- Timeline Section -->
-    <section id="timeline" class="neo-section neo-section-alt">
+    <!-- About Section -->
+    <section id="about" class="neo-section neo-section-alt">
         <div class="container">
             <div class="neo-section-header">
                 <span class="neo-section-number">03</span>
-                <h2 class="neo-section-title">Experience</h2>
-                <div class="neo-timeline-toggle">
-                    <button class="neo-toggle-btn" data-view="timeline">
-                        <i class="bi bi-list-ul"></i> Timeline
-                    </button>
-                    <button class="neo-toggle-btn active" data-view="gantt">
-                        <i class="bi bi-bar-chart-steps"></i> Gantt
-                    </button>
+                <h2 class="neo-section-title">About Me</h2>
+            </div>
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="neo-card neo-card-large">
+                        <p class="neo-text-large">
+                            I like to make things!                       </p>
+                        <p class="neo-text">
+                            I just graduated from the American School of Barcelona with the IB Diploma. I am starting my Engineering degree at Oxford as part of the class of 2030. 
+                        </p>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Classic Timeline View (loaded from data/experience.json) -->
-            <div class="neo-timeline neo-timeline-view" id="timeline-view">
-                <!-- Timeline items rendered dynamically by main.js -->
-            </div>
-
-            <!-- Gantt Chart View (loaded from data/experience.json) -->
-            <div class="neo-gantt-timeline neo-timeline-view active" id="gantt-view">
-                <!-- Gantt chart rendered dynamically by main.js -->
+                <div class="col-lg-4">
+                    <div class="neo-card neo-card-highlight">
+                        <h3 class="neo-card-title">Quick Facts</h3>
+                        <ul class="neo-list">
+                            <li><strong>Location:</strong> Barcelona, Spain</li>
+                            <li><strong>Education:</strong> American School of Barcelona (2022–2026)</li>
+                            <li><strong>Languages:</strong> English (Native), Chinese (Native), Spanish (IB B)</li>
+                            <li><strong>Status:</strong> Graduated with IB Diploma</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

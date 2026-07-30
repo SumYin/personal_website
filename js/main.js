@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const safeTotal = Math.max(total, 1);
         const t = safeTotal === 1 ? 0 : index / (safeTotal - 1);
         const startHue = 120;
-        const endHue = 255;
+        const endHue = 212;
         const startLight = 62;
         const endLight = 70;
         const hue = Math.round(startHue + (endHue - startHue) * t);
@@ -315,68 +315,118 @@ document.addEventListener('DOMContentLoaded', function () {
             gridHtml += '<div class="neo-gantt-gridline"></div>';
         }
 
-        // Build experience rows
-        let rowsHtml = '';
-        experiences.forEach((exp, index) => {
-            const barClass = exp.type === 'education' ? 'neo-gantt-bar neo-gantt-bar-alt' : 'neo-gantt-bar';
-            const itemColor = getGradientColor(index, experiences.length);
+        function intervalsOverlap(aStart, aEnd, bStart, bEnd) {
+            return aStart < bEnd && aEnd > bStart;
+        }
 
-            // Calculate position and width
+        function packRows(items) {
+            const rows = [];
+
+            items.forEach(item => {
+                let targetRow = null;
+
+                for (const row of rows) {
+                    const overlaps = row.some(existing =>
+                        intervalsOverlap(
+                            item.startDecimal,
+                            item.endDecimal,
+                            existing.startDecimal,
+                            existing.endDecimal
+                        )
+                    );
+
+                    if (!overlaps) {
+                        targetRow = row;
+                        break;
+                    }
+                }
+
+                if (!targetRow) {
+                    targetRow = [];
+                    rows.push(targetRow);
+                }
+
+                targetRow.push(item);
+            });
+
+            return rows;
+        }
+
+        const packedExperiences = experiences.map((exp, index) => {
             const startDecimal = exp.startYear + (exp.startMonth - 1) / 12;
             const endDecimal = exp.endYear + (exp.endMonth - 1) / 12;
-            const leftPercent = ((startDecimal - range.start) / totalYears) * 100;
-            const widthPercent = ((endDecimal - startDecimal) / totalYears) * 100;
 
-            // Build links HTML for gantt detail
-            let linksHtml = '';
-            if (exp.links && exp.links.length > 0) {
-                linksHtml = exp.links.map(link =>
-                    `<a href="${link.url}" target="_blank">${link.text}</a>`
-                ).join(' ');
-            }
+            return {
+                exp,
+                index,
+                startDecimal,
+                endDecimal,
+                leftPercent: ((startDecimal - range.start) / totalYears) * 100,
+                widthPercent: ((endDecimal - startDecimal) / totalYears) * 100,
+                itemColor: getGradientColor(index, experiences.length)
+            };
+        });
 
-            // Build tags HTML
-            let tagsHtml = '';
-            if (exp.tags && exp.tags.length > 0) {
-                tagsHtml = `
-                    <div class="neo-timeline-tags">
-                        ${exp.tags.map(tag => `<span class="neo-tag">${tag}</span>`).join('')}
-                    </div>
-                `;
-            }
+        const rows = packRows(packedExperiences);
+        let rowsHtml = '';
 
-            const barStart = leftPercent;
-            const barEnd = leftPercent + widthPercent;
-            let futureOverlayHtml = '';
+        rows.forEach(row => {
+            rowsHtml += '<div class="neo-gantt-row">';
 
-            if (widthPercent > 0 && clampedFutureStart < barEnd) {
-                const futureStartInBar = Math.max(0, clampedFutureStart - barStart);
-                const futureWidth = Math.max(0, 100 - (futureStartInBar / widthPercent) * 100);
+            row.forEach(({ exp, leftPercent, widthPercent, itemColor }) => {
+                const barClass = exp.type === 'education' ? 'neo-gantt-bar neo-gantt-bar-alt' : 'neo-gantt-bar';
 
-                if (futureWidth > 0) {
-                    const futureLeft = Math.min(100, (futureStartInBar / widthPercent) * 100) + 0.2;
-                    futureOverlayHtml = `
-                        <span class="neo-gantt-bar-future" style="left: ${futureLeft}%; width: ${futureWidth}%;"></span>
+                let linksHtml = '';
+                if (exp.links && exp.links.length > 0) {
+                    linksHtml = exp.links.map(link =>
+                        `<a href="${link.url}" target="_blank">${link.text}</a>`
+                    ).join(' ');
+                }
+
+                let tagsHtml = '';
+                if (exp.tags && exp.tags.length > 0) {
+                    tagsHtml = `
+                        <div class="neo-timeline-tags">
+                            ${exp.tags.map(tag => `<span class="neo-tag">${tag}</span>`).join('')}
+                        </div>
                     `;
                 }
-            }
 
-            rowsHtml += `
-                <div class="neo-gantt-row">
-                    <div class="${barClass}" style="left: ${leftPercent}%; width: ${widthPercent}%; --neo-item-color: ${itemColor};">
-                        ${futureOverlayHtml}
-                        <span class="neo-gantt-bar-label">${exp.title}</span>
+                const barStart = leftPercent;
+                const barEnd = leftPercent + widthPercent;
+                let futureOverlayHtml = '';
+
+                if (widthPercent > 0 && clampedFutureStart < barEnd) {
+                    const futureStartInBar = Math.max(0, clampedFutureStart - barStart);
+                    const futureWidth = Math.max(0, 100 - (futureStartInBar / widthPercent) * 100);
+
+                    if (futureWidth > 0) {
+                        const futureLeft = Math.min(100, (futureStartInBar / widthPercent) * 100) + 0.2;
+                        futureOverlayHtml = `
+                            <span class="neo-gantt-bar-future" style="left: ${futureLeft}%; width: ${futureWidth}%;"></span>
+                        `;
+                    }
+                }
+
+                rowsHtml += `
+                    <div class="neo-gantt-entry" style="--neo-item-color: ${itemColor};">
+                        <div class="${barClass}" style="left: ${leftPercent}%; width: ${widthPercent}%;">
+                            ${futureOverlayHtml}
+                            <span class="neo-gantt-bar-label">${exp.title}</span>
+                        </div>
+                        <div class="neo-gantt-detail">
+                            <h3 class="neo-timeline-title">${exp.title}</h3>
+                            <p class="neo-timeline-company">${exp.company} (${exp.dateDisplay})</p>
+                            <p class="neo-timeline-description">
+                                ${exp.description} ${linksHtml}
+                            </p>
+                            ${tagsHtml}
+                        </div>
                     </div>
-                    <div class="neo-gantt-detail">
-                        <h3 class="neo-timeline-title">${exp.title}</h3>
-                        <p class="neo-timeline-company">${exp.company} (${exp.dateDisplay})</p>
-                        <p class="neo-timeline-description">
-                            ${exp.description} ${linksHtml}
-                        </p>
-                        ${tagsHtml}
-                    </div>
-                </div>
-            `;
+                `;
+            });
+
+            rowsHtml += '</div>';
         });
 
         const todayMarkerHtml = (clampedFutureStart > 0 && clampedFutureStart < 100)
@@ -430,26 +480,71 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Gantt bar interactivity
         const ganttBars = document.querySelectorAll('.neo-gantt-bar');
-        const ganttRows = document.querySelectorAll('.neo-gantt-row');
+        const ganttEntries = document.querySelectorAll('.neo-gantt-entry');
+        const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        function setEntryOpen(entry, isOpen) {
+            entry.classList.toggle('is-open', isOpen);
+        }
+
+        function clearPinned(exceptEntry) {
+            ganttEntries.forEach(entry => {
+                if (entry !== exceptEntry) {
+                    entry.classList.remove('is-pinned');
+                }
+            });
+        }
+
+        function closeUnpinned(exceptEntry) {
+            ganttEntries.forEach(entry => {
+                if (entry !== exceptEntry && !entry.classList.contains('is-pinned')) {
+                    setEntryOpen(entry, false);
+                }
+            });
+        }
+
+        ganttEntries.forEach(entry => {
+            if (supportsHover) {
+                entry.addEventListener('mouseenter', function () {
+                    setEntryOpen(entry, true);
+                    closeUnpinned(entry);
+                });
+
+                entry.addEventListener('mouseleave', function () {
+                    if (!entry.classList.contains('is-pinned')) {
+                        setEntryOpen(entry, false);
+                    }
+                });
+            }
+        });
 
         ganttBars.forEach(bar => {
             bar.addEventListener('click', function (e) {
                 e.stopPropagation();
-                const parentRow = this.closest('.neo-gantt-row');
+                const parentEntry = this.closest('.neo-gantt-entry');
+                const isPinned = parentEntry.classList.contains('is-pinned');
 
-                ganttRows.forEach(row => {
-                    if (row !== parentRow) {
-                        row.classList.remove('active');
+                if (isPinned) {
+                    parentEntry.classList.remove('is-pinned');
+                    if (!supportsHover || !parentEntry.matches(':hover')) {
+                        setEntryOpen(parentEntry, false);
                     }
-                });
+                    return;
+                }
 
-                parentRow.classList.toggle('active');
+                clearPinned(parentEntry);
+                closeUnpinned(parentEntry);
+                parentEntry.classList.add('is-pinned');
+                setEntryOpen(parentEntry, true);
             });
         });
 
         document.addEventListener('click', function (e) {
-            if (!e.target.closest('.neo-gantt-row')) {
-                ganttRows.forEach(row => row.classList.remove('active'));
+            if (!e.target.closest('.neo-gantt-entry')) {
+                ganttEntries.forEach(entry => {
+                    entry.classList.remove('is-pinned');
+                    setEntryOpen(entry, false);
+                });
             }
         });
 

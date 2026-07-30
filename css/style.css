@@ -749,12 +749,12 @@ a:hover {
     width: 0;
     border-left: 2px dashed var(--neo-black);
     pointer-events: none;
-    z-index: 2;
+    z-index: 1;
 }
 
 .neo-gantt-today-label {
     position: absolute;
-    bottom: -26px;
+    bottom: -32px;
     left: 0;
     transform: translateX(-50%);
     font-family: var(--neo-font-mono);
@@ -787,6 +787,10 @@ a:hover {
     position: relative;
     min-height: 50px;
     --neo-item-color: var(--neo-primary);
+}
+
+.neo-gantt-entry {
+    display: contents;
 }
 
 
@@ -846,30 +850,58 @@ a:hover {
 }
 
 .neo-gantt-detail {
-    display: none;
+    --neo-gantt-detail-open-margin-top: 60px;
+    --neo-gantt-detail-open-padding: var(--neo-space-xl);
     background-color: var(--neo-white);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    padding: var(--neo-space-xl);
-    margin-top: 60px;
-    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
-    animation: slideDown 0.3s ease;
+    border: var(--neo-border-width) solid transparent;
+    padding: 0;
+    margin-top: 0;
+    box-shadow: none;
+    position: relative;
+    z-index: 3;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+        max-height 0.35s ease,
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        margin-top 0.35s ease,
+        padding 0.35s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        visibility 0s linear 0.35s;
+}
+
+.neo-gantt-entry.is-open,
+.neo-gantt-entry.is-pinned {
     position: relative;
     z-index: 3;
 }
 
-.neo-gantt-row.active .neo-gantt-detail {
-    display: block;
-}
-
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.neo-gantt-entry.is-open .neo-gantt-detail {
+    max-height: 520px;
+    opacity: 1;
+    transform: translateY(0);
+    margin-top: var(--neo-gantt-detail-open-margin-top);
+    padding: var(--neo-gantt-detail-open-padding);
+    border-color: var(--neo-border-color);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+    pointer-events: auto;
+    visibility: visible;
+    transition:
+        max-height 0.35s ease,
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        margin-top 0.35s ease,
+        padding 0.35s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        visibility 0s;
+    z-index: 4;
 }
 
 .neo-timeline-title {
@@ -1426,7 +1458,7 @@ a:hover {
     }
     
     .neo-gantt-detail {
-        margin-top: 50px;
+        --neo-gantt-detail-open-margin-top: 50px;
     }
     
     .neo-timeline {
@@ -1514,8 +1546,8 @@ a:hover {
     }
     
     .neo-gantt-detail {
-        margin-top: 45px;
-        padding: var(--neo-space-lg);
+        --neo-gantt-detail-open-margin-top: 45px;
+        --neo-gantt-detail-open-padding: var(--neo-space-lg);
     }
     
     .neo-gantt-bar-point {
