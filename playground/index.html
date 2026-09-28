@@ -216,29 +216,19 @@
 
     <!-- Footer — asymmetric: tall brand plate left, short accent plate right -->
     <!-- ===================================================================
-         Footer — two bands on one black plate, after luganolivinglab.ch:
-         a directory up top, the social row plus an oversized wordmark that
-         bleeds off the right edge underneath. Kept byte-identical on all
-         three pages; edit it here and mirror the change.
+         Footer — three parts on one black plate, after luganolivinglab.ch:
+         a directory, then every contact method exactly once, then two plates
+         on a 50/50 split that run flush to the left, right and bottom edges.
+         Kept byte-identical on all three pages; edit it here and mirror the
+         change with `node tools/sync-footer.js --write`.
          =================================================================== -->
     <footer class="neo-footer">
         <div class="neo-footer__top">
             <div class="neo-footer__brand">
-                <p class="neo-footer__wordmark">Sum Yin</p>
+                <p class="neo-footer__wordmark">Make it useful.</p>
                 <p class="neo-footer__tagline">
-                    Student engineer &amp; designer. Engineering that has to hold up, and the art
-                    that gets to be fun about it.
+                    Thoughtful systems, clear interfaces, and room for strange ideas.
                 </p>
-                <div class="neo-footer__contact">
-                    <span>Sum Yin</span>
-                    <span>Barcelona, Spain</span>
-                    <a class="neo-footer__mail" href="mailto:contact@sumyinz.com">
-                        <span>contact@sumyinz.com</span>
-                        <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                            <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                        </svg>
-                    </a>
-                </div>
             </div>
 
             <nav class="neo-footer__col" aria-label="Sections">
@@ -274,95 +264,81 @@
                 </ul>
             </nav>
 
-            <nav class="neo-footer__col" aria-label="Elsewhere">
-                <h2 class="neo-footer__col-title">Elsewhere</h2>
-                <ul class="neo-footer__links">
-                    <li>
-                        <a class="neo-footer__link" href="https://github.com/SumYin" target="_blank" rel="noopener">
-                            <span>GitHub</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__link" href="https://linkedin.com/in/sumyin" target="_blank" rel="noopener">
-                            <span>LinkedIn</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__link" href="https://behance.net/sumyinz" target="_blank" rel="noopener">
-                            <span>Behance</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__link" href="https://www.artstation.com/sumyin" target="_blank" rel="noopener">
-                            <span>ArtStation</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
         </div>
 
-        <div class="neo-footer__bottom">
-            <p class="neo-footer__bleed" aria-hidden="true">Sum Yin</p>
-            <div class="neo-footer__bottom-inner">
-                <ul class="neo-footer__social">
-                    <li>
-                        <a class="neo-footer__social-link" href="mailto:contact@sumyinz.com">
-                            <span>Email</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__social-link" href="https://github.com/SumYin" target="_blank" rel="noopener">
-                            <span>GitHub</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__social-link" href="https://linkedin.com/in/sumyin" target="_blank" rel="noopener">
-                            <span>LinkedIn</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__social-link" href="https://behance.net/sumyinz" target="_blank" rel="noopener">
-                            <span>Behance</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="neo-footer__social-link" href="https://www.artstation.com/sumyin" target="_blank" rel="noopener">
-                            <span>ArtStation</span>
-                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
-                            </svg>
-                        </a>
-                    </li>
-                </ul>
-                <div class="neo-footer__legal">
-                    <p>&copy; 2026 Sum Yin. All rights reserved.</p>
-                    <p>Built by hand in Barcelona.</p>
-                </div>
-            </div>
+        <!-- Every way to reach the site, once. Nothing below repeats these. -->
+        <div class="neo-footer__links-bar">
+            <a class="neo-footer__contact-link" href="mailto:contact@sumyinz.com">
+                <span>Email</span>
+                <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                </svg>
+            </a>
+            <a class="neo-footer__contact-link" href="https://github.com/SumYin" target="_blank" rel="noopener">
+                <span>GitHub</span>
+                <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                </svg>
+            </a>
+            <a class="neo-footer__contact-link" href="https://linkedin.com/in/sumyin" target="_blank" rel="noopener">
+                <span>LinkedIn</span>
+                <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                </svg>
+            </a>
+            <a class="neo-footer__contact-link" href="https://behance.net/sumyinz" target="_blank" rel="noopener">
+                <span>Behance</span>
+                <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                </svg>
+            </a>
+            <a class="neo-footer__contact-link" href="https://www.artstation.com/sumyin" target="_blank" rel="noopener">
+                <span>ArtStation</span>
+                <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="neo-footer__plates">
+            <a class="neo-footer__plate neo-footer__plate--gallery" href="/art/" aria-label="Explore art and projects">
+                <span class="neo-footer__gallery-viewport">
+                    <span class="neo-footer__gallery-track" data-footer-gallery>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/conscious0.webp" alt="Conscious - Preservation Device"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/conscious1.webp" alt="Conscious - Detail View"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/scope0.webp" alt="Scope"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/scope1.webp" alt="Scope - Detail"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/scope2.webp" alt="Scope - Detail 2"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/genga0.webp" alt="Genga"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/birds0.webp" alt="Birds"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/cable0.webp" alt="Cable"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/lrs%20(2).webp" alt="Stem Racing Beach"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/lrs%20(3).webp" alt="Stem Racing Beach Detail"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/lrs%20(4).webp" alt="Stem Racing Side View"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/jupiter%20(1).webp" alt="Jupiter"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/jupiter%20(2).webp" alt="Jupiter Detail"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/canopy.webp" alt="Canopy"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/mazda.webp" alt="Mazda"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/painting0.webp" alt="Drawing"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/juno.webp" alt="Juno"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/unit2.webp" alt="Unit 02"></span>
+                        <span class="neo-footer__gallery-slide"><img src="/images/thumbs/rosetta.webp" alt="Rosetta"></span>
+                    </span>
+                </span>
+                <span class="neo-footer__gallery-label">
+                    <span>Keep exploring.</span>
+                    <svg class="neo-footer__gallery-arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                        <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                    </svg>
+                </span>
+            </a>
+
+            <a class="neo-footer__plate neo-footer__plate--action" href="/#contact">
+                <span class="neo-footer__action-label">Get in touch</span>
+                <svg class="neo-footer__action-arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                    <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                </svg>
+            </a>
         </div>
     </footer>
 

@@ -30,8 +30,14 @@ The palette is borrowed from [luganolivinglab.ch](https://www.luganolivinglab.ch
 | --- | --- | --- |
 | violet | `#6633ff` | every action: buttons, links, active states |
 | volt yellow | `#e1ff00` | highlights: hover fills, stamps, the "today" marker |
-| surfaces (dark) | `#000000` / `#0a0a0a` | page and raised |
-| surfaces (light) | `#f5f5f4` / `#ffffff` | page and raised |
+| raised surface | `#0a0a0a` dark / `#ffffff` light | cards, navbar, panels |
+| interactive grey | `#292929` dark / `#e6e6e5` light | skill tags, secondary buttons |
+| page | `#000000` dark / `#f5f5f4` light | the background |
+
+The raised surface deliberately stays close to the page. The interactive grey is
+the reference's brand-block grey (white at 16% over black), and it is **only**
+spent on small pressable blocks — a skill tag, a secondary button. Lifting every
+raised surface to it was tried and read as too heavy; keep it scarce.
 
 There are two layers of names, and components only ever touch the second:
 
@@ -64,13 +70,44 @@ node tools/sync-footer.js          # report drift between pages
 node tools/sync-footer.js --write  # copy art's footer into the other two
 ```
 
-It is one black plate with two bands, after the Lugano reference: a directory
-(brand + three link columns) on top, then the social row with an oversized
-wordmark that bleeds off the right and bottom edges. The plate stays black in
-both themes on purpose — the page ends on the brand colour, not on the theme's
-background. All its internal sizing derives from three local tokens at the top
-of the footer block (`--neo-footer-pad`, `--neo-footer-gap`,
-`--neo-footer-bleed-ink`), so rescaling the footer is a one-line change.
+It is one black plate in three parts, after the Lugano reference:
+
+1. **The directory** — brand and tagline on the left, three link columns on the
+   right.
+2. **The contact row** — every way to reach the site, exactly once. Nothing
+   below it repeats a contact method.
+3. **The two plates** — a 50/50 split, unequal in height (2.6 : 1). The tall one
+   is the grey brand block with the wordmark; the short one is the volt-yellow
+   contact plate, which drops to grey on hover.
+
+The whole footer is **full-bleed**: the bands carry the horizontal padding and
+`.neo-footer` itself carries none, which is what makes the plates meet the left,
+right and bottom edges of the page instead of floating inside an inset. Do not
+put horizontal padding back on `.neo-footer`.
+
+Both plate fills are pinned literals rather than theme tokens: the footer does
+not invert between themes, so `--neo-white` there would turn the grey plate
+white in the light theme. Sizing derives from `--neo-footer-pad`,
+`--neo-footer-gap` and `--neo-footer-tall`; `--neo-footer-short` is *derived*
+from `--neo-footer-tall`, so the 2.6 : 1 ratio can never drift.
+`node tools/audit-theme-scope.js "13. FOOTER" "14. UTILITIES"` asserts that the
+footer still reads zero theme-dependent tokens.
+
+Below 768px the plates stay side by side — the split is the point — and the
+directory and contact row both go to a single column.
+
+## Editing these files
+
+Two things bite in this repo, both worth knowing before you reach for a shell:
+
+- **Never round-trip a source file through PowerShell's `Get-Content` /
+  `Set-Content`.** Windows PowerShell 5.1 decodes as CP1252, so every em-dash and
+  en-dash in a comment comes back double-encoded and a BOM gets prepended. Use
+  the editor tools, or Node, which handles UTF-8 correctly.
+- **`bootstrap.min.css` loads before `style.css` and wins any specificity tie.**
+  The universal reset (`*`) has zero specificity, so it loses to Bootstrap's
+  element rules — `ol, ul { padding-left: 2rem }` is the one that bites. These
+  failures are silent: the rule looks right in a diff and simply does nothing.
 
 ## Dev tools
 

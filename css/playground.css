@@ -75,14 +75,14 @@
 }
 
 .neo-formula-icon {
-    font-size: 2rem;
+    font-size: var(--neo-font-size-display-lg);
     margin-bottom: var(--neo-space-md);
     color: var(--neo-primary);
 }
 
 .neo-formula-title {
     font-family: var(--neo-font-display);
-    font-size: 1.5rem;
+    font-size: var(--neo-font-size-display-sm);
     font-weight: 700;
     text-transform: uppercase;
     margin-bottom: var(--neo-space-sm);
@@ -90,7 +90,7 @@
 
 .neo-formula-year {
     font-family: var(--neo-font-mono);
-    font-size: 0.875rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 600;
     color: var(--neo-gray-600);
     margin-bottom: var(--neo-space-lg);
@@ -98,7 +98,7 @@
 
 .neo-formula-action {
     font-family: var(--neo-font-primary);
-    font-size: 0.9rem;
+    font-size: var(--neo-font-size-body);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -121,7 +121,7 @@
     padding: var(--neo-space-sm) var(--neo-space-xl);
     border-top: var(--neo-border-width) solid var(--neo-border-color);
     font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--neo-font-size-label);
     color: var(--neo-gray-500);
     background-color: var(--neo-gray-100);
 }
@@ -225,7 +225,7 @@
     background: var(--neo-fx-terminal-header-bg);
     color: var(--neo-fx-terminal-header-text);
     font-family: var(--neo-font-mono);
-    font-size: 0.65rem;
+    font-size: var(--neo-font-size-label);
     letter-spacing: 0.02em;
 }
 
@@ -258,7 +258,7 @@
     overflow: hidden;
     padding: 8px 12px;
     font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--neo-font-size-label);
     line-height: 1.45;
 }
 
@@ -324,7 +324,7 @@
     align-items: center;
     gap: var(--neo-space-sm);
     font-family: var(--neo-font-mono);
-    font-size: 0.78rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -446,7 +446,7 @@
 
 .neo-exhibit-tagline {
     font-family: var(--neo-font-mono);
-    font-size: 0.95rem;
+    font-size: var(--neo-font-size-body);
     font-weight: 600;
     color: var(--neo-primary);
     margin-bottom: var(--neo-space-lg);
@@ -454,7 +454,7 @@
 
 .neo-exhibit-subhead {
     font-family: var(--neo-font-display);
-    font-size: 0.85rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -464,7 +464,7 @@
 
 .neo-exhibit-text {
     font-family: var(--neo-font-primary);
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     line-height: 1.6;
     color: var(--neo-black);
     margin-bottom: var(--neo-space-md);
@@ -478,7 +478,7 @@
     box-shadow: 3px 3px 0 var(--neo-shadow-color);
     overflow-x: auto;
     font-family: var(--neo-font-mono);
-    font-size: 0.8rem;
+    font-size: var(--neo-font-size-small);
     line-height: 1.5;
     color: var(--neo-black);
     white-space: pre;

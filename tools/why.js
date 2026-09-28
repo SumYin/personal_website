@@ -111,6 +111,18 @@ async function main() {
         const found = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector });
         if (!found.nodeId) throw new Error(`selector matched nothing: ${selector}`);
 
+        // --hover forces :hover through the CSS domain. Real mouse events are
+        // unreliable for *measuring* a hover style: the transition is still
+        // running when you read, so you get an interpolated value rather than
+        // the style the rule actually produces.
+        if (rest.includes('--hover')) {
+            await send('CSS.forcePseudoState', {
+                nodeId: found.nodeId,
+                forcedPseudoClasses: ['hover'],
+            });
+            await sleep(250);
+        }
+
         const matched = await send('CSS.getMatchedStylesForNode', { nodeId: found.nodeId, includeInherited: true });
         const computed = await send('CSS.getComputedStyleForNode', { nodeId: found.nodeId });
 

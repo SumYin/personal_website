@@ -1,4 +1,4 @@
-@import url('./fonts.css');
+﻿@import url('./fonts.css');
 
 /* ==========================================================================
    SUM YIN — SITE STYLESHEET
@@ -25,12 +25,12 @@
 
    Rules of the house
    ------------------
-   • No raw colour, size or timing value below section 2. Everything goes
+   — No raw colour, size or timing value below section 2. Everything goes
      through a token. If a value is needed twice, it becomes a token.
-   • Tokens are declared once in `:root` (dark palette) and once in
+   — Tokens are declared once in `:root` (dark palette) and once in
      `:root[data-theme="light"]`. The two blocks have the same shape, in the
      same order, so they can be diffed line for line.
-   • Every token is either a *theme* token (`--neo-theme-*`, re-declared per
+   — Every token is either a *theme* token (`--neo-theme-*`, re-declared per
      theme) or a *public* alias of one (`--neo-*`, declared once). Components
      only ever read the public aliases.
    ========================================================================== */
@@ -49,10 +49,19 @@
 :root {
     color-scheme: dark;
 
-    /* Surfaces and ink */
+    /* Surfaces and ink.
+       Black page, near-black raised surfaces. The raised tier stays close to
+       the page on purpose: a brighter surface everywhere read as heavy, so the
+       reference's grey is spent only where it earns attention — see
+       `--neo-theme-interactive` below. */
     --neo-theme-cream: #000000;                  /* page background   */
     --neo-theme-white: #0a0a0a;                  /* raised surface    */
     --neo-theme-black: #ffffff;                  /* primary ink       */
+
+    /* The one lifted surface, for small interactive blocks that should read as
+       pressable rather than as part of the page: skill tags and secondary
+       buttons. The reference's grey — white at 16% over black (#292929). */
+    --neo-theme-interactive: #292929;
 
     /* The two accents. Both are declared in both themes, so a hover can move
        between them without a theme change. */
@@ -85,6 +94,7 @@
     --neo-theme-on-primary: #ffffff;             /* ink on violet  */
     --neo-theme-on-secondary: #000000;           /* ink on yellow  */
     --neo-theme-overlay-rgb: 0, 0, 0;
+    --neo-theme-navbar-surface: rgba(10, 10, 10, 0.72);
 
     /* The hatch on future Gantt bars: violet fading into the volt yellow. */
     --neo-theme-stripe-strong: rgba(179, 143, 255, 0.34);
@@ -119,6 +129,10 @@
     --neo-theme-white: #ffffff;
     --neo-theme-black: #0a0a0a;
 
+    /* The light theme's "lifted" surface is a step *down* from white, so a tag
+       or a secondary button still reads as a distinct block against a card. */
+    --neo-theme-interactive: #e6e6e5;
+
     --neo-theme-primary: #6633ff;
     --neo-theme-secondary: #e1ff00;
 
@@ -144,6 +158,7 @@
     --neo-theme-on-primary: #ffffff;
     --neo-theme-on-secondary: #000000;
     --neo-theme-overlay-rgb: 10, 10, 10;
+    --neo-theme-navbar-surface: rgba(255, 255, 255, 0.72);
 
     /* On a light surface the hatch has to be dark to read at all. */
     --neo-theme-stripe-strong: rgba(102, 51, 255, 0.26);
@@ -175,6 +190,7 @@
     --neo-cream: var(--neo-theme-cream);
     --neo-white: var(--neo-theme-white);
     --neo-black: var(--neo-theme-black);
+    --neo-interactive: var(--neo-theme-interactive);
 
     --neo-primary: var(--neo-theme-primary);
     --neo-secondary: var(--neo-theme-secondary);
@@ -198,6 +214,7 @@
     --neo-on-primary: var(--neo-theme-on-primary);
     --neo-on-secondary: var(--neo-theme-on-secondary);
     --neo-overlay-rgb: var(--neo-theme-overlay-rgb);
+    --neo-navbar-surface: var(--neo-theme-navbar-surface);
 
     --neo-border-color: var(--neo-theme-border-color);
     --neo-border-strong: var(--neo-theme-border-strong);
@@ -225,6 +242,13 @@
     --neo-font-primary: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --neo-font-display: 'Space Grotesk', 'Inter', sans-serif;
     --neo-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    --neo-font-size-label: 0.7rem;
+    --neo-font-size-small: 0.8rem;
+    --neo-font-size-body: 1.0625rem;
+    --neo-font-size-large: 1.25rem;
+    --neo-font-size-display-sm: 1.5rem;
+    --neo-font-size-display-md: 1.75rem;
+    --neo-font-size-display-lg: 2rem;
     --neo-tracking-label: 0.16em;
     --neo-tracking-tight: -0.02em;
     --neo-tracking-display: -0.04em;
@@ -292,7 +316,7 @@ section[id],
 
 body {
     font-family: var(--neo-font-primary);
-    font-size: 16px;
+    font-size: var(--neo-font-size-body);
     line-height: 1.6;
     color: var(--neo-black);
     background-color: var(--neo-cream);
@@ -393,7 +417,7 @@ a:hover {
     border: var(--neo-border-width) solid var(--neo-border-strong);
     background-color: var(--neo-gray-100);
     font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     letter-spacing: var(--neo-tracking-label);
     text-transform: uppercase;
@@ -427,7 +451,7 @@ a:hover {
 }
 
 .neo-section-lede {
-    font-size: 1.05rem;
+    font-size: var(--neo-font-size-body);
     line-height: 1.7;
     color: var(--neo-gray-700);
     max-width: 62ch;
@@ -459,7 +483,7 @@ a:hover {
 }
 
 .neo-card-title {
-    font-size: 1.25rem;
+    font-size: var(--neo-font-size-large);
     font-weight: 700;
     margin-bottom: var(--neo-space-md);
     text-transform: uppercase;
@@ -473,7 +497,7 @@ a:hover {
 }
 
 .neo-text {
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     line-height: 1.7;
     color: var(--neo-gray-700);
 }
@@ -511,15 +535,17 @@ a:hover {
    ========================================================================== */
 
 .neo-navbar {
-    background-color: var(--neo-white);
+    background-color: var(--neo-navbar-surface);
     border-bottom: var(--neo-border-width) solid var(--neo-border-color);
     padding: var(--neo-space-md) 0;
     z-index: 1000;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
 }
 
 .neo-brand {
     font-family: var(--neo-font-display);
-    font-size: 1.75rem;
+    font-size: var(--neo-font-size-display-md);
     font-weight: 700;
     color: var(--neo-black) !important;
     letter-spacing: -0.05em;
@@ -527,7 +553,7 @@ a:hover {
 
 .neo-link {
     font-family: var(--neo-font-primary);
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     font-weight: 600;
     color: var(--neo-black) !important;
     padding: var(--neo-space-sm) var(--neo-space-md) !important;
@@ -616,7 +642,7 @@ a:hover {
 }
 
 .neo-theme-toggle i {
-    font-size: 0.95rem;
+    font-size: var(--neo-font-size-small);
 }
 
 
@@ -627,7 +653,7 @@ a:hover {
 .neo-btn {
     display: inline-block;
     font-family: var(--neo-font-primary);
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -653,8 +679,11 @@ a:hover {
     box-shadow: 1px 1px 0 var(--neo-shadow-color);
 }
 
+/* Secondary action. Sits on the lifted grey rather than the raised surface, so
+   it reads as a pressable block next to a primary button instead of dissolving
+   into the page. */
 .neo-btn-secondary {
-    background-color: var(--neo-white);
+    background-color: var(--neo-interactive);
     color: var(--neo-black);
     border-color: var(--neo-border-color);
     box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
@@ -744,7 +773,7 @@ a:hover {
 
 .neo-label {
     font-family: var(--neo-font-mono);
-    font-size: 0.875rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.2em;
@@ -802,7 +831,7 @@ a:hover {
     gap: var(--neo-space-sm);
     padding-top: 0.45rem;
     font-family: var(--neo-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     letter-spacing: var(--neo-tracking-label);
     text-transform: uppercase;
@@ -819,10 +848,12 @@ a:hover {
     gap: var(--neo-space-sm);
 }
 
+/* Skill tag. Same lifted grey as a secondary button: a tag is a small pressable
+   block, so it wants to stand off the surface rather than match it. */
 .neo-skill-tag {
     display: inline-block;
     font-family: var(--neo-font-mono);
-    font-size: 0.82rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 500;
     padding: 0.42rem 0.8rem;
     background-color: var(--neo-white);
@@ -917,7 +948,7 @@ a:hover {
 
 .neo-room-index {
     font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     letter-spacing: var(--neo-tracking-label);
     text-transform: uppercase;
@@ -943,7 +974,7 @@ a:hover {
     gap: var(--neo-space-sm);
     margin-top: auto;
     font-family: var(--neo-font-mono);
-    font-size: 0.78rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -972,7 +1003,7 @@ a:hover {
     color: var(--neo-on-secondary);
     border: var(--neo-border-width) solid var(--neo-border-color);
     font-family: var(--neo-font-mono);
-    font-size: 0.68rem;
+    font-size: var(--neo-font-size-label);
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }
@@ -993,7 +1024,7 @@ a:hover {
     align-items: center;
     gap: var(--neo-space-xs);
     font-family: var(--neo-font-mono);
-    font-size: 0.8rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 600;
     padding: var(--neo-space-sm) var(--neo-space-md);
     background-color: var(--neo-white);
@@ -1076,7 +1107,7 @@ a:hover {
 
 .neo-timeline-date {
     font-family: var(--neo-font-mono);
-    font-size: 0.875rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 600;
     color: var(--neo-item-color, var(--neo-primary));
     text-transform: uppercase;
@@ -1084,20 +1115,20 @@ a:hover {
 }
 
 .neo-timeline-title {
-    font-size: 1.5rem;
+    font-size: var(--neo-font-size-display-sm);
     font-weight: 700;
     margin: 0 0 var(--neo-space-sm) 0;
 }
 
 .neo-timeline-company {
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     font-weight: 600;
     color: var(--neo-item-color, var(--neo-primary));
     margin-bottom: var(--neo-space-md);
 }
 
 .neo-timeline-description {
-    font-size: 0.95rem;
+    font-size: var(--neo-font-size-body);
     color: var(--neo-gray-700);
     line-height: 1.7;
 }
@@ -1111,7 +1142,7 @@ a:hover {
 
 .neo-tag {
     font-family: var(--neo-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     padding: var(--neo-space-xs) var(--neo-space-sm);
     background-color: var(--neo-gray-200);
@@ -1136,7 +1167,7 @@ a:hover {
 
 .neo-gantt-year {
     font-family: var(--neo-font-mono);
-    font-size: 0.875rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 700;
     color: var(--neo-gray-600);
     text-transform: uppercase;
@@ -1193,7 +1224,7 @@ a:hover {
     transform: translateX(-50%);
     padding: 2px 6px;
     font-family: var(--neo-font-mono);
-    font-size: 0.7rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1270,7 +1301,7 @@ a:hover {
 
 .neo-gantt-bar-label {
     font-family: var(--neo-font-mono);
-    font-size: 0.78rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 500;
     color: var(--neo-gantt-bar-label-color);
     white-space: nowrap;
@@ -1370,7 +1401,7 @@ a:hover {
 }
 
 .neo-contact-item i {
-    font-size: 2rem;
+    font-size: var(--neo-font-size-display-lg);
 }
 
 .neo-contact-item svg {
@@ -1380,7 +1411,7 @@ a:hover {
 
 .neo-contact-item span {
     font-family: var(--neo-font-mono);
-    font-size: 0.85rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1408,7 +1439,7 @@ a:hover {
     width: 100%;
     padding: var(--neo-space-md);
     font-family: var(--neo-font-primary);
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     color: var(--neo-black);
     background-color: var(--neo-white);
     border: var(--neo-border-width) solid var(--neo-border-color);
@@ -1463,7 +1494,7 @@ a:hover {
 .neo-filter-label,
 .neo-filter-count {
     font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     letter-spacing: var(--neo-tracking-label);
     text-transform: uppercase;
@@ -1482,7 +1513,7 @@ a:hover {
 
 .neo-filter-btn {
     font-family: var(--neo-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1608,7 +1639,7 @@ a:hover {
 
 .neo-project-view {
     font-family: var(--neo-font-primary);
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -1635,14 +1666,14 @@ a:hover {
 }
 
 .neo-project-title {
-    font-size: 1.1rem;
+    font-size: var(--neo-font-size-large);
     font-weight: 700;
     margin-bottom: var(--neo-space-xs);
 }
 
 .neo-project-category {
     font-family: var(--neo-font-mono);
-    font-size: 0.8rem;
+    font-size: var(--neo-font-size-small);
     color: var(--neo-gray-600);
     text-transform: uppercase;
     margin: 0;
@@ -1700,7 +1731,7 @@ a:hover {
 
 .neo-modal-title {
     font-family: var(--neo-font-mono);
-    font-size: 0.8rem;
+    font-size: var(--neo-font-size-small);
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1717,7 +1748,7 @@ a:hover {
 
 .neo-modal-counter {
     font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--neo-font-size-label);
     letter-spacing: var(--neo-tracking-label);
     color: var(--neo-gray-600);
 }
@@ -1733,7 +1764,7 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.95rem;
+    font-size: var(--neo-font-size-body);
     z-index: 10;
     transition: var(--neo-transition-fast);
 }
@@ -1752,7 +1783,7 @@ a:hover {
 
 .neo-modal-header .neo-modal-title {
     font-family: var(--neo-font-display);
-    font-size: 1.5rem;
+    font-size: var(--neo-font-size-display-sm);
     font-weight: 700;
 }
 
@@ -1798,31 +1829,42 @@ a:hover {
 /* ==========================================================================
    13. FOOTER
    ==========================================================================
-   Two bands inside one black plate, after luganolivinglab.ch:
+   Three parts on one black plate, after luganolivinglab.ch:
 
-     .neo-footer__top     a four-column directory — brand + contact details,
-                          then three link columns
-     .neo-footer__bottom  social links with labels and arrow icons on the left,
-                          the oversized wordmark bleeding off the right edge
+    .neo-footer__top        the directory — brand and tagline on the left,
+                        two link columns on the right
+     .neo-footer__links-bar  the contact row: every way to reach the site,
+                             listed once. Nothing below it repeats one.
+     .neo-footer__plates     two rectangles on a 50/50 split, both flush to the
+                             left, right and bottom edges. The tall one is the
+                             grey brand block with the wordmark; the short one
+                             is the volt-yellow contact plate.
 
-   The plate is always black and always white-inked, in both themes: it is the
-   one place on the site that does not invert, so the page ends on the brand
-   colour rather than on the theme's background.
+   The whole footer is full-bleed: the bands carry the horizontal padding and
+   `.neo-footer` itself carries none. That is what makes the plates meet the
+   page edges instead of floating inside an inset — do not put horizontal
+   padding back on `.neo-footer`.
+
+   Both plate fills are pinned literals, not theme tokens: the footer does not
+   invert between themes, so `--neo-white` in the light theme would turn the
+   grey plate white. Every other value it reads is theme-independent too — see
+   `node tools/audit-theme-scope.js "13. FOOTER" "14. UTILITIES"`.
    ------------------------------------------------------------------------- */
 .neo-footer {
-    /* Local tokens. Both bands and every gap derive from these three numbers,
-       so changing `--neo-footer-pad` rescales the whole footer at once. */
+    /* Every gap and both plate heights derive from these numbers, so the whole
+       footer rescales from one place. */
     --neo-footer-pad: clamp(1.25rem, 3vw, 3rem);
-    --neo-footer-gap: clamp(2.5rem, 5vw, 5.5rem);
+    --neo-footer-gap: clamp(1rem, 1.75vw, 1.75rem);
     --neo-footer-ink: #ffffff;
     --neo-footer-ink-muted: rgba(255, 255, 255, 0.56);
-    --neo-footer-rule: rgba(255, 255, 255, 0.14);
-    /* The display mark sits *under* the ink, so it reads as a watermark. */
-    --neo-footer-bleed-ink: #1a1a1a;
+
+    /* Left plate's height is the one number that matters: the right plate is
+       derived from it below, so the 2.6 : 1 ratio can never drift. */
+    --neo-footer-tall: clamp(15rem, 24vw, 22rem);
+    --neo-footer-short: calc(var(--neo-footer-tall) / 2.6);
 
     position: relative;
-    overflow: hidden;
-    padding: var(--neo-footer-gap) var(--neo-footer-pad) 0;
+    padding-top: var(--neo-footer-gap);
     background-color: #000000;
     color: var(--neo-footer-ink);
 }
@@ -1831,12 +1873,12 @@ a:hover {
     color: inherit;
 }
 
-/* ---- Band 1: the directory ---------------------------------------------- */
+/* ---- Part 1: the directory ---------------------------------------------- */
 .neo-footer__top {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 0.8fr));
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 0.8fr));
     gap: var(--neo-footer-gap) clamp(1.5rem, 4vw, 4rem);
-    padding-bottom: var(--neo-footer-gap);
+    padding: 0 var(--neo-footer-pad) var(--neo-footer-gap);
 }
 
 .neo-footer__wordmark {
@@ -1849,86 +1891,17 @@ a:hover {
     margin-bottom: var(--neo-space-md);
 }
 
-/* The brand block hangs off the bottom of its column, so the wordmark lines up
-   with the last link in the neighbouring columns instead of floating. */
-.neo-footer__brand {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-}
-
 .neo-footer__tagline {
     max-width: 34ch;
-    font-size: 1rem;
+    font-size: var(--neo-font-size-body);
     line-height: 1.5;
     color: var(--neo-footer-ink-muted);
-    margin-bottom: var(--neo-space-lg);
-}
-
-.neo-footer__contact {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: var(--neo-footer-ink-muted);
-}
-
-/* Arrow that trails a link and steps forward on hover — the same gesture the
-   reference uses on its social row. */
-.neo-footer__arrow {
-    width: 0.85em;
-    height: 0.85em;
-    flex: 0 0 auto;
-    transition: var(--neo-transition-fast);
-}
-
-.neo-footer__mail {
-    position: relative;
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    margin-top: var(--neo-space-sm);
-    padding-bottom: 2px;
-    font-family: var(--neo-font-mono);
-    font-size: 0.85rem;
-    color: var(--neo-footer-ink);
-    border-bottom: 1px solid var(--neo-footer-rule);
-}
-
-/* Underline that wipes in from the left, replacing the resting rule. */
-.neo-footer__mail::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 100%;
-    height: 1px;
-    background-color: var(--neo-highlight);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--neo-transition-normal);
-}
-
-.neo-footer__mail:hover {
-    color: var(--neo-footer-ink);
-    border-bottom-color: transparent;
-}
-
-.neo-footer__mail:hover::after {
-    transform: scaleX(1);
-}
-
-.neo-footer__mail:hover .neo-footer__arrow {
-    transform: translate(2px, -2px);
-    color: var(--neo-highlight);
 }
 
 /* ---- Link columns ------------------------------------------------------- */
 .neo-footer__col-title {
     font-family: var(--neo-font-mono);
-    font-size: 0.68rem;
+    font-size: var(--neo-font-size-label);
     font-weight: 500;
     letter-spacing: var(--neo-tracking-label);
     text-transform: uppercase;
@@ -1937,7 +1910,6 @@ a:hover {
 }
 
 .neo-footer__links {
-    list-style: none;
     display: flex;
     flex-direction: column;
     gap: var(--neo-space-sm);
@@ -1947,13 +1919,12 @@ a:hover {
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
-    font-size: 0.95rem;
+    font-size: var(--neo-font-size-body);
     line-height: 1.4;
     color: var(--neo-footer-ink);
 }
 
-/* The rule under each link: violet by default, volt yellow on hover, growing
-   from the left rather than fading in. */
+/* The rule under each link grows from the left, in the volt yellow. */
 .neo-footer__link span {
     position: relative;
 }
@@ -1971,10 +1942,6 @@ a:hover {
     transition: transform var(--neo-transition-normal);
 }
 
-.neo-footer__link:hover {
-    color: var(--neo-footer-ink);
-}
-
 .neo-footer__link:hover span::after {
     transform: scaleX(1);
 }
@@ -1984,89 +1951,191 @@ a:hover {
     color: var(--neo-highlight);
 }
 
-/* ---- Band 2: social row and the bleeding wordmark ----------------------- */
-.neo-footer__bottom {
-    position: relative;
-    border-top: 1px solid var(--neo-footer-rule);
-    padding-bottom: clamp(1.25rem, 3vw, 3rem);
-}
-
-.neo-footer__social {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--neo-space-md) clamp(1.25rem, 3vw, 2.5rem);
-    margin: 0;
-}
-
-.neo-footer__social-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    font-family: var(--neo-font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--neo-footer-ink-muted);
+/* Arrow that trails a link and steps forward on hover — the same gesture the
+   reference uses on its social row. */
+.neo-footer__arrow {
+    width: 0.85em;
+    height: 0.85em;
+    flex: 0 0 auto;
     transition: var(--neo-transition-fast);
 }
 
-.neo-footer__social-link:hover {
+/* ---- Part 2: every contact method, once ---------------------------------
+    A cell per link in a fixed 5-column track, constrained to the grey plate
+    above it instead of stretching across the full footer. */
+.neo-footer__links-bar {
+    display: grid;
+     width: 50%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--neo-space-sm) clamp(0.75rem, 2vw, 1.5rem);
+    padding: var(--neo-space-md) var(--neo-footer-pad) var(--neo-space-xs);
+}
+
+.neo-footer__contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: var(--neo-font-size-display-sm);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--neo-gray-500) !important;
+    transition: var(--neo-transition-fast);
+}
+
+.neo-footer__contact-link:hover {
     color: var(--neo-highlight);
 }
 
-.neo-footer__social-link:hover .neo-footer__arrow {
+.neo-footer__contact-link:hover .neo-footer__arrow {
     transform: translate(2px, -2px);
 }
 
-/* Oversized display mark. Bleeds off the right edge and off the bottom, sitting
-   behind the social row so the footer ends on the name rather than on a rule.
-   The negative offsets are what crop it — do not "fix" them.
-   It is a texture, not a hover target: only the links inside the footer react
-   to the pointer, so simply moving the cursor across the page cannot brighten
-   a mark this large. */
-.neo-footer__bleed {
+/* ---- Part 3: the two plates --------------------------------------------
+   Full-bleed by construction: the grid has no gap and no inset, so the two
+   plates meet each other in the middle and the page edges on the outside.
+   Both plate fills are pinned literals rather than theme tokens: the footer
+   does not invert, so `--neo-white` here would turn the grey plate white in the
+   light theme. #292929 is the dark theme's raised-surface grey. */
+.neo-footer__plates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+}
+
+.neo-footer__plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--neo-space-lg);
+    height: var(--neo-footer-tall);
+    padding: var(--neo-space-xl) var(--neo-footer-pad);
+    background-color: #292929;
+}
+
+.neo-footer__plate--gallery {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    background-color: #000000;
+}
+
+.neo-footer__gallery-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
     position: absolute;
-    right: calc(var(--neo-footer-pad) * -0.3);
-    bottom: -0.12em;
-    z-index: 0;
+    left: var(--neo-footer-pad);
+    bottom: var(--neo-footer-pad);
+    z-index: 1;
+    padding: 0.35rem 0.55rem;
+    background-color: rgba(0, 0, 0, 0.72);
+    color: #ffffff;
     font-family: var(--neo-font-display);
-    font-size: clamp(4rem, 13vw, 11rem);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
     font-weight: 700;
-    line-height: 0.78;
-    letter-spacing: -0.055em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--neo-footer-bleed-ink);
-    user-select: none;
+    line-height: 1.1;
+    letter-spacing: var(--neo-tracking-tight);
     pointer-events: none;
 }
 
-/* Pushed to the foot of the plate, under the watermark. */
-.neo-footer__bottom-inner {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--neo-space-md) var(--neo-space-xxl);
-    padding-top: clamp(3rem, 8vw, 8rem);
+.neo-footer__gallery-arrow {
+    width: 0.85em;
+    height: 0.85em;
+    flex: 0 0 auto;
 }
 
-.neo-footer__legal {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
-    letter-spacing: var(--neo-tracking-label);
-    text-transform: uppercase;
-    color: var(--neo-footer-ink-muted);
+.neo-footer__gallery-viewport,
+.neo-footer__gallery-track {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
-.neo-footer__legal p {
+.neo-footer__gallery-viewport {
+    overflow: hidden;
+}
+
+.neo-footer__gallery-track {
+    display: flex;
+    transform: translateX(0);
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.neo-footer__gallery-slide {
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+}
+
+.neo-footer__gallery-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The mark is the block's own first line, not an overlay: the plate's height is
+   what gives the footer its weight, so the type just sits in it. */
+.neo-footer__plate-mark {
     margin: 0;
+    font-family: var(--neo-font-display);
+    font-size: clamp(2rem, 4.5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: var(--neo-tracking-display);
+    text-transform: uppercase;
+    color: var(--neo-footer-ink);
+}
+
+.neo-footer__plate-copy {
+    max-width: 28ch;
+    margin: 0;
+    color: var(--neo-footer-ink-muted);
+    font-size: var(--neo-font-size-body);
+    line-height: 1.5;
+}
+
+/* ---- The action plate ---------------------------------------------------
+   Contact, in the volt yellow. Hover drops it to grey so the two accents trade
+   places rather than one of them just dimming. The grey is pinned here rather
+   than read from `--neo-white`: the footer does not invert between themes, so
+   it must not pick up a theme-dependent value. */
+.neo-footer__plate--action {
+    position: relative;
+    align-self: end;
+    height: var(--neo-footer-short);
+    background-color: var(--neo-highlight);
+    color: #000000;
+    transition: background-color var(--neo-transition-normal), color var(--neo-transition-normal);
+}
+
+.neo-footer__plate--action:hover {
+    background-color: #3d3d3d;
+    color: #000000;
+}
+.neo-footer__action-label {
+    font-family: var(--neo-font-display);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: var(--neo-tracking-tight);
+    color: #000000;
+}
+
+/* Arrow rides in the corner and steps out on hover. */
+.neo-footer__action-arrow {
+    position: absolute;
+    right: var(--neo-footer-pad);
+    bottom: var(--neo-space-xl);
+    width: clamp(1.5rem, 3vw, 2.25rem);
+    height: clamp(1.5rem, 3vw, 2.25rem);
+    color: #000000;
+    transition: transform var(--neo-transition-normal);
+}
+
+.neo-footer__plate--action:hover .neo-footer__action-arrow {
+    transform: translate(4px, -4px);
 }
 
 
@@ -2107,6 +2176,10 @@ a:hover {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    .neo-footer__gallery-track {
+        transition: none;
     }
 }
 
@@ -2158,7 +2231,7 @@ a:hover {
     }
 
     .neo-gantt-bar-label {
-        font-size: 0.75rem;
+        font-size: var(--neo-font-size-label);
     }
 
     .neo-gantt-detail {
@@ -2213,7 +2286,7 @@ a:hover {
     }
 
     .neo-gantt-years {
-        font-size: 0.7rem;
+        font-size: var(--neo-font-size-label);
     }
 
     .neo-gantt-bar {
@@ -2222,7 +2295,7 @@ a:hover {
     }
 
     .neo-gantt-bar-label {
-        font-size: 0.65rem;
+        font-size: var(--neo-font-size-label);
     }
 
     .neo-gantt-detail {
@@ -2234,21 +2307,49 @@ a:hover {
         min-width: 60px;
     }
 
-    /* Footer stacks: brand block first, then the directory columns two-up. */
+     /* Footer stacks: brand block first, then the directory columns two-up. The
+         plates stay side by side at 50/50 until the phone breakpoint. The
+         contact row drops to two columns so five links don't run off the edge. */
     .neo-footer {
         --neo-footer-gap: 3.5rem;
+        --neo-footer-tall: clamp(11rem, 30vw, 15rem);
+        --neo-footer-pad: 1.5rem;
     }
 
+    /* Two columns of links beside each other would leave about 150px each,
+       which overflows on anything longer than "Playground", so the directory
+       goes to a single column here rather than two. */
     .neo-footer__top {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .neo-footer__brand {
-        grid-column: 1 / -1;
+        margin-bottom: var(--neo-space-sm);
     }
 
     .neo-footer__tagline {
         max-width: none;
+    }
+
+    .neo-footer__links-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .neo-footer__plate {
+        padding: var(--neo-space-lg) var(--neo-space-md);
+    }
+
+    /* The action plate fills the rest of the row so both plates still share one
+       bottom edge. `height: auto` is needed alongside the stretch: the base
+       rule pins an explicit height, and an explicit height beats `align-self`. */
+    .neo-footer__plate--action {
+        align-self: stretch;
+        height: auto;
+    }
+
+    .neo-footer__action-arrow {
+        right: var(--neo-space-md);
+        bottom: var(--neo-space-lg);
     }
 }
 
@@ -2274,8 +2375,29 @@ a:hover {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .neo-footer__bottom-inner {
-        min-height: 0;
+    .neo-footer__plates {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Five contact links on one narrow column would wrap raggedly; one per row
+       is tidier and still short. */
+    .neo-footer__links-bar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--neo-space-sm);
+    }
+
+    /* Below this the action plate has no room for a big label beside the arrow,
+       so both shrink and the label wraps. */
+    .neo-footer__plate-mark {
+        font-size: var(--neo-font-size-display-sm);
+    }
+
+    .neo-footer__action-label {
+        font-size: var(--neo-font-size-body);
+    }
+
+    .neo-footer__plate {
+        padding-bottom: var(--neo-space-md);
     }
 }
 

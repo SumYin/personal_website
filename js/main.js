@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
         loadProjects();
     }
 
+    loadFooterGallery();
+
     if (isIndexPage) {
         loadExperience();
     }
@@ -46,6 +48,73 @@ document.addEventListener('DOMContentLoaded', function () {
         var dotIndex = filename.lastIndexOf('.');
         var basename = dotIndex >= 0 ? filename.substring(0, dotIndex) : filename;
         return dir + '/thumbs/' + basename + '.webp';
+    }
+
+    async function loadFooterGallery() {
+        const track = document.querySelector('[data-footer-gallery]');
+        if (!track) return;
+
+        try {
+            const response = await fetch('/data/projects.json');
+            const data = await response.json();
+            const projects = data.projects || [];
+
+            track.innerHTML = projects.map((project) => {
+                const imageUrl = project.image && project.image.startsWith('/')
+                    ? project.image
+                    : `/${project.image || ''}`;
+                const thumbUrl = getThumbUrl(imageUrl);
+                const alt = project.alt || project.title || 'Artwork';
+
+                return `
+                    <span class="neo-footer__gallery-slide">
+                        <img src="${thumbUrl}" alt="${alt}" loading="lazy">
+                    </span>
+                `;
+            }).join('');
+
+            initFooterGallery(track, projects.length);
+        } catch (error) {
+            console.error('Failed to load footer gallery:', error);
+            initFooterGallery(track, track.children.length);
+        }
+    }
+
+    function initFooterGallery(track, slideCount) {
+        if (slideCount < 2) return;
+
+        let currentIndex = 0;
+        let timerId;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const plate = track.closest('.neo-footer__plate--gallery');
+
+        const showNext = () => {
+            currentIndex += 1;
+            if (currentIndex >= slideCount) {
+                currentIndex = 0;
+            }
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        };
+
+        const stop = () => {
+            window.clearInterval(timerId);
+        };
+
+        const start = () => {
+            if (!reduceMotion) {
+                stop();
+                timerId = window.setInterval(showNext, 4500);
+            }
+        };
+
+        if (plate) {
+            plate.addEventListener('mouseenter', stop);
+            plate.addEventListener('mouseleave', start);
+            plate.addEventListener('focusin', stop);
+            plate.addEventListener('focusout', start);
+        }
+
+        start();
     }
 
     function renderGallery(projects) {
