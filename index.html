@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-W3M523MP5Q"></script>
@@ -30,12 +30,12 @@
     <meta name="twitter:image" content="https://www.sumyinz.com/logo.svg">
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <script src="/js/theme.js"></script>
-    
+
     <!-- Bootstrap CSS -->
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="css/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom Neobrutalist CSS -->
+    <!-- Site styles -->
     <link href="css/style.css" rel="stylesheet">
 </head>
 <body>
@@ -68,8 +68,8 @@
                         <a class="nav-link neo-link" href="/art/">Art</a>
                     </li>
                     <li class="nav-item neo-theme-toggle-item">
-                        <button class="nav-link neo-link neo-theme-toggle" type="button" data-theme-toggle>
-                            <i class="bi bi-circle-half" data-theme-icon aria-hidden="true"></i>
+                        <button class="nav-link neo-link neo-theme-toggle" type="button" data-theme-toggle aria-label="Theme Light. Switch to Dark." title="Theme: Light">
+                            <i class="bi bi-sun-fill" data-theme-icon aria-hidden="true"></i>
                         </button>
                     </li>
                 </ul>
@@ -83,18 +83,18 @@
             <div class="row align-items-center min-vh-100">
                 <div class="col-lg-6 order-lg-2">
                     <div class="neo-ascii-container">
-                        <img class="neo-ascii-art img-fluid" src="ascii-art.svg" alt="ASCII art" style="filter: saturate(1.15) brightness(1.08) contrast(1.02) drop-shadow(0 0 10px rgba(255,255,255,.25)) drop-shadow(0 0 28px rgba(255,255,255,.18)) drop-shadow(0 0 60px rgba(255,255,255,.10)); display: block; width: 100%; height: 100%; object-fit: cover; object-position: center;">
+                        <img class="neo-ascii-art img-fluid" src="ascii-art.svg" alt="ASCII portrait of Sum Yin">
                     </div>
                 </div>
                 <div class="col-lg-6 order-lg-1">
                     <div class="neo-hero-content">
                         <p class="neo-label">Hello, I'm</p>
                         <h1 class="neo-title">SUM YIN</h1>
-                        <p class="neo-subtitle">Student Engineer & Designer</p>
-                        <div class="neo-hero-buttons">
+                        <p class="neo-subtitle">Student Engineer &amp; Designer</p>
+                        <div class="neo-hero__buttons">
                             <a href="/art/" class="neo-btn neo-btn-primary">My Art!</a>
                         </div>
-                        <div class="neo-hero-buttons" style="margin-top: var(--neo-space-md);">
+                        <div class="neo-hero__buttons neo-hero__buttons--stacked">
                             <a href="#contact" class="neo-btn neo-btn-secondary">Get in Touch</a>
                         </div>
                     </div>
@@ -286,19 +286,153 @@
         </div>
     </section>
 
+    <!-- Footer — asymmetric: tall brand plate left, short accent plate right -->
+    <!-- ===================================================================
+         Footer — two bands on one black plate, after luganolivinglab.ch:
+         a directory up top, the social row plus an oversized wordmark that
+         bleeds off the right edge underneath. Kept byte-identical on all
+         three pages; edit it here and mirror the change.
+         =================================================================== -->
     <footer class="neo-footer">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <p class="neo-footer-text">© 2026 Sum Yin. All rights reserved.</p>
+        <div class="neo-footer__top">
+            <div class="neo-footer__brand">
+                <p class="neo-footer__wordmark">Sum Yin</p>
+                <p class="neo-footer__tagline">
+                    Student engineer &amp; designer. Engineering that has to hold up, and the art
+                    that gets to be fun about it.
+                </p>
+                <div class="neo-footer__contact">
+                    <span>Sum Yin</span>
+                    <span>Barcelona, Spain</span>
+                    <a class="neo-footer__mail" href="mailto:contact@sumyinz.com">
+                        <span>contact@sumyinz.com</span>
+                        <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                            <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                        </svg>
+                    </a>
                 </div>
-                <div class="col-md-6">
-                    <div class="neo-footer-links">
-                        <a href="https://github.com/SumYin" target="_blank"><i class="bi bi-github"></i></a>
-                        <a href="https://linkedin.com/in/sumyin" target="_blank"><i class="bi bi-linkedin"></i></a>
-                        <a href="https://behance.net/sumyinz" target="_blank"><i class="bi bi-behance"></i></a>
-                        <a href="https://www.artstation.com/sumyin" target="_blank"><svg width="1em" height="1em" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArtStation"><path d="M0 17.723l2.027 3.505h.001a2.424 2.424 0 0 0 2.164 1.333h13.457l-2.792-4.838H0zm24 .025c0-.484-.143-.935-.388-1.314L15.728 2.728a2.424 2.424 0 0 0-2.142-1.289H9.419L21.598 22.54l1.92-3.325c.378-.637.482-.919.482-1.467zm-11.129-3.462L7.428 4.858l-5.444 9.428h10.887z"/></svg></a>
-                    </div>
+            </div>
+
+            <nav class="neo-footer__col" aria-label="Sections">
+                <h2 class="neo-footer__col-title">Sections</h2>
+                <ul class="neo-footer__links">
+                    <li><a class="neo-footer__link" href="/#experience"><span>Experience</span></a></li>
+                    <li><a class="neo-footer__link" href="/#toolkit"><span>Toolkit</span></a></li>
+                    <li><a class="neo-footer__link" href="/#rooms"><span>Work</span></a></li>
+                    <li><a class="neo-footer__link" href="/#contact"><span>Contact</span></a></li>
+                </ul>
+            </nav>
+
+            <nav class="neo-footer__col" aria-label="Explore">
+                <h2 class="neo-footer__col-title">Explore</h2>
+                <ul class="neo-footer__links">
+                    <li>
+                        <a class="neo-footer__link" href="/art/">
+                            <span>Art &amp; CGI</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__link" href="/playground/">
+                            <span>Playground</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li><a class="neo-footer__link" href="/sitemap.xml"><span>Sitemap</span></a></li>
+                </ul>
+            </nav>
+
+            <nav class="neo-footer__col" aria-label="Elsewhere">
+                <h2 class="neo-footer__col-title">Elsewhere</h2>
+                <ul class="neo-footer__links">
+                    <li>
+                        <a class="neo-footer__link" href="https://github.com/SumYin" target="_blank" rel="noopener">
+                            <span>GitHub</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__link" href="https://linkedin.com/in/sumyin" target="_blank" rel="noopener">
+                            <span>LinkedIn</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__link" href="https://behance.net/sumyinz" target="_blank" rel="noopener">
+                            <span>Behance</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__link" href="https://www.artstation.com/sumyin" target="_blank" rel="noopener">
+                            <span>ArtStation</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="neo-footer__bottom">
+            <p class="neo-footer__bleed" aria-hidden="true">Sum Yin</p>
+            <div class="neo-footer__bottom-inner">
+                <ul class="neo-footer__social">
+                    <li>
+                        <a class="neo-footer__social-link" href="mailto:contact@sumyinz.com">
+                            <span>Email</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__social-link" href="https://github.com/SumYin" target="_blank" rel="noopener">
+                            <span>GitHub</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__social-link" href="https://linkedin.com/in/sumyin" target="_blank" rel="noopener">
+                            <span>LinkedIn</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__social-link" href="https://behance.net/sumyinz" target="_blank" rel="noopener">
+                            <span>Behance</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="neo-footer__social-link" href="https://www.artstation.com/sumyin" target="_blank" rel="noopener">
+                            <span>ArtStation</span>
+                            <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                                <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+                <div class="neo-footer__legal">
+                    <p>&copy; 2026 Sum Yin. All rights reserved.</p>
+                    <p>Built by hand in Barcelona.</p>
                 </div>
             </div>
         </div>

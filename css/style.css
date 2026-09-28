@@ -1,94 +1,188 @@
-/* ============================================
-   NEOBRUTALIST PERSONAL WEBSITE STYLESHEET
-   ============================================
-   
-   Table of Contents:
-   1. CSS Variables / Design Tokens
-   2. Base Styles & Typography
-   3. Navigation
-   4. Hero Section
-   5. Sections & Cards
-   6. Skills Section
-   7. Timeline
-   8. Contact & Forms
-   9. Art Gallery
-   10. Modal
-   11. Footer
-   12. Utilities & Animations
-   13. Responsive Styles
-   
-   ============================================ */
+@import url('./fonts.css');
 
-/* ============================================
-   1. CSS VARIABLES / DESIGN TOKENS
-   ============================================ */
+/* ==========================================================================
+   SUM YIN — SITE STYLESHEET
+   ==========================================================================
+
+   How this file is organised
+   --------------------------
+   1.  Design tokens        — every colour, space, type and timing value
+   2.  Base & typography    — element defaults and the reset
+   3.  Layout helpers       — sections, headings, cards, text, lists
+   4.  Navigation           — navbar, links, theme toggle
+   5.  Buttons
+   6.  Hero
+   7.  Skills
+   8.  The other two rooms
+   9.  Timeline & Gantt
+   10. Contact & forms
+   11. Art gallery
+   12. Modal
+   13. Footer
+   14. Utilities & animation
+   15. Responsive
+   16. Print
+
+   Rules of the house
+   ------------------
+   • No raw colour, size or timing value below section 2. Everything goes
+     through a token. If a value is needed twice, it becomes a token.
+   • Tokens are declared once in `:root` (dark palette) and once in
+     `:root[data-theme="light"]`. The two blocks have the same shape, in the
+     same order, so they can be diffed line for line.
+   • Every token is either a *theme* token (`--neo-theme-*`, re-declared per
+     theme) or a *public* alias of one (`--neo-*`, declared once). Components
+     only ever read the public aliases.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1a. Dark palette — the site's base. Pure black surfaces, white ink, and the
+   two Lugano Living Lab brand accents: electric violet for every action, volt
+   yellow for highlights. No colour cast in the neutrals — the greys are true
+   greys, so black stays black instead of drifting green.
+   -------------------------------------------------------------------------- */
 :root {
-    /* Default theme is the dark one — see the light override below. */
     color-scheme: dark;
 
-    /* ---- Dark palette ("Signal") -----------------------------------------
-       Near-black surfaces with a faint green cast, phosphor-green accent,
-       cool instrumentation blue for secondary marks. The green is kept
-       desaturated on purpose so it reads as an instrument, not a toy.      */
-    --neo-theme-cream: #0a0d0b;          /* page background            */
-    --neo-theme-white: #101412;          /* raised surface             */
-    --neo-theme-black: #f2f6f1;          /* primary ink + rules + shadow */
-    --neo-theme-primary: #7ee2a8;        /* phosphor green accent      */
-    --neo-theme-primary-dark: #a8f0c6;   /* accent, hover              */
-    --neo-theme-secondary: #7fc4e8;      /* instrumentation blue       */
-    --neo-theme-accent: #2c6247;         /* deep accent (tag fills)    */
-    --neo-theme-accent-alt: #3f8f63;
+    /* Surfaces and ink */
+    --neo-theme-cream: #000000;                  /* page background   */
+    --neo-theme-white: #0a0a0a;                  /* raised surface    */
+    --neo-theme-black: #ffffff;                  /* primary ink       */
 
-    --neo-theme-gray-100: #161b18;
-    --neo-theme-gray-200: #1a201c;
-    --neo-theme-gray-300: #2b332e;
-    --neo-theme-gray-400: #46504a;
-    --neo-theme-gray-500: #6b766e;
-    --neo-theme-gray-600: #98a49b;
-    --neo-theme-gray-700: #b6c0b8;
-    --neo-theme-gray-800: #d3dbd4;
-    --neo-theme-gray-900: #e8eee9;
+    /* The two accents. Both are declared in both themes, so a hover can move
+       between them without a theme change. */
+    --neo-theme-primary: #6633ff;                /* Lugano violet-300 */
+    --neo-theme-secondary: #e1ff00;              /* Lugano yellow-300 */
 
-    /* Rules and shadows are surfaces too — a hairline and a soft drop rather
-       than the old 3px black outline with a hard offset. */
-    --neo-theme-border-color: rgba(242, 246, 241, 0.13);
-    --neo-theme-border-strong: rgba(242, 246, 241, 0.26);
-    --neo-theme-shadow-color: rgba(0, 0, 0, 0.55);
+    /* Tints, for when an accent is needed as *text* rather than as a fill. */
+    --neo-theme-primary-ink: #b38fff;            /* violet as text    */
+    --neo-theme-secondary-ink: #e1ff00;
 
-    --neo-theme-inverse-surface: #060807;
-    --neo-theme-on-inverse: #f2f6f1;
-    --neo-theme-on-primary: #04140c;
-    --neo-theme-overlay-rgb: 6, 8, 7;
-    --neo-theme-stripe-strong: rgba(126, 226, 168, 0.3);
-    --neo-theme-stripe-soft: rgba(126, 226, 168, 0.05);
-    --neo-theme-toggler-icon-filter: invert(1) brightness(1.4);
+    /* Neutrals — a true-grey ramp, 100 = closest to the surface */
+    --neo-theme-gray-100: #0e0e0e;
+    --neo-theme-gray-200: #151515;
+    --neo-theme-gray-300: #222222;
+    --neo-theme-gray-400: #3d3d3d;
+    --neo-theme-gray-500: #6e6e6e;
+    --neo-theme-gray-600: #9a9a9a;
+    --neo-theme-gray-700: #bdbdbd;
+    --neo-theme-gray-800: #dedede;
+    --neo-theme-gray-900: #f2f2f2;
 
-    --neo-theme-fx-terminal-text: #9ff0c2;
-    --neo-theme-fx-terminal-header-bg: #161b18;
-    --neo-theme-fx-terminal-header-text: #98a49b;
-    --neo-theme-fx-terminal-line-echo: #7fc4e8;
-    --neo-theme-fx-terminal-line-accent: #7ee2a8;
-    --neo-theme-fx-pdf-surface: #101412;
-    --neo-theme-fx-canvas-bg-rgb: 10, 13, 11;
-    --neo-theme-fx-molecule-bond-rgb: 211, 219, 212;
-    --neo-theme-gantt-bar-label: #04140c;
+    /* Rules and shadows. Lugano's own borders are white at 12–16%; the drop
+       shadow is a true black so it only reads on the raised surfaces. */
+    --neo-theme-border-color: rgba(255, 255, 255, 0.12);
+    --neo-theme-border-strong: rgba(255, 255, 255, 0.28);
+    --neo-theme-shadow-color: rgba(0, 0, 0, 0.65);
 
-    /* Ink that green *text* is drawn in. Dark theme uses the bright phosphor,
-       light theme uses a deep green so it stays readable on white. */
-    --neo-theme-marker: #7ee2a8;
+    --neo-theme-inverse-surface: #000000;
+    --neo-theme-on-inverse: #ffffff;
+    --neo-theme-on-primary: #ffffff;             /* ink on violet  */
+    --neo-theme-on-secondary: #000000;           /* ink on yellow  */
+    --neo-theme-overlay-rgb: 0, 0, 0;
+
+    /* The hatch on future Gantt bars: violet fading into the volt yellow. */
+    --neo-theme-stripe-strong: rgba(179, 143, 255, 0.34);
+    --neo-theme-stripe-soft: rgba(225, 255, 0, 0.06);
+
+    --neo-theme-toggler-icon-filter: invert(1);
+
+    /* Interactive exhibits (playground) */
+    --neo-theme-fx-terminal-text: #e1ff00;
+    --neo-theme-fx-terminal-header-bg: #0e0e0e;
+    --neo-theme-fx-terminal-header-text: #9a9a9a;
+    --neo-theme-fx-terminal-line-echo: #b38fff;
+    --neo-theme-fx-terminal-line-accent: #6633ff;
+    --neo-theme-fx-pdf-surface: #0a0a0a;
+    --neo-theme-fx-canvas-bg-rgb: 0, 0, 0;
+    --neo-theme-fx-molecule-bond-rgb: 222, 222, 222;
+    --neo-theme-gantt-bar-label: #ffffff;
 
     /* Ink the image dither burns in — light on dark, dark on light. */
-    --neo-theme-dither-ink: 242, 246, 241;
+    --neo-theme-dither-ink: 255, 255, 255;
+}
 
-    /* Public design tokens */
-    --neo-black: var(--neo-theme-black);
-    --neo-white: var(--neo-theme-white);
+/* --------------------------------------------------------------------------
+   1b. Light palette — same shape, inverted ink. The two accents are unchanged:
+   violet and volt yellow both carry enough contrast on white, and keeping them
+   identical means a component never has to care which theme it is in.
+   -------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --neo-theme-cream: #f5f5f4;
+    --neo-theme-white: #ffffff;
+    --neo-theme-black: #0a0a0a;
+
+    --neo-theme-primary: #6633ff;
+    --neo-theme-secondary: #e1ff00;
+
+    --neo-theme-primary-ink: #4a1fd6;            /* deep violet reads as text */
+    --neo-theme-secondary-ink: #6f7f00;          /* olive reads as text       */
+
+    --neo-theme-gray-100: #efefee;
+    --neo-theme-gray-200: #e6e6e5;
+    --neo-theme-gray-300: #d6d6d5;
+    --neo-theme-gray-400: #b0b0af;
+    --neo-theme-gray-500: #848483;
+    --neo-theme-gray-600: #5c5c5b;
+    --neo-theme-gray-700: #414140;
+    --neo-theme-gray-800: #232322;
+    --neo-theme-gray-900: #0a0a0a;
+
+    --neo-theme-border-color: rgba(10, 10, 10, 0.14);
+    --neo-theme-border-strong: rgba(10, 10, 10, 0.30);
+    --neo-theme-shadow-color: rgba(10, 10, 10, 0.14);
+
+    --neo-theme-inverse-surface: #0a0a0a;
+    --neo-theme-on-inverse: #ffffff;
+    --neo-theme-on-primary: #ffffff;
+    --neo-theme-on-secondary: #000000;
+    --neo-theme-overlay-rgb: 10, 10, 10;
+
+    /* On a light surface the hatch has to be dark to read at all. */
+    --neo-theme-stripe-strong: rgba(102, 51, 255, 0.26);
+    --neo-theme-stripe-soft: rgba(10, 10, 10, 0.05);
+
+    --neo-theme-toggler-icon-filter: none;
+
+    --neo-theme-fx-terminal-text: #3f2bb3;
+    --neo-theme-fx-terminal-header-bg: #efefee;
+    --neo-theme-fx-terminal-header-text: #5c5c5b;
+    --neo-theme-fx-terminal-line-echo: #6f6f6e;
+    --neo-theme-fx-terminal-line-accent: #4a1fd6;
+    --neo-theme-fx-pdf-surface: #ffffff;
+    --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
+    --neo-theme-fx-molecule-bond-rgb: 35, 35, 34;
+    --neo-theme-gantt-bar-label: #ffffff;
+
+    --neo-theme-dither-ink: 10, 10, 10;
+}
+
+/* --------------------------------------------------------------------------
+   1c. Public aliases. Declared once, in one place, so that (a) component rules
+   never reach for a `--neo-theme-*` name and (b) the theme blocks stay purely
+   about colour. `--neo-accent` and `--neo-primary` are deliberately the same
+   violet: use `--neo-accent` for decorative fills, `--neo-primary` for actions.
+   -------------------------------------------------------------------------- */
+:root {
+    /* Colour */
     --neo-cream: var(--neo-theme-cream);
+    --neo-white: var(--neo-theme-white);
+    --neo-black: var(--neo-theme-black);
+
     --neo-primary: var(--neo-theme-primary);
-    --neo-primary-dark: var(--neo-theme-primary-dark);
     --neo-secondary: var(--neo-theme-secondary);
-    --neo-accent: var(--neo-theme-accent);
-    --neo-accent-alt: var(--neo-theme-accent-alt);
+    --neo-accent: var(--neo-theme-primary);
+    --neo-highlight: var(--neo-theme-secondary);
+    --neo-marker: var(--neo-theme-primary-ink);
+    --neo-secondary-ink: var(--neo-theme-secondary-ink);
+
     --neo-gray-100: var(--neo-theme-gray-100);
     --neo-gray-200: var(--neo-theme-gray-200);
     --neo-gray-300: var(--neo-theme-gray-300);
@@ -99,19 +193,24 @@
     --neo-gray-800: var(--neo-theme-gray-800);
     --neo-gray-900: var(--neo-theme-gray-900);
 
-    --neo-border-width: 1px;
-    --neo-border-strong-width: 1px;
-    --neo-border-color: var(--neo-theme-border-color);
-    --neo-border-strong: var(--neo-theme-border-strong);
-    --neo-shadow-offset: 3px;
-    --neo-shadow-color: var(--neo-theme-shadow-color);
     --neo-inverse-surface: var(--neo-theme-inverse-surface);
     --neo-on-inverse: var(--neo-theme-on-inverse);
     --neo-on-primary: var(--neo-theme-on-primary);
+    --neo-on-secondary: var(--neo-theme-on-secondary);
     --neo-overlay-rgb: var(--neo-theme-overlay-rgb);
+
+    --neo-border-color: var(--neo-theme-border-color);
+    --neo-border-strong: var(--neo-theme-border-strong);
+    --neo-border-width: 1px;
+    --neo-shadow-color: var(--neo-theme-shadow-color);
+    --neo-shadow-offset: 3px;
+
     --neo-stripe-strong: var(--neo-theme-stripe-strong);
     --neo-stripe-soft: var(--neo-theme-stripe-soft);
     --neo-toggler-icon-filter: var(--neo-theme-toggler-icon-filter);
+    --neo-dither-ink: var(--neo-theme-dither-ink);
+
+    /* Interactive exhibits (playground) */
     --neo-fx-terminal-text: var(--neo-theme-fx-terminal-text);
     --neo-fx-terminal-header-bg: var(--neo-theme-fx-terminal-header-bg);
     --neo-fx-terminal-header-text: var(--neo-theme-fx-terminal-header-text);
@@ -121,15 +220,14 @@
     --neo-fx-canvas-bg-rgb: var(--neo-theme-fx-canvas-bg-rgb);
     --neo-fx-molecule-bond-rgb: var(--neo-theme-fx-molecule-bond-rgb);
     --neo-gantt-bar-label-color: var(--neo-theme-gantt-bar-label);
-    --neo-dither-ink: var(--neo-theme-dither-ink);
-    --neo-marker: var(--neo-theme-marker);
 
     /* Typography — one display face, one mono for every label and key. */
     --neo-font-primary: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --neo-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     --neo-font-display: 'Space Grotesk', 'Inter', sans-serif;
+    --neo-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     --neo-tracking-label: 0.16em;
-
+    --neo-tracking-tight: -0.02em;
+    --neo-tracking-display: -0.04em;
 
     /* Spacing */
     --neo-space-xs: 0.25rem;
@@ -145,79 +243,40 @@
     --neo-transition-normal: 0.3s ease;
     --neo-transition-slow: 0.5s ease;
 
-    /* Border Radius */
+    /* Radii — square by default, the neobrutalist house style. */
     --neo-radius-none: 0;
     --neo-radius-sm: 4px;
     --neo-radius-md: 8px;
 }
 
-/* ---- Light palette -------------------------------------------------------
-   Same structure, inverted ink. Kept so the theme toggle still has somewhere
-   to go; the dark set above is the default.                              */
-:root[data-theme="light"] {
-    color-scheme: light;
 
-    --neo-theme-cream: #f7f8f6;
-    --neo-theme-white: #ffffff;
-    --neo-theme-black: #0c110e;
-    --neo-theme-primary: #1f8b56;
-    --neo-theme-primary-dark: #146b41;
-    --neo-theme-secondary: #1f6d96;
-    --neo-theme-accent: #cdeedd;
-    --neo-theme-accent-alt: #2f9c66;
+/* ==========================================================================
+   2. BASE & TYPOGRAPHY
+   ========================================================================== */
 
-    --neo-theme-gray-100: #f1f3f0;
-    --neo-theme-gray-200: #e8ebe7;
-    --neo-theme-gray-300: #d8ddd7;
-    --neo-theme-gray-400: #b4bcb6;
-    --neo-theme-gray-500: #8b948d;
-    --neo-theme-gray-600: #5f6961;
-    --neo-theme-gray-700: #454e47;
-    --neo-theme-gray-800: #2b332d;
-    --neo-theme-gray-900: #141a16;
-
-    --neo-theme-border-color: rgba(12, 17, 14, 0.15);
-    --neo-theme-border-strong: rgba(12, 17, 14, 0.3);
-    --neo-theme-shadow-color: rgba(12, 17, 14, 0.12);
-
-    /* The green accent has to invert its role between themes: on the dark set
-       it is a light mark on black, on the light set it is a deep mark on white
-       and a pale wash when used as a fill. */
-    --neo-theme-accent: #d6f0e2;         /* pale wash for filled controls  */
-    --neo-theme-accent-alt: #bfe6d1;
-    --neo-theme-marker: #14663f;         /* deep green for marks and links */
-
-    --neo-theme-inverse-surface: #0c110e;
-    --neo-theme-on-inverse: #f7f8f6;
-    --neo-theme-on-primary: #ffffff;
-    --neo-theme-overlay-rgb: 12, 17, 14;
-    --neo-theme-stripe-strong: rgba(12, 17, 14, 0.28);
-    --neo-theme-stripe-soft: rgba(12, 17, 14, 0.05);
-    --neo-theme-toggler-icon-filter: none;
-
-    --neo-theme-fx-terminal-text: #14663f;
-    --neo-theme-fx-terminal-header-bg: #eceff0;
-    --neo-theme-fx-terminal-header-text: #47535b;
-    --neo-theme-fx-terminal-line-echo: #5a6772;
-    --neo-theme-fx-terminal-line-accent: #1a6fa8;
-    --neo-theme-fx-pdf-surface: #ffffff;
-    --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
-    --neo-theme-fx-molecule-bond-rgb: 43, 51, 45;
-    --neo-theme-gantt-bar-label: #ffffff;
-
-    --neo-theme-dither-ink: 12, 17, 14;
-}
-
-
-/* ============================================
-   2. BASE STYLES & TYPOGRAPHY
-   ============================================ */
-@import url('./fonts.css');
-
-* {
+/* The universal reset. Note that `*` has zero specificity, so it loses to any
+   element-qualified rule — including the ones in bootstrap.min.css, which loads
+   first. The explicit list below re-states what Bootstrap would otherwise win
+   back (`ol, ul { padding-left: 2rem }` is the one that bites, and it indented
+   every footer and card list by 32px). Anything else Bootstrap re-asserts on a
+   bare element should be added here rather than fought at the call site. */
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+ul,
+ol {
+    padding-left: 0;
+    list-style: none;
+}
+
+figure,
+blockquote {
+    margin: 0;
 }
 
 html {
@@ -240,11 +299,16 @@ body {
     overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: var(--neo-font-display);
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--neo-tracking-tight);
 }
 
 h1 { font-size: clamp(2.5rem, 8vw, 5rem); }
@@ -262,18 +326,190 @@ a {
     transition: var(--neo-transition-fast);
 }
 
+/* Links flip to the second accent on hover, so the two-colour system reads even
+   in body copy. `-ink` rather than the raw fill: the volt yellow is a fill
+   colour and is illegible as text on either surface. */
 a:hover {
-    color: var(--neo-primary-dark);
+    color: var(--neo-secondary-ink);
 }
 
 ::selection {
-    background-color: var(--neo-accent);
-    color: var(--neo-black);
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
 }
 
-/* ============================================
-   3. NAVIGATION
-   ============================================ */
+/* Keyboard focus. Visible everywhere, and never clipped. */
+:focus-visible {
+    outline: 2px solid var(--neo-primary);
+    outline-offset: 2px;
+}
+
+.neo-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* ==========================================================================
+   3. LAYOUT HELPERS
+   ========================================================================== */
+
+.neo-section {
+    padding: var(--neo-space-xxxl) 0;
+    position: relative;
+}
+
+.neo-section-alt {
+    background-color: var(--neo-white);
+}
+
+/* Heading block: a boxed mono label, a display title, an optional lede. */
+.neo-section-head {
+    margin-bottom: var(--neo-space-xxl);
+}
+
+.neo-section-head__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--neo-space-lg);
+}
+
+/* Small boxed label that names the section. Numberless on purpose — it reads
+   as an index tab, not a step in a sequence. */
+.neo-section-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.85rem;
+    margin-bottom: var(--neo-space-md);
+    border: var(--neo-border-width) solid var(--neo-border-strong);
+    background-color: var(--neo-gray-100);
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--neo-black);
+    white-space: nowrap;
+}
+
+.neo-section-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    text-transform: uppercase;
+    position: relative;
+    margin-bottom: 0;
+}
+
+/* The rule under a section title. Violet, then volt yellow on hover — the
+   accent pair doing the work instead of a colour change on the text. */
+.neo-section-title::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 2px;
+    margin-top: var(--neo-space-sm);
+    background-color: var(--neo-primary);
+    transition: var(--neo-transition-normal);
+}
+
+.neo-section-title:hover::after {
+    width: 96px;
+    background-color: var(--neo-secondary);
+}
+
+.neo-section-lede {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--neo-gray-700);
+    max-width: 62ch;
+    margin: var(--neo-space-md) 0 0;
+}
+
+/* Cards */
+.neo-card {
+    background-color: var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    padding: var(--neo-space-xl);
+    transition: var(--neo-transition-normal);
+}
+
+.neo-card-large {
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+}
+
+.neo-card-highlight {
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+}
+
+.neo-card:hover {
+    transform: translate(-2px, -2px);
+    border-color: var(--neo-border-strong);
+    box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
+}
+
+.neo-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: var(--neo-space-md);
+    text-transform: uppercase;
+}
+
+.neo-text-large {
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.7;
+    color: var(--neo-gray-800);
+}
+
+.neo-text {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--neo-gray-700);
+}
+
+.neo-list {
+    list-style: none;
+    padding: 0;
+}
+
+.neo-list li {
+    padding: var(--neo-space-sm) 0;
+    border-bottom: 1px dashed var(--neo-gray-400);
+}
+
+.neo-list li:last-child {
+    border-bottom: none;
+}
+
+.neo-divider {
+    width: 100%;
+    height: var(--neo-border-width);
+    background-color: var(--neo-border-color);
+    margin: var(--neo-space-xxl) 0;
+}
+
+.neo-highlight {
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
+    padding: 0 var(--neo-space-xs);
+}
+
+
+/* ==========================================================================
+   4. NAVIGATION
+   ========================================================================== */
+
 .neo-navbar {
     background-color: var(--neo-white);
     border-bottom: var(--neo-border-width) solid var(--neo-border-color);
@@ -301,13 +537,15 @@ a:hover {
     letter-spacing: 0.05em;
 }
 
+/* Underline grows from the centre on hover — violet line, volt yellow once the
+   pointer is actually on it. */
 .neo-link::after {
     content: '';
     position: absolute;
     bottom: 0;
     left: 50%;
     width: 0;
-    height: var(--neo-border-width);
+    height: 2px;
     background-color: var(--neo-primary);
     transition: var(--neo-transition-normal);
     transform: translateX(-50%);
@@ -315,10 +553,12 @@ a:hover {
 
 .neo-link:hover::after {
     width: 80%;
+    background-color: var(--neo-secondary);
 }
 
 .neo-link-highlight {
-    background-color: var(--neo-accent);
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary) !important;
     border: var(--neo-border-width) solid var(--neo-border-strong);
     box-shadow: 2px 2px 0 var(--neo-shadow-color);
 }
@@ -328,9 +568,14 @@ a:hover {
     box-shadow: 1px 1px 0 var(--neo-shadow-color);
 }
 
-.neo-link-active {
+/* Current section. The selectors are doubled up on purpose: Bootstrap ships
+   `.navbar-nav .nav-link` and `.navbar-nav .nav-link.active`, which both
+   out-specify a bare `.neo-link-active`, so a single-class rule here is simply
+   ignored. Matching Bootstrap's shape is what actually wins. */
+.neo-link-active,
+.navbar-nav .nav-link.neo-link-active {
     background-color: var(--neo-accent) !important;
-    color: var(--neo-black) !important;
+    color: var(--neo-on-primary) !important;
 }
 
 .neo-toggler {
@@ -351,7 +596,6 @@ a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0;
     width: 34px;
     height: 34px;
     padding: 0 !important;
@@ -366,50 +610,131 @@ a:hover {
 
 .neo-theme-toggle:hover {
     background-color: var(--neo-gray-100);
-    border-color: var(--neo-border-strong);
+    border-color: var(--neo-primary);
     transform: none;
     box-shadow: none;
-}
-
-.neo-theme-toggle:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--neo-primary);
 }
 
 .neo-theme-toggle i {
     font-size: 0.95rem;
 }
 
-.neo-theme-toggle-label {
-    line-height: 1;
+
+/* ==========================================================================
+   5. BUTTONS
+   ========================================================================== */
+
+.neo-btn {
+    display: inline-block;
+    font-family: var(--neo-font-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: var(--neo-space-md) var(--neo-space-xl);
+    border: var(--neo-border-width) solid transparent;
+    cursor: pointer;
+    transition: var(--neo-transition-fast);
+    text-align: center;
 }
 
-/* ============================================
-   4. HERO SECTION
-   ============================================ */
+/* Primary action: violet fill, and the hover swaps it for the volt yellow
+   rather than nudging the same hue. */
+.neo-btn-primary {
+    background-color: var(--neo-primary);
+    color: var(--neo-on-primary);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+}
+
+.neo-btn-primary:hover {
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--neo-shadow-color);
+}
+
+.neo-btn-secondary {
+    background-color: var(--neo-white);
+    color: var(--neo-black);
+    border-color: var(--neo-border-color);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+}
+
+.neo-btn-secondary:hover {
+    background-color: var(--neo-primary);
+    color: var(--neo-on-primary);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--neo-shadow-color);
+}
+
+.neo-btn-full {
+    width: 100%;
+}
+
+
+/* ==========================================================================
+   6. HERO
+   ========================================================================== */
+
 .neo-hero {
     min-height: 100vh;
     display: flex;
     align-items: center;
-    padding: var(--neo-space-md) 0;
-    padding-top: 0;
+    padding: var(--neo-space-md) 0 0;
     margin-top: -60px;
     background: linear-gradient(135deg, var(--neo-cream) 0%, var(--neo-white) 100%);
     position: relative;
     overflow: hidden;
 }
 
+/* Dot grid. Inherits the ink colour, so it inverts with the theme. */
 .neo-hero::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: 
-        radial-gradient(circle at 2px 2px, var(--neo-gray-300) 1px, transparent 0);
+    inset: 0;
+    background-image: radial-gradient(circle at 2px 2px, var(--neo-gray-300) 1px, transparent 0);
     background-size: 40px 40px;
     opacity: 0.5;
+}
+
+.neo-hero__buttons {
+    display: flex;
+    gap: var(--neo-space-md);
+    flex-wrap: wrap;
+}
+
+.neo-hero__buttons--stacked {
+    margin-top: var(--neo-space-md);
+}
+
+/* Enlarged ASCII portrait — the SVG already carries full-bleed sizing. */
+.neo-ascii-container {
+    background-color: var(--neo-inverse-surface);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    box-shadow: 8px 8px 0 var(--neo-primary);
+    padding: var(--neo-space-lg);
+    position: relative;
+    overflow: hidden;
+    transition: var(--neo-transition-normal);
+}
+
+.neo-ascii-container:hover {
+    box-shadow: 8px 8px 0 var(--neo-secondary);
+}
+
+.neo-ascii-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter:
+        saturate(1.15)
+        brightness(1.08)
+        contrast(1.02)
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.25))
+        drop-shadow(0 0 28px rgba(255, 255, 255, 0.18))
+        drop-shadow(0 0 60px rgba(255, 255, 255, 0.10));
 }
 
 .neo-hero-content {
@@ -447,186 +772,11 @@ a:hover {
     margin-bottom: var(--neo-space-xl);
 }
 
-.neo-hero-buttons {
-    display: flex;
-    gap: var(--neo-space-md);
-    flex-wrap: wrap;
-}
 
-/* ASCII Art Container */
-.neo-ascii-container {
-    background-color: var(--neo-inverse-surface);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    box-shadow: 8px 8px 0 var(--neo-primary);
-    padding: var(--neo-space-lg);
-    position: relative;
-    overflow: hidden;
-}
+/* ==========================================================================
+   7. SKILLS
+   ========================================================================== */
 
-.neo-ascii-art {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(0.4rem, 0.5vw, 0.7rem);
-    line-height: 1;
-    letter-spacing: 0;
-    color: var(--neo-on-inverse);
-    white-space: pre;
-    margin: 0;
-    overflow-x: auto;
-    /* Ensure equal character width for ASCII art */
-    font-variant-ligatures: none;
-    -webkit-font-feature-settings: "liga" 0;
-    font-feature-settings: "liga" 0;
-    -webkit-text-size-adjust: none;
-    text-rendering: optimizeSpeed;
-}
-
-.neo-ascii-caption {
-    font-family: var(--neo-font-mono);
-    font-size: 0.875rem;
-    color: var(--neo-gray-400);
-    text-align: center;
-    margin-top: var(--neo-space-md);
-    margin-bottom: 0;
-}
-
-/* ============================================
-   5. SECTIONS & CARDS
-   ============================================ */
-.neo-section {
-    padding: var(--neo-space-xxxl) 0;
-    position: relative;
-}
-
-.neo-section-alt {
-    background-color: var(--neo-white);
-}
-
-.neo-section-header {
-    margin-bottom: var(--neo-space-xxl);
-    display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: var(--neo-space-md);
-}
-
-/* Small boxed label that names the section. Numberless on purpose — it reads
-   as an index tab, not a step in a sequence. */
-.neo-section-label {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.4rem 0.85rem;
-    border: var(--neo-border-width) solid var(--neo-border-strong);
-    background-color: var(--neo-gray-100);
-    font-family: var(--neo-font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: var(--neo-tracking-label);
-    text-transform: uppercase;
-    line-height: 1;
-    color: var(--neo-black);
-    white-space: nowrap;
-}
-
-.neo-section-title {
-    font-size: clamp(2rem, 5vw, 3rem);
-    text-transform: uppercase;
-    position: relative;
-    margin-bottom: 0;
-}
-
-.neo-section-title::after {
-    content: '';
-    display: block;
-    width: 48px;
-    height: 2px;
-    background-color: var(--neo-primary);
-    margin-top: var(--neo-space-sm);
-}
-
-/* Header variant: label stacked above the heading, with an optional aside. */
-.neo-section-head {
-    margin-bottom: var(--neo-space-xxl);
-}
-
-.neo-section-head .neo-section-label {
-    margin-bottom: var(--neo-space-md);
-}
-
-.neo-section-head__row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--neo-space-lg);
-}
-
-.neo-section-lede {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: var(--neo-gray-700);
-    max-width: 62ch;
-    margin: var(--neo-space-md) 0 0;
-}
-
-/* Cards */
-.neo-card {
-    background-color: var(--neo-white);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    padding: var(--neo-space-xl);
-    transition: var(--neo-transition-normal);
-}
-
-.neo-card-large {
-    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
-}
-
-.neo-card-highlight {
-    background-color: var(--neo-accent);
-    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
-}
-
-.neo-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
-}
-
-.neo-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: var(--neo-space-md);
-    text-transform: uppercase;
-}
-
-.neo-text-large {
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
-    font-weight: bold;
-    line-height: 1.7;
-    color: var(--neo-gray-800);
-}
-
-.neo-text {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--neo-gray-700);
-}
-
-.neo-list {
-    list-style: none;
-    padding: 0;
-}
-
-.neo-list li {
-    padding: var(--neo-space-sm) 0;
-    border-bottom: 1px dashed var(--neo-gray-400);
-}
-
-.neo-list li:last-child {
-    border-bottom: none;
-}
-
-/* ============================================
-   6. SKILLS SECTION
-   ============================================ */
 /* Skills grouped by what they are actually used for, rather than one cloud. */
 .neo-skill-groups {
     display: grid;
@@ -650,13 +800,13 @@ a:hover {
     display: flex;
     align-items: baseline;
     gap: var(--neo-space-sm);
+    padding-top: 0.45rem;
     font-family: var(--neo-font-mono);
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: var(--neo-tracking-label);
     text-transform: uppercase;
     color: var(--neo-gray-600);
-    padding-top: 0.45rem;
 }
 
 .neo-skill-group-key span {
@@ -669,7 +819,6 @@ a:hover {
     gap: var(--neo-space-sm);
 }
 
-/* Small Tag-like Skill Cards */
 .neo-skill-tag {
     display: inline-block;
     font-family: var(--neo-font-mono);
@@ -687,8 +836,8 @@ a:hover {
 }
 
 .neo-skill-tag:hover {
-    background-color: var(--neo-accent);
-    color: var(--neo-black);
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
     border-color: var(--neo-border-strong);
     transform: translate(1px, 1px);
     box-shadow: 1px 1px 0 var(--neo-shadow-color);
@@ -700,12 +849,15 @@ a:hover {
 }
 
 .neo-skill-tag--highlight {
-    background-color: var(--neo-accent);
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
 }
 
-/* ============================================
-   6b. THE OTHER TWO ROOMS
-   ============================================ */
+
+/* ==========================================================================
+   8. THE OTHER TWO ROOMS
+   ========================================================================== */
+
 .neo-rooms {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
@@ -725,7 +877,7 @@ a:hover {
 
 .neo-room:hover {
     color: var(--neo-black);
-    border-color: var(--neo-border-strong);
+    border-color: var(--neo-primary);
     transform: translate(-2px, -2px);
     box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
 }
@@ -802,6 +954,10 @@ a:hover {
     transition: var(--neo-transition-fast);
 }
 
+.neo-room:hover .neo-room-action {
+    color: var(--neo-primary);
+}
+
 .neo-room:hover .neo-room-action i {
     transform: translateX(4px);
 }
@@ -812,20 +968,20 @@ a:hover {
     bottom: var(--neo-space-md);
     z-index: 2;
     padding: 0.25rem 0.5rem;
-    background-color: var(--neo-white);
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
     border: var(--neo-border-width) solid var(--neo-border-color);
     font-family: var(--neo-font-mono);
     font-size: 0.68rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--neo-black);
 }
 
-/* ============================================
-   7. TIMELINE
-   ============================================ */
 
-/* Timeline Toggle Buttons */
+/* ==========================================================================
+   9. TIMELINE & GANTT
+   ========================================================================== */
+
 .neo-timeline-toggle {
     display: flex;
     gap: var(--neo-space-sm);
@@ -833,6 +989,9 @@ a:hover {
 }
 
 .neo-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-xs);
     font-family: var(--neo-font-mono);
     font-size: 0.8rem;
     font-weight: 600;
@@ -841,21 +1000,19 @@ a:hover {
     border: var(--neo-border-width) solid var(--neo-border-color);
     cursor: pointer;
     transition: var(--neo-transition-fast);
-    display: flex;
-    align-items: center;
-    gap: var(--neo-space-xs);
 }
 
 .neo-toggle-btn:hover {
     background-color: var(--neo-gray-200);
+    border-color: var(--neo-primary);
 }
 
 .neo-toggle-btn.active {
     background-color: var(--neo-primary);
-    color: var(--neo-black);
+    color: var(--neo-on-primary);
 }
 
-/* Timeline View Container */
+/* Both views live in the DOM; only the active one is displayed. */
 .neo-timeline-view {
     display: none;
 }
@@ -864,7 +1021,6 @@ a:hover {
     display: block;
 }
 
-/* Classic Timeline Styles */
 .neo-timeline {
     position: relative;
     padding-left: var(--neo-space-xxl);
@@ -901,7 +1057,7 @@ a:hover {
 }
 
 .neo-timeline-marker-alt {
-    background-color: var(--neo-item-color, var(--neo-accent));
+    background-color: var(--neo-item-color, var(--neo-secondary));
 }
 
 .neo-timeline-content {
@@ -914,6 +1070,7 @@ a:hover {
 
 .neo-timeline-content:hover {
     transform: translate(-2px, -2px);
+    border-color: var(--neo-border-strong);
     box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
 }
 
@@ -926,7 +1083,44 @@ a:hover {
     letter-spacing: 0.1em;
 }
 
-/* Gantt Chart Styles */
+.neo-timeline-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 var(--neo-space-sm) 0;
+}
+
+.neo-timeline-company {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--neo-item-color, var(--neo-primary));
+    margin-bottom: var(--neo-space-md);
+}
+
+.neo-timeline-description {
+    font-size: 0.95rem;
+    color: var(--neo-gray-700);
+    line-height: 1.7;
+}
+
+.neo-timeline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--neo-space-sm);
+    margin-top: var(--neo-space-md);
+}
+
+.neo-tag {
+    font-family: var(--neo-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: var(--neo-space-xs) var(--neo-space-sm);
+    background-color: var(--neo-gray-200);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    text-transform: uppercase;
+}
+
+/* ---- Gantt ------------------------------------------------------------- */
+
 .neo-gantt-timeline {
     position: relative;
     padding-top: var(--neo-space-xl);
@@ -976,6 +1170,12 @@ a:hover {
     z-index: 0;
 }
 
+.neo-gantt-gridline {
+    width: 1px;
+    height: 100%;
+    background-color: var(--neo-gray-300);
+}
+
 .neo-gantt-today {
     position: absolute;
     top: 60px;
@@ -991,22 +1191,16 @@ a:hover {
     bottom: -32px;
     left: 0;
     transform: translateX(-50%);
+    padding: 2px 6px;
     font-family: var(--neo-font-mono);
     font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--neo-black);
-    background-color: var(--neo-white);
+    color: var(--neo-on-secondary);
+    background-color: var(--neo-highlight);
     border: var(--neo-border-width) solid var(--neo-border-color);
-    padding: 2px 6px;
     white-space: nowrap;
-}
-
-.neo-gantt-gridline {
-    width: 1px;
-    background-color: var(--neo-gray-300);
-    height: 100%;
 }
 
 .neo-gantt-rows {
@@ -1027,7 +1221,6 @@ a:hover {
     display: contents;
 }
 
-
 /* Bars are translucent glass tinted by the entry's accent hue, so the label
    inside can stay light ink on a dark surface. */
 .neo-gantt-bar {
@@ -1045,6 +1238,21 @@ a:hover {
     z-index: 1;
 }
 
+.neo-gantt-bar:hover {
+    transform: translateY(-2px);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
+}
+
+.neo-gantt-bar-alt,
+.neo-gantt-bar-point {
+    background-color: var(--neo-bar-bg, var(--neo-accent));
+}
+
+.neo-gantt-bar-point {
+    min-width: 80px;
+}
+
+/* Hatch marking the part of a bar that still lies in the future. */
 .neo-gantt-bar-future {
     position: absolute;
     top: 0;
@@ -1060,40 +1268,27 @@ a:hover {
     z-index: 2;
 }
 
-.neo-gantt-bar:hover {
-    transform: translateY(-2px);
-    box-shadow: 2px 2px 0 var(--neo-shadow-color);
-}
-
-.neo-gantt-bar-alt {
-    background-color: var(--neo-bar-bg, var(--neo-accent));
-}
-
-.neo-gantt-bar-point {
-    background-color: var(--neo-bar-bg, var(--neo-accent));
-    min-width: 80px;
-}
-
 .neo-gantt-bar-label {
     font-family: var(--neo-font-mono);
     font-size: 0.78rem;
     font-weight: 500;
-    color: var(--neo-black);
+    color: var(--neo-gantt-bar-label-color);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+/* Detail panel that unfolds under the clicked row. */
 .neo-gantt-detail {
     --neo-gantt-detail-open-margin-top: 60px;
     --neo-gantt-detail-open-padding: var(--neo-space-xl);
+    position: relative;
+    z-index: 3;
     background-color: var(--neo-white);
     border: var(--neo-border-width) solid transparent;
     padding: 0;
     margin-top: 0;
     box-shadow: none;
-    position: relative;
-    z-index: 3;
     max-height: 0;
     opacity: 0;
     transform: translateY(-8px);
@@ -1139,45 +1334,11 @@ a:hover {
     z-index: 4;
 }
 
-.neo-timeline-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin: 0 0 var(--neo-space-sm) 0;
-}
 
-.neo-timeline-company {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--neo-item-color, var(--neo-primary));
-    margin-bottom: var(--neo-space-md);
-}
+/* ==========================================================================
+   10. CONTACT & FORMS
+   ========================================================================== */
 
-.neo-timeline-description {
-    font-size: 0.95rem;
-    color: var(--neo-gray-700);
-    line-height: 1.7;
-}
-
-.neo-timeline-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--neo-space-sm);
-    margin-top: var(--neo-space-md);
-}
-
-.neo-tag {
-    font-family: var(--neo-font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: var(--neo-space-xs) var(--neo-space-sm);
-    background-color: var(--neo-gray-200);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    text-transform: uppercase;
-}
-
-/* ============================================
-   8. CONTACT & FORMS
-   ============================================ */
 .neo-contact-links {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -1203,6 +1364,7 @@ a:hover {
 .neo-contact-item:hover {
     background-color: var(--neo-primary);
     color: var(--neo-on-primary);
+    border-color: var(--neo-primary);
     transform: translate(-2px, -2px);
     box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
 }
@@ -1224,7 +1386,6 @@ a:hover {
     letter-spacing: 0.05em;
 }
 
-/* Forms */
 .neo-form {
     background-color: var(--neo-white);
     border: var(--neo-border-width) solid var(--neo-border-color);
@@ -1248,14 +1409,15 @@ a:hover {
     padding: var(--neo-space-md);
     font-family: var(--neo-font-primary);
     font-size: 1rem;
-    border: var(--neo-border-width) solid var(--neo-border-color);
+    color: var(--neo-black);
     background-color: var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     transition: var(--neo-transition-fast);
 }
 
 .neo-input:focus {
     outline: none;
-    box-shadow: 4px 4px 0 var(--neo-accent);
+    box-shadow: 4px 4px 0 var(--neo-highlight);
 }
 
 .neo-textarea {
@@ -1263,57 +1425,13 @@ a:hover {
     min-height: 120px;
 }
 
-/* Buttons */
-.neo-btn {
-    display: inline-block;
-    font-family: var(--neo-font-primary);
-    font-size: 1rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: var(--neo-space-md) var(--neo-space-xl);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    cursor: pointer;
-    transition: var(--neo-transition-fast);
-    text-align: center;
-}
 
-.neo-btn-primary {
-    background-color: var(--neo-primary);
-    color: var(--neo-on-primary);
-    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
-}
+/* ==========================================================================
+   11. ART GALLERY
+   ========================================================================== */
 
-.neo-btn-primary:hover {
-    background-color: var(--neo-primary-dark);
-    color: var(--neo-on-primary);
-    transform: translate(2px, 2px);
-    box-shadow: 3px 3px 0 var(--neo-shadow-color);
-}
-
-.neo-btn-secondary {
-    background-color: var(--neo-white);
-    color: var(--neo-black);
-    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
-}
-
-.neo-btn-secondary:hover {
-    background-color: var(--neo-accent);
-    color: var(--neo-black);
-    transform: translate(2px, 2px);
-    box-shadow: 3px 3px 0 var(--neo-shadow-color);
-}
-
-.neo-btn-full {
-    width: 100%;
-}
-
-/* ============================================
-   9. ART GALLERY
-   ============================================ */
 /* The gallery wants more room than the reading container, but not so much that
-   the outer tiles crowd the viewport edge — the old 2560px cap defeated
-   Bootstrap's own container max-widths entirely. */
+   the outer tiles crowd the viewport edge. */
 .art-container {
     max-width: 1600px;
     padding-left: clamp(1rem, 3.5vw, 3rem);
@@ -1377,20 +1495,19 @@ a:hover {
 }
 
 .neo-filter-btn:hover {
-    border-color: var(--neo-border-strong);
+    border-color: var(--neo-primary);
     color: var(--neo-black);
 }
 
 .neo-filter-btn.active {
-    background-color: var(--neo-accent);
-    border-color: var(--neo-border-strong);
-    color: var(--neo-black);
+    background-color: var(--neo-primary);
+    border-color: var(--neo-primary);
+    color: var(--neo-on-primary);
 }
 
-/* Gallery Grid
+/* Gallery grid
    ---------------------------------------------------------------------------
-   Restored rule-for-rule from the version that worked. Three things make it
-   behave, and each has to stay exactly as it is:
+   Three things make it behave, and each has to stay exactly as it is:
 
      1. `repeat(3, 1fr)` + `dense`, with NO `grid-auto-rows`. Rows size
         themselves to whatever content lands in them and `dense` back-fills the
@@ -1423,7 +1540,6 @@ a:hover {
     display: none;
 }
 
-/* Random size variations - assigned by JS */
 .neo-gallery-item.size-large {
     grid-column: span 2;
 }
@@ -1435,35 +1551,6 @@ a:hover {
 .neo-gallery-item.size-featured {
     grid-column: span 2;
     grid-row: span 2;
-}
-
-@media (max-width: 992px) {
-    .neo-gallery {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .neo-gallery-item.size-large,
-    .neo-gallery-item.size-featured {
-        grid-column: span 2;
-    }
-
-    .neo-gallery-item.size-tall,
-    .neo-gallery-item.size-featured {
-        grid-row: span 1;
-    }
-}
-
-@media (max-width: 768px) {
-    .neo-gallery {
-        grid-template-columns: 1fr;
-    }
-
-    .neo-gallery-item.size-large,
-    .neo-gallery-item.size-tall,
-    .neo-gallery-item.size-featured {
-        grid-column: span 1;
-        grid-row: span 1;
-    }
 }
 
 .neo-project-card {
@@ -1479,7 +1566,7 @@ a:hover {
 }
 
 .neo-project-card:hover {
-    border-color: var(--neo-border-strong);
+    border-color: var(--neo-primary);
     transform: translate(-2px, -2px);
     box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
 }
@@ -1506,10 +1593,7 @@ a:hover {
 
 .neo-project-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background-color: rgba(var(--neo-overlay-rgb), 0.85);
     display: flex;
     align-items: center;
@@ -1531,12 +1615,14 @@ a:hover {
     color: var(--neo-on-inverse);
     padding: var(--neo-space-md) var(--neo-space-xl);
     border: var(--neo-border-width) solid var(--neo-on-inverse);
+    background-color: transparent;
     transition: var(--neo-transition-fast);
 }
 
 .neo-project-view:hover {
-    background-color: var(--neo-primary);
-    border-color: var(--neo-primary);
+    background-color: var(--neo-secondary);
+    border-color: var(--neo-secondary);
+    color: var(--neo-on-secondary);
 }
 
 /* The bottom lip. The card is a plain block at `height: 100%`, so this strip
@@ -1562,14 +1648,15 @@ a:hover {
     margin: 0;
 }
 
-/* ============================================
-   10. MODAL
-   ============================================ */
+
+/* ==========================================================================
+   12. MODAL
+   ========================================================================== */
+
 .neo-modal {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
     background-color: rgba(var(--neo-overlay-rgb), 0.94);
@@ -1652,7 +1739,8 @@ a:hover {
 }
 
 .neo-modal-close:hover {
-    background-color: var(--neo-accent);
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
     border-color: var(--neo-border-strong);
 }
 
@@ -1706,59 +1794,286 @@ a:hover {
     max-height: 78vh;
 }
 
-/* ============================================
-   11. FOOTER
-   ============================================ */
+
+/* ==========================================================================
+   13. FOOTER
+   ==========================================================================
+   Two bands inside one black plate, after luganolivinglab.ch:
+
+     .neo-footer__top     a four-column directory — brand + contact details,
+                          then three link columns
+     .neo-footer__bottom  social links with labels and arrow icons on the left,
+                          the oversized wordmark bleeding off the right edge
+
+   The plate is always black and always white-inked, in both themes: it is the
+   one place on the site that does not invert, so the page ends on the brand
+   colour rather than on the theme's background.
+   ------------------------------------------------------------------------- */
 .neo-footer {
-    background-color: var(--neo-inverse-surface);
-    color: var(--neo-on-inverse);
-    padding: var(--neo-space-xl) 0;
-    border-top: var(--neo-border-width) solid var(--neo-accent);
+    /* Local tokens. Both bands and every gap derive from these three numbers,
+       so changing `--neo-footer-pad` rescales the whole footer at once. */
+    --neo-footer-pad: clamp(1.25rem, 3vw, 3rem);
+    --neo-footer-gap: clamp(2.5rem, 5vw, 5.5rem);
+    --neo-footer-ink: #ffffff;
+    --neo-footer-ink-muted: rgba(255, 255, 255, 0.56);
+    --neo-footer-rule: rgba(255, 255, 255, 0.14);
+    /* The display mark sits *under* the ink, so it reads as a watermark. */
+    --neo-footer-bleed-ink: #1a1a1a;
+
+    position: relative;
+    overflow: hidden;
+    padding: var(--neo-footer-gap) var(--neo-footer-pad) 0;
+    background-color: #000000;
+    color: var(--neo-footer-ink);
 }
 
-.neo-footer-text {
-    font-size: 0.9rem;
-    color: var(--neo-gray-400);
-    margin: 0;
+.neo-footer a {
+    color: inherit;
 }
 
-.neo-footer-links {
+/* ---- Band 1: the directory ---------------------------------------------- */
+.neo-footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 0.8fr));
+    gap: var(--neo-footer-gap) clamp(1.5rem, 4vw, 4rem);
+    padding-bottom: var(--neo-footer-gap);
+}
+
+.neo-footer__wordmark {
+    font-family: var(--neo-font-display);
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: var(--neo-tracking-display);
+    text-transform: uppercase;
+    margin-bottom: var(--neo-space-md);
+}
+
+/* The brand block hangs off the bottom of its column, so the wordmark lines up
+   with the last link in the neighbouring columns instead of floating. */
+.neo-footer__brand {
     display: flex;
+    flex-direction: column;
     justify-content: flex-end;
-    gap: var(--neo-space-md);
 }
 
-.neo-footer-links a {
-    color: var(--neo-on-inverse);
-    font-size: 1.5rem;
+.neo-footer__tagline {
+    max-width: 34ch;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--neo-footer-ink-muted);
+    margin-bottom: var(--neo-space-lg);
+}
+
+.neo-footer__contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--neo-footer-ink-muted);
+}
+
+/* Arrow that trails a link and steps forward on hover — the same gesture the
+   reference uses on its social row. */
+.neo-footer__arrow {
+    width: 0.85em;
+    height: 0.85em;
+    flex: 0 0 auto;
     transition: var(--neo-transition-fast);
 }
 
-.neo-footer-links a:hover {
-    color: var(--neo-marker);
-    transform: translateY(-3px);
+.neo-footer__mail {
+    position: relative;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: var(--neo-space-sm);
+    padding-bottom: 2px;
+    font-family: var(--neo-font-mono);
+    font-size: 0.85rem;
+    color: var(--neo-footer-ink);
+    border-bottom: 1px solid var(--neo-footer-rule);
 }
 
-.neo-footer-links a svg {
-    vertical-align: -0.125em;
-}
-
-/* ============================================
-   12. UTILITIES & ANIMATIONS
-   ============================================ */
-.neo-divider {
+/* Underline that wipes in from the left, replacing the resting rule. */
+.neo-footer__mail::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
     width: 100%;
-    height: var(--neo-border-width);
-    background-color: var(--neo-border-color);
-    margin: var(--neo-space-xxl) 0;
+    height: 1px;
+    background-color: var(--neo-highlight);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--neo-transition-normal);
 }
 
-.neo-highlight {
-    background-color: var(--neo-accent);
-    padding: 0 var(--neo-space-xs);
+.neo-footer__mail:hover {
+    color: var(--neo-footer-ink);
+    border-bottom-color: transparent;
 }
 
-/* Simple fade-in animation */
+.neo-footer__mail:hover::after {
+    transform: scaleX(1);
+}
+
+.neo-footer__mail:hover .neo-footer__arrow {
+    transform: translate(2px, -2px);
+    color: var(--neo-highlight);
+}
+
+/* ---- Link columns ------------------------------------------------------- */
+.neo-footer__col-title {
+    font-family: var(--neo-font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-footer-ink-muted);
+    margin-bottom: var(--neo-space-md);
+}
+
+.neo-footer__links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--neo-space-sm);
+}
+
+.neo-footer__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--neo-footer-ink);
+}
+
+/* The rule under each link: violet by default, volt yellow on hover, growing
+   from the left rather than fading in. */
+.neo-footer__link span {
+    position: relative;
+}
+
+.neo-footer__link span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background-color: var(--neo-highlight);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--neo-transition-normal);
+}
+
+.neo-footer__link:hover {
+    color: var(--neo-footer-ink);
+}
+
+.neo-footer__link:hover span::after {
+    transform: scaleX(1);
+}
+
+.neo-footer__link:hover .neo-footer__arrow {
+    transform: translate(2px, -2px);
+    color: var(--neo-highlight);
+}
+
+/* ---- Band 2: social row and the bleeding wordmark ----------------------- */
+.neo-footer__bottom {
+    position: relative;
+    border-top: 1px solid var(--neo-footer-rule);
+    padding-bottom: clamp(1.25rem, 3vw, 3rem);
+}
+
+.neo-footer__social {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--neo-space-md) clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0;
+}
+
+.neo-footer__social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--neo-font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--neo-footer-ink-muted);
+    transition: var(--neo-transition-fast);
+}
+
+.neo-footer__social-link:hover {
+    color: var(--neo-highlight);
+}
+
+.neo-footer__social-link:hover .neo-footer__arrow {
+    transform: translate(2px, -2px);
+}
+
+/* Oversized display mark. Bleeds off the right edge and off the bottom, sitting
+   behind the social row so the footer ends on the name rather than on a rule.
+   The negative offsets are what crop it — do not "fix" them.
+   It is a texture, not a hover target: only the links inside the footer react
+   to the pointer, so simply moving the cursor across the page cannot brighten
+   a mark this large. */
+.neo-footer__bleed {
+    position: absolute;
+    right: calc(var(--neo-footer-pad) * -0.3);
+    bottom: -0.12em;
+    z-index: 0;
+    font-family: var(--neo-font-display);
+    font-size: clamp(4rem, 13vw, 11rem);
+    font-weight: 700;
+    line-height: 0.78;
+    letter-spacing: -0.055em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--neo-footer-bleed-ink);
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Pushed to the foot of the plate, under the watermark. */
+.neo-footer__bottom-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--neo-space-md) var(--neo-space-xxl);
+    padding-top: clamp(3rem, 8vw, 8rem);
+}
+
+.neo-footer__legal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-footer-ink-muted);
+}
+
+.neo-footer__legal p {
+    margin: 0;
+}
+
+
+/* ==========================================================================
+   14. UTILITIES & ANIMATION
+   ========================================================================== */
+
 @keyframes neo-fade-in {
     from {
         opacity: 0;
@@ -1774,7 +2089,6 @@ a:hover {
     animation: neo-fade-in 0.6s ease forwards;
 }
 
-/* Stagger delays for children */
 .neo-stagger > *:nth-child(1) { animation-delay: 0.1s; }
 .neo-stagger > *:nth-child(2) { animation-delay: 0.2s; }
 .neo-stagger > *:nth-child(3) { animation-delay: 0.3s; }
@@ -1782,35 +2096,49 @@ a:hover {
 .neo-stagger > *:nth-child(5) { animation-delay: 0.5s; }
 .neo-stagger > *:nth-child(6) { animation-delay: 0.6s; }
 
-/* ============================================
-   13. RESPONSIVE STYLES
-   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* ==========================================================================
+   15. RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1199px) {
+    .neo-footer__top {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .neo-footer__brand {
+        grid-column: 1 / -1;
+    }
+}
+
 @media (max-width: 991px) {
     .neo-hero {
         padding-top: 60px;
         margin-top: 0;
     }
-    
+
     .neo-ascii-container {
         margin-bottom: var(--neo-space-xxl);
     }
-    
-    .neo-gantt-bar-label {
-        font-size: 0.75rem;
-    }
-    
-    .neo-gantt-bar {
-        height: 40px;
-    }
-    
-    .neo-gantt-detail {
-        --neo-gantt-detail-open-margin-top: 50px;
-    }
-    
+
     .neo-timeline {
         padding-left: var(--neo-space-xl);
     }
-    
+
     .neo-timeline-marker {
         left: calc(-1 * var(--neo-space-xl) - 8px);
     }
@@ -1824,80 +2152,103 @@ a:hover {
         width: 100%;
         justify-content: flex-start;
     }
+
+    .neo-gantt-bar {
+        height: 40px;
+    }
+
+    .neo-gantt-bar-label {
+        font-size: 0.75rem;
+    }
+
+    .neo-gantt-detail {
+        --neo-gantt-detail-open-margin-top: 50px;
+    }
 }
 
 @media (max-width: 767px) {
     .neo-section {
         padding: var(--neo-space-xxl) 0;
     }
-    
-    .neo-section-header {
+
+    .neo-section-head__row {
         flex-direction: column;
         align-items: flex-start;
         gap: var(--neo-space-md);
     }
-    
+
     .neo-timeline-toggle {
         width: 100%;
     }
-    
+
     .neo-toggle-btn {
         flex: 1;
         justify-content: center;
     }
-    
-    .neo-hero-buttons {
+
+    .neo-hero__buttons {
         flex-direction: column;
     }
-    
+
     .neo-btn {
         width: 100%;
     }
-    
+
     .neo-ascii-art {
         font-size: 0.35rem;
     }
-    
+
     .neo-filter-buttons {
         overflow-x: auto;
         flex-wrap: nowrap;
         padding-bottom: var(--neo-space-sm);
     }
-    
+
     .neo-filter-btn {
         flex-shrink: 0;
     }
-    
-    .neo-footer-links {
-        justify-content: center;
-        margin-top: var(--neo-space-md);
-    }
-    
+
     .neo-modal-body iframe {
         height: 50vh;
     }
-    
-    /* Gantt timeline mobile styles */
+
     .neo-gantt-years {
         font-size: 0.7rem;
     }
-    
+
     .neo-gantt-bar {
         height: 35px;
         padding: 0 var(--neo-space-sm);
     }
-    
+
     .neo-gantt-bar-label {
         font-size: 0.65rem;
     }
-    
+
     .neo-gantt-detail {
         --neo-gantt-detail-open-margin-top: 45px;
         --neo-gantt-detail-open-padding: var(--neo-space-lg);
     }
-    
+
     .neo-gantt-bar-point {
         min-width: 60px;
+    }
+
+    /* Footer stacks: brand block first, then the directory columns two-up. */
+    .neo-footer {
+        --neo-footer-gap: 3.5rem;
+    }
+
+    .neo-footer__top {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .neo-footer__brand {
+        grid-column: 1 / -1;
+    }
+
+    .neo-footer__tagline {
+        max-width: none;
     }
 }
 
@@ -1907,25 +2258,45 @@ a:hover {
     .neo-gantt-detail {
         padding: var(--neo-space-lg);
     }
-    
+
     .neo-gallery {
         grid-template-columns: 1fr;
     }
+
+    .neo-gallery-item.size-large,
+    .neo-gallery-item.size-tall,
+    .neo-gallery-item.size-featured {
+        grid-column: span 1;
+        grid-row: span 1;
+    }
+
+    .neo-footer__top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .neo-footer__bottom-inner {
+        min-height: 0;
+    }
 }
 
-/* Print Styles */
+
+/* ==========================================================================
+   16. PRINT
+   ========================================================================== */
+
 @media print {
     .neo-navbar,
     .neo-footer,
     .neo-modal {
         display: none !important;
     }
-    
+
     .neo-section {
         page-break-inside: avoid;
     }
-    
+
     body {
-        background-color: white;
+        background-color: #ffffff;
+        color: #000000;
     }
 }

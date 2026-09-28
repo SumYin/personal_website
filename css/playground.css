@@ -1,6 +1,10 @@
 /* ============================================
    PLAYGROUND PAGE — STYLES
-   Neobrutalist theme, consistent with main site
+   Only what is specific to the playground page.
+   Everything shared (tokens, buttons, sections,
+   footer) lives in style.css and must not be
+   re-declared here. Read tokens from style.css
+   rather than hard-coding values.
    ============================================ */
 
 /* Hero */

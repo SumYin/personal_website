@@ -258,27 +258,30 @@ document.addEventListener('DOMContentLoaded', function () {
     // EXPERIENCE / TIMELINE & GANTT
     // ============================================
 
-    // Accent hue per entry, swept from phosphor green to instrumentation blue.
+    // Accent hue per entry, swept from the brand violet (#6633ff, hue 255) up
+    // through magenta and red to the volt yellow (#e1ff00, hue 67 on the far
+    // side of the colour wheel). The long way round is deliberate: the short
+    // way runs through blue and green, and the site has no green in it.
     // Lightness stays low on purpose: these drive translucent fills on a
     // near-black surface, not solid pastel blocks.
     function getAccentHue(index, total) {
         const safeTotal = Math.max(total, 1);
         const t = safeTotal === 1 ? 0 : index / (safeTotal - 1);
-        return Math.round(148 + (198 - 148) * t);
+        return Math.round((255 + 172 * t) % 360);
     }
 
     // Solid colour for small marks (timeline dots, gantt labels).
     function getMarkerColor(index, total) {
         const hue = getAccentHue(index, total);
-        return `hsl(${hue}, 46%, 52%)`;
+        return `hsl(${hue}, 74%, 58%)`;
     }
 
     // Glass fill + border for the bars, so text inside can stay light.
     function getBarStyle(index, total) {
         const hue = getAccentHue(index, total);
         return {
-            background: `hsla(${hue}, 62%, 58%, 0.2)`,
-            border: `hsla(${hue}, 68%, 64%, 0.5)`
+            background: `hsla(${hue}, 86%, 58%, 0.22)`,
+            border: `hsla(${hue}, 90%, 64%, 0.55)`
         };
     }
 
@@ -730,6 +733,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================
     console.log('%c Hello there!', 'font-size: 24px; font-weight: bold;');
     console.log('%cInterested in the code? Check out the repo!', 'font-size: 14px;');
-    console.log('%c github.com/SumYin/personal_website', 'font-size: 12px; color: #22c55e;');
+    console.log('%c github.com/SumYin/personal_website', 'font-size: 12px; color: #6633ff;');
 
 });

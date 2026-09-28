@@ -1,28 +1,23 @@
 (function () {
   'use strict';
 
+  /* Two themes, one button: light is the default, dark is the alternate. The
+     OS preference is deliberately ignored — the site should look the same for
+     everyone until the visitor asks otherwise. */
+
   const STORAGE_KEY = 'sumyin-theme-preference';
-  /* Dark is the house style; light is the alternate. */
-  const THEME_ORDER = ['dark', 'light', 'system'];
+  const DEFAULT_THEME = 'light';
+  const THEME_ORDER = ['light', 'dark'];
   const THEME_META = {
-    dark: { icon: 'bi-moon-stars-fill', label: 'Dark' },
     light: { icon: 'bi-sun-fill', label: 'Light' },
-    system: { icon: 'bi-circle-half', label: 'System' },
+    dark: { icon: 'bi-moon-stars-fill', label: 'Dark' },
   };
   const root = document.documentElement;
-  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   let currentPreference = normalizePreference(window.localStorage.getItem(STORAGE_KEY));
 
   function normalizePreference(value) {
-    return THEME_ORDER.includes(value) ? value : 'dark';
-  }
-
-  function resolveTheme(preference) {
-    if (preference === 'system') {
-      return darkMediaQuery.matches ? 'dark' : 'light';
-    }
-    return preference;
+    return THEME_ORDER.includes(value) ? value : DEFAULT_THEME;
   }
 
   function getNextPreference(preference) {
@@ -30,10 +25,9 @@
     return THEME_ORDER[(index + 1) % THEME_ORDER.length];
   }
 
-  function updateToggleButtons(preference, resolvedTheme) {
+  function updateToggleButtons(preference) {
     const meta = THEME_META[preference];
-    const nextPreference = getNextPreference(preference);
-    const nextMeta = THEME_META[nextPreference];
+    const nextMeta = THEME_META[getNextPreference(preference)];
 
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       const label = button.querySelector('[data-theme-label]');
@@ -43,7 +37,7 @@
 
       const icon = button.querySelector('[data-theme-icon]');
       if (icon) {
-        icon.classList.remove('bi-circle-half', 'bi-moon-stars-fill', 'bi-sun-fill');
+        icon.classList.remove('bi-sun-fill', 'bi-moon-stars-fill');
         icon.classList.add(meta.icon);
       }
 
@@ -53,28 +47,25 @@
       );
       button.title = `Theme: ${meta.label}`;
       button.dataset.themePreference = preference;
-      button.dataset.themeResolved = resolvedTheme;
     });
   }
 
   function applyTheme(preference, options = {}) {
     const safePreference = normalizePreference(preference);
-    const resolvedTheme = resolveTheme(safePreference);
 
     currentPreference = safePreference;
 
-    root.setAttribute('data-theme', resolvedTheme);
-
+    root.setAttribute('data-theme', safePreference);
     root.setAttribute('data-theme-preference', safePreference);
 
     if (options.persist) {
       window.localStorage.setItem(STORAGE_KEY, safePreference);
     }
 
-    updateToggleButtons(safePreference, resolvedTheme);
+    updateToggleButtons(safePreference);
     window.dispatchEvent(
       new CustomEvent('neo-theme-change', {
-        detail: { preference: safePreference, theme: resolvedTheme },
+        detail: { preference: safePreference, theme: safePreference },
       })
     );
   }
@@ -82,20 +73,14 @@
   function initThemeToggle() {
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       button.addEventListener('click', () => {
-        const nextPreference = getNextPreference(currentPreference);
-        applyTheme(nextPreference, { persist: true });
+        applyTheme(getNextPreference(currentPreference), { persist: true });
       });
     });
 
-    updateToggleButtons(currentPreference, resolveTheme(currentPreference));
+    updateToggleButtons(currentPreference);
   }
 
-  darkMediaQuery.addEventListener('change', () => {
-    if (currentPreference === 'system') {
-      applyTheme('system');
-    }
-  });
-
+  /* Runs during parsing, so the stored theme is on <html> before first paint. */
   applyTheme(currentPreference);
 
   if (document.readyState === 'loading') {
