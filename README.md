@@ -72,13 +72,15 @@ node tools/sync-footer.js --write  # copy art's footer into the other two
 
 It is one black plate in three parts, after the Lugano reference:
 
-1. **The directory** — brand and tagline on the left, three link columns on the
-   right.
+1. **The directory** — brand and tagline on the left, two link columns
+   right-aligned so they hug the right edge.
 2. **The contact row** — every way to reach the site, exactly once. Nothing
    below it repeats a contact method.
-3. **The two plates** — a 50/50 split, unequal in height (2.6 : 1). The tall one
-   is the grey brand block with the wordmark; the short one is the volt-yellow
-   contact plate, which drops to grey on hover.
+3. **The two plates** — a 50/50 split, unequal in height and sharing a bottom
+   edge. The tall one is the black art/gallery plate, sized 1.25x the reference
+   height so it reaches further up into the black band; the short one is the
+   volt-yellow contact plate (1/2.6 of the reference), which drops to grey on
+   hover.
 
 The whole footer is **full-bleed**: the bands carry the horizontal padding and
 `.neo-footer` itself carries none, which is what makes the plates meet the left,
@@ -88,8 +90,9 @@ put horizontal padding back on `.neo-footer`.
 Both plate fills are pinned literals rather than theme tokens: the footer does
 not invert between themes, so `--neo-white` there would turn the grey plate
 white in the light theme. Sizing derives from `--neo-footer-pad`,
-`--neo-footer-gap` and `--neo-footer-tall`; `--neo-footer-short` is *derived*
-from `--neo-footer-tall`, so the 2.6 : 1 ratio can never drift.
+`--neo-footer-gap` and `--neo-footer-tall`; `--neo-footer-short` and
+`--neo-footer-gallery` are *derived* from `--neo-footer-tall`, so the 2.6 : 1
+ratio and the gallery's 1.25x stretch can never drift independently.
 `node tools/audit-theme-scope.js "13. FOOTER" "14. UTILITIES"` asserts that the
 footer still reads zero theme-dependent tokens.
 

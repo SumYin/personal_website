@@ -96,9 +96,9 @@
     --neo-theme-overlay-rgb: 0, 0, 0;
     --neo-theme-navbar-surface: rgba(10, 10, 10, 0.72);
 
-    /* The hatch on future Gantt bars: violet fading into the volt yellow. */
-    --neo-theme-stripe-strong: rgba(179, 143, 255, 0.34);
-    --neo-theme-stripe-soft: rgba(225, 255, 0, 0.06);
+    /* The future hatch stays neutral so each bar's accent remains dominant. */
+    --neo-theme-stripe-strong: rgba(255, 255, 255, 0.18);
+    --neo-theme-stripe-soft: rgba(255, 255, 255, 0.04);
 
     --neo-theme-toggler-icon-filter: invert(1);
 
@@ -160,9 +160,8 @@
     --neo-theme-overlay-rgb: 10, 10, 10;
     --neo-theme-navbar-surface: rgba(255, 255, 255, 0.72);
 
-    /* On a light surface the hatch has to be dark to read at all. */
-    --neo-theme-stripe-strong: rgba(102, 51, 255, 0.26);
-    --neo-theme-stripe-soft: rgba(10, 10, 10, 0.05);
+    --neo-theme-stripe-strong: rgba(10, 10, 10, 0.16);
+    --neo-theme-stripe-soft: rgba(10, 10, 10, 0.04);
 
     --neo-theme-toggler-icon-filter: none;
 
@@ -174,7 +173,7 @@
     --neo-theme-fx-pdf-surface: #ffffff;
     --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
     --neo-theme-fx-molecule-bond-rgb: 35, 35, 34;
-    --neo-theme-gantt-bar-label: #ffffff;
+    --neo-theme-gantt-bar-label: #0a0a0a;
 
     --neo-theme-dither-ink: 10, 10, 10;
 }
@@ -1858,10 +1857,12 @@ a:hover {
     --neo-footer-ink: #ffffff;
     --neo-footer-ink-muted: rgba(255, 255, 255, 0.56);
 
-    /* Left plate's height is the one number that matters: the right plate is
-       derived from it below, so the 2.6 : 1 ratio can never drift. */
+    /* Both plate heights trace back to one number: the action plate is a fixed
+       fraction of it (2.6 : 1) and the gallery plate rides 1.25x of it, so the
+       art box can be stretched taller without touching the yellow plate. */
     --neo-footer-tall: clamp(15rem, 24vw, 22rem);
     --neo-footer-short: calc(var(--neo-footer-tall) / 2.6);
+    --neo-footer-gallery: calc(var(--neo-footer-tall) * 1.25);
 
     position: relative;
     padding-top: var(--neo-footer-gap);
@@ -1873,11 +1874,14 @@ a:hover {
     color: inherit;
 }
 
-/* ---- Part 1: the directory ---------------------------------------------- */
+/* ---- Part 1: the directory ----------------------------------------------
+   Brand takes the free space; the two link columns are content-sized and ride
+   the right edge, so the directory hugs the right side instead of starting at
+   the centre of the footer. Their text is right-aligned (see link columns). */
 .neo-footer__top {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 0.8fr));
-    gap: var(--neo-footer-gap) clamp(1.5rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--neo-footer-gap) clamp(3rem, 8vw, 8rem);
     padding: 0 var(--neo-footer-pad) var(--neo-footer-gap);
 }
 
@@ -1899,6 +1903,13 @@ a:hover {
 }
 
 /* ---- Link columns ------------------------------------------------------- */
+/* The directory hugs the right edge: both columns right-align their titles and
+   links so the group sits against the page's right side instead of starting at
+   the centre of the footer. */
+.neo-footer__col {
+    text-align: right;
+}
+
 .neo-footer__col-title {
     font-family: var(--neo-font-mono);
     font-size: var(--neo-font-size-label);
@@ -2014,6 +2025,10 @@ a:hover {
 
 .neo-footer__plate--gallery {
     position: relative;
+    /* 1.25x the reference plate height, extruded upward: the plates row aligns
+       to its bottom edge, so the extra height is spent covering the black band
+       above it rather than moving anything below. */
+    height: var(--neo-footer-gallery);
     padding: 0;
     overflow: hidden;
     background-color: #000000;
