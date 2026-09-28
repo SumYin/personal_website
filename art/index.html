@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <!-- Google tag (gtag.js) -->
@@ -38,13 +38,13 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#timeline">Experience</a>
+                        <a class="nav-link neo-link" href="/#experience">Experience</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#skills">Skills</a>
+                        <a class="nav-link neo-link" href="/#toolkit">Toolkit</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#about">About Me</a>
+                        <a class="nav-link neo-link" href="/#rooms">Work</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link neo-link" href="/#contact">Contact</a>
@@ -69,8 +69,7 @@
     <section class="neo-art-hero">
         <div class="container">
             <div class="neo-section-header">
-                <span class="neo-section-number">★</span>
-                <h1 class="neo-section-title">Art & Projects</h1>
+                <h1 class="neo-section-title">Art &amp; Projects</h1>
             </div>
             <p class="neo-text-large">
                 A curated collection of my creative work. Click on any project to explore further.
@@ -81,38 +80,47 @@
     <!-- Filter Section -->
     <section class="neo-filter-section">
         <div class="container">
-            <div class="neo-filter-buttons">
-                <button class="neo-filter-btn active" data-filter="all">All</button>
-                <button class="neo-filter-btn" data-filter="space">SPACE</button>
-                <button class="neo-filter-btn" data-filter="genga">GENGA</button>
-                <button class="neo-filter-btn" data-filter="drawings">DRAWINGS</button>
-                <button class="neo-filter-btn" data-filter="cgi">CGI</button>
-                <!-- <button class="neo-filter-btn" data-filter="photography">Photography</button> -->
+            <div class="neo-filter-bar">
+                <span class="neo-filter-label">Filter</span>
+                <div class="neo-filter-buttons">
+                    <button class="neo-filter-btn active" data-filter="all">All</button>
+                    <button class="neo-filter-btn" data-filter="space">SPACE</button>
+                    <button class="neo-filter-btn" data-filter="genga">GENGA</button>
+                    <button class="neo-filter-btn" data-filter="drawings">DRAWINGS</button>
+                    <button class="neo-filter-btn" data-filter="cgi">CGI</button>
+                </div>
+                <span class="neo-filter-count" data-gallery-count>—</span>
             </div>
         </div>
     </section>
 
-    <!-- Projects Gallery (loaded from data/projects.json) -->
+    <!-- Projects Gallery (loaded from data/projects.json)
+         "All" keeps the loose randomised mosaic; picking a tag switches this
+         container into an even contact-sheet grid. -->
     <section class="neo-section">
         <div class="container art-container">
-            <div class="neo-gallery">
+            <div class="neo-gallery" id="gallery">
                 <!-- Gallery items rendered dynamically by main.js -->
             </div>
         </div>
     </section>
 
     <!-- Image/Behance Modal -->
-    <div class="neo-modal" id="projectModal">
-        <div class="neo-modal-content neo-modal-image-content">
-            <button class="neo-modal-close" id="modalClose">
-                <i class="bi bi-x-lg"></i>
-            </button>
-            <div class="neo-modal-header">
+    <div class="neo-modal" id="projectModal" aria-hidden="true">
+        <div class="neo-modal-content">
+            <div class="neo-modal-bar">
                 <h2 class="neo-modal-title" id="modalTitle">Project Title</h2>
+                <div class="neo-modal-bar-right">
+                    <span class="neo-modal-counter" id="modalCounter">00 / 00</span>
+                    <button class="neo-modal-close" id="modalClose" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
             </div>
             <div class="neo-modal-body">
-                <img id="modalImage" src="" alt=""
-                    style="display: none; max-width: 100%; max-height: 80vh; object-fit: contain;">
+                <div class="neo-modal-media">
+                    <img id="modalImage" src="" alt="">
+                </div>
             </div>
         </div>
     </div>
@@ -143,6 +151,8 @@
 
     <!-- Bootstrap JS -->
     <script src="/js/bootstrap.bundle.min.js"></script>
+    <!-- Image dithering (gallery cards + enlarged preview) -->
+    <script src="/js/dither.js"></script>
     <!-- Custom JS -->
     <script src="/js/main.js"></script>
 </body>

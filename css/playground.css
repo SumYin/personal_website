@@ -37,16 +37,27 @@
     transition: opacity 220ms ease;
 }
 
-:root[data-theme="dark"] .neo-formula-card:hover::before,
-:root[data-theme="dark"] .neo-formula-card.fx-force-active::before {
+/* The live effect paints onto the card surface, so the card copy has to get
+   out of its way. Needed on every theme now that the dark palette is default. */
+.neo-formula-card:hover::before,
+.neo-formula-card.fx-force-active::before {
     opacity: 1;
 }
 
+.neo-formula-card:hover .neo-formula-card-body,
+.neo-formula-card.fx-force-active .neo-formula-card-body {
+    opacity: 0.14;
+}
+
 .neo-formula-card:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: calc(var(--neo-shadow-offset) + 3px) calc(var(--neo-shadow-offset) + 3px) 0 var(--neo-shadow-color);
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
     color: var(--neo-black);
     text-decoration: none;
+}
+
+.neo-formula-card-body {
+    transition: opacity 220ms ease;
 }
 
 /* Card body */
@@ -104,7 +115,7 @@
     position: relative;
     z-index: 3;
     padding: var(--neo-space-sm) var(--neo-space-xl);
-    border-top: 2px solid var(--neo-border-color);
+    border-top: var(--neo-border-width) solid var(--neo-border-color);
     font-family: var(--neo-font-mono);
     font-size: 0.72rem;
     color: var(--neo-gray-500);
@@ -147,7 +158,7 @@
     right: var(--neo-space-md);
     z-index: 10;
     background: var(--neo-white);
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -314,7 +325,7 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 0.55rem 0.75rem;
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     background-color: var(--neo-white);
     color: var(--neo-black);
     box-shadow: 3px 3px 0 var(--neo-shadow-color);
@@ -418,7 +429,7 @@
     height: 240px;
     overflow: hidden;
     isolation: isolate;
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     box-shadow: 4px 4px 0 var(--neo-shadow-color);
     background-color: rgb(var(--neo-fx-canvas-bg-rgb));
 }
@@ -459,7 +470,7 @@
     margin: var(--neo-space-sm) 0 var(--neo-space-lg);
     padding: var(--neo-space-lg);
     background-color: var(--neo-gray-100);
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     box-shadow: 3px 3px 0 var(--neo-shadow-color);
     overflow-x: auto;
     font-family: var(--neo-font-mono);

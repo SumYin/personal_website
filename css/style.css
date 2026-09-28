@@ -23,44 +23,62 @@
    1. CSS VARIABLES / DESIGN TOKENS
    ============================================ */
 :root {
-    color-scheme: light;
+    /* Default theme is the dark one — see the light override below. */
+    color-scheme: dark;
 
-    /* Theme palette: defaults (light) */
-    --neo-theme-black: #1a1a1a;
-    --neo-theme-white: #fafafa;
-    --neo-theme-cream: #f5f0e8;
-    --neo-theme-primary: #22c55e;
-    --neo-theme-primary-dark: #16a34a;
-    --neo-theme-secondary: #2196f3;
-    --neo-theme-accent: #bbf7d0;
-    --neo-theme-accent-alt: #4caf50;
-    --neo-theme-gray-100: #f5f5f5;
-    --neo-theme-gray-200: #eeeeee;
-    --neo-theme-gray-300: #e0e0e0;
-    --neo-theme-gray-400: #bdbdbd;
-    --neo-theme-gray-500: #9e9e9e;
-    --neo-theme-gray-600: #757575;
-    --neo-theme-gray-700: #616161;
-    --neo-theme-gray-800: #424242;
-    --neo-theme-gray-900: #212121;
-    --neo-theme-border-color: var(--neo-theme-black);
-    --neo-theme-shadow-color: var(--neo-theme-black);
-    --neo-theme-inverse-surface: #1a1a1a;
-    --neo-theme-on-inverse: #fafafa;
-    --neo-theme-on-primary: #fafafa;
-    --neo-theme-overlay-rgb: 26, 26, 26;
-    --neo-theme-stripe-strong: rgba(255, 255, 255, 0.35);
-    --neo-theme-stripe-soft: rgba(255, 255, 255, 0.05);
-    --neo-theme-toggler-icon-filter: none;
-    --neo-theme-fx-terminal-text: #1e6d4f;
-    --neo-theme-fx-terminal-header-bg: #e9eef5;
-    --neo-theme-fx-terminal-header-text: #3b485a;
-    --neo-theme-fx-terminal-line-echo: #4d5b6f;
-    --neo-theme-fx-terminal-line-accent: #236fcd;
-    --neo-theme-fx-pdf-surface: #ffffff;
-    --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
-    --neo-theme-fx-molecule-bond-rgb: 26, 26, 26;
-    --neo-theme-gantt-bar-label: #0f172a;
+    /* ---- Dark palette ("Signal") -----------------------------------------
+       Near-black surfaces with a faint green cast, phosphor-green accent,
+       cool instrumentation blue for secondary marks. The green is kept
+       desaturated on purpose so it reads as an instrument, not a toy.      */
+    --neo-theme-cream: #0a0d0b;          /* page background            */
+    --neo-theme-white: #101412;          /* raised surface             */
+    --neo-theme-black: #f2f6f1;          /* primary ink + rules + shadow */
+    --neo-theme-primary: #7ee2a8;        /* phosphor green accent      */
+    --neo-theme-primary-dark: #a8f0c6;   /* accent, hover              */
+    --neo-theme-secondary: #7fc4e8;      /* instrumentation blue       */
+    --neo-theme-accent: #2c6247;         /* deep accent (tag fills)    */
+    --neo-theme-accent-alt: #3f8f63;
+
+    --neo-theme-gray-100: #161b18;
+    --neo-theme-gray-200: #1a201c;
+    --neo-theme-gray-300: #2b332e;
+    --neo-theme-gray-400: #46504a;
+    --neo-theme-gray-500: #6b766e;
+    --neo-theme-gray-600: #98a49b;
+    --neo-theme-gray-700: #b6c0b8;
+    --neo-theme-gray-800: #d3dbd4;
+    --neo-theme-gray-900: #e8eee9;
+
+    /* Rules and shadows are surfaces too — a hairline and a soft drop rather
+       than the old 3px black outline with a hard offset. */
+    --neo-theme-border-color: rgba(242, 246, 241, 0.13);
+    --neo-theme-border-strong: rgba(242, 246, 241, 0.26);
+    --neo-theme-shadow-color: rgba(0, 0, 0, 0.55);
+
+    --neo-theme-inverse-surface: #060807;
+    --neo-theme-on-inverse: #f2f6f1;
+    --neo-theme-on-primary: #04140c;
+    --neo-theme-overlay-rgb: 6, 8, 7;
+    --neo-theme-stripe-strong: rgba(126, 226, 168, 0.3);
+    --neo-theme-stripe-soft: rgba(126, 226, 168, 0.05);
+    --neo-theme-toggler-icon-filter: invert(1) brightness(1.4);
+
+    --neo-theme-fx-terminal-text: #9ff0c2;
+    --neo-theme-fx-terminal-header-bg: #161b18;
+    --neo-theme-fx-terminal-header-text: #98a49b;
+    --neo-theme-fx-terminal-line-echo: #7fc4e8;
+    --neo-theme-fx-terminal-line-accent: #7ee2a8;
+    --neo-theme-fx-pdf-surface: #101412;
+    --neo-theme-fx-canvas-bg-rgb: 10, 13, 11;
+    --neo-theme-fx-molecule-bond-rgb: 211, 219, 212;
+    --neo-theme-gantt-bar-label: #04140c;
+
+    /* Ink that green *text* is drawn in. Dark theme uses the bright phosphor,
+       light theme uses a deep green so it stays readable on white. */
+    --neo-theme-marker: #7ee2a8;
+
+    /* Ink the image dither burns in — light on dark, dark on light. */
+    --neo-theme-dither-ink: 242, 246, 241;
 
     /* Public design tokens */
     --neo-black: var(--neo-theme-black);
@@ -81,9 +99,11 @@
     --neo-gray-800: var(--neo-theme-gray-800);
     --neo-gray-900: var(--neo-theme-gray-900);
 
-    --neo-border-width: 3px;
+    --neo-border-width: 1px;
+    --neo-border-strong-width: 1px;
     --neo-border-color: var(--neo-theme-border-color);
-    --neo-shadow-offset: 5px;
+    --neo-border-strong: var(--neo-theme-border-strong);
+    --neo-shadow-offset: 3px;
     --neo-shadow-color: var(--neo-theme-shadow-color);
     --neo-inverse-surface: var(--neo-theme-inverse-surface);
     --neo-on-inverse: var(--neo-theme-on-inverse);
@@ -101,11 +121,15 @@
     --neo-fx-canvas-bg-rgb: var(--neo-theme-fx-canvas-bg-rgb);
     --neo-fx-molecule-bond-rgb: var(--neo-theme-fx-molecule-bond-rgb);
     --neo-gantt-bar-label-color: var(--neo-theme-gantt-bar-label);
+    --neo-dither-ink: var(--neo-theme-dither-ink);
+    --neo-marker: var(--neo-theme-marker);
 
-    /* Typography */
+    /* Typography — one display face, one mono for every label and key. */
     --neo-font-primary: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --neo-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
-    --neo-font-display: 'Space Grotesk', 'Bebas Neue', sans-serif;
+    --neo-font-display: 'Space Grotesk', 'Inter', sans-serif;
+    --neo-tracking-label: 0.16em;
+
 
     /* Spacing */
     --neo-space-xs: 0.25rem;
@@ -127,44 +151,63 @@
     --neo-radius-md: 8px;
 }
 
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --neo-theme-black: #e8edf7;
-    --neo-theme-white: #161d27;
-    --neo-theme-cream: #0f141c;
-    --neo-theme-primary: #4ade80;
-    --neo-theme-primary-dark: #22c55e;
-    --neo-theme-secondary: #60a5fa;
-    --neo-theme-accent: #1d4d35;
-    --neo-theme-accent-alt: #34d399;
-    --neo-theme-gray-100: #1b2430;
-    --neo-theme-gray-200: #223040;
-    --neo-theme-gray-300: #314256;
-    --neo-theme-gray-400: #5a6f87;
-    --neo-theme-gray-500: #7d90a6;
-    --neo-theme-gray-600: #9db0c7;
-    --neo-theme-gray-700: #bdcadb;
-    --neo-theme-gray-800: #d7e0ee;
-    --neo-theme-gray-900: #eef3fb;
-    --neo-theme-border-color: #9eb0c7;
-    --neo-theme-shadow-color: #060910;
-    --neo-theme-inverse-surface: #080d14;
-    --neo-theme-on-inverse: #f8fafc;
-    --neo-theme-on-primary: #04120a;
-    --neo-theme-overlay-rgb: 8, 13, 20;
-    --neo-theme-stripe-strong: rgba(248, 250, 252, 0.22);
-    --neo-theme-stripe-soft: rgba(248, 250, 252, 0.08);
-    --neo-theme-toggler-icon-filter: invert(1) brightness(1.6);
-    --neo-theme-fx-terminal-text: #8ae8bf;
-    --neo-theme-fx-terminal-header-bg: #243141;
-    --neo-theme-fx-terminal-header-text: #d8e1f0;
-    --neo-theme-fx-terminal-line-echo: #b8c7dc;
-    --neo-theme-fx-terminal-line-accent: #80b9ff;
-    --neo-theme-fx-pdf-surface: #101723;
-    --neo-theme-fx-canvas-bg-rgb: 16, 23, 35;
-    --neo-theme-fx-molecule-bond-rgb: 216, 228, 245;
-    --neo-theme-gantt-bar-label: #071018;
+/* ---- Light palette -------------------------------------------------------
+   Same structure, inverted ink. Kept so the theme toggle still has somewhere
+   to go; the dark set above is the default.                              */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --neo-theme-cream: #f7f8f6;
+    --neo-theme-white: #ffffff;
+    --neo-theme-black: #0c110e;
+    --neo-theme-primary: #1f8b56;
+    --neo-theme-primary-dark: #146b41;
+    --neo-theme-secondary: #1f6d96;
+    --neo-theme-accent: #cdeedd;
+    --neo-theme-accent-alt: #2f9c66;
+
+    --neo-theme-gray-100: #f1f3f0;
+    --neo-theme-gray-200: #e8ebe7;
+    --neo-theme-gray-300: #d8ddd7;
+    --neo-theme-gray-400: #b4bcb6;
+    --neo-theme-gray-500: #8b948d;
+    --neo-theme-gray-600: #5f6961;
+    --neo-theme-gray-700: #454e47;
+    --neo-theme-gray-800: #2b332d;
+    --neo-theme-gray-900: #141a16;
+
+    --neo-theme-border-color: rgba(12, 17, 14, 0.15);
+    --neo-theme-border-strong: rgba(12, 17, 14, 0.3);
+    --neo-theme-shadow-color: rgba(12, 17, 14, 0.12);
+
+    /* The green accent has to invert its role between themes: on the dark set
+       it is a light mark on black, on the light set it is a deep mark on white
+       and a pale wash when used as a fill. */
+    --neo-theme-accent: #d6f0e2;         /* pale wash for filled controls  */
+    --neo-theme-accent-alt: #bfe6d1;
+    --neo-theme-marker: #14663f;         /* deep green for marks and links */
+
+    --neo-theme-inverse-surface: #0c110e;
+    --neo-theme-on-inverse: #f7f8f6;
+    --neo-theme-on-primary: #ffffff;
+    --neo-theme-overlay-rgb: 12, 17, 14;
+    --neo-theme-stripe-strong: rgba(12, 17, 14, 0.28);
+    --neo-theme-stripe-soft: rgba(12, 17, 14, 0.05);
+    --neo-theme-toggler-icon-filter: none;
+
+    --neo-theme-fx-terminal-text: #14663f;
+    --neo-theme-fx-terminal-header-bg: #eceff0;
+    --neo-theme-fx-terminal-header-text: #47535b;
+    --neo-theme-fx-terminal-line-echo: #5a6772;
+    --neo-theme-fx-terminal-line-accent: #1a6fa8;
+    --neo-theme-fx-pdf-surface: #ffffff;
+    --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
+    --neo-theme-fx-molecule-bond-rgb: 43, 51, 45;
+    --neo-theme-gantt-bar-label: #ffffff;
+
+    --neo-theme-dither-ink: 12, 17, 14;
 }
+
 
 /* ============================================
    2. BASE STYLES & TYPOGRAPHY
@@ -179,6 +222,13 @@
 
 html {
     scroll-behavior: smooth;
+    /* Keep anchored sections clear of the sticky navbar. */
+    scroll-padding-top: 88px;
+}
+
+section[id],
+[id][data-anchor] {
+    scroll-margin-top: 88px;
 }
 
 body {
@@ -207,7 +257,7 @@ p {
 }
 
 a {
-    color: var(--neo-primary);
+    color: var(--neo-marker);
     text-decoration: none;
     transition: var(--neo-transition-fast);
 }
@@ -269,22 +319,22 @@ a:hover {
 
 .neo-link-highlight {
     background-color: var(--neo-accent);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    box-shadow: 3px 3px 0 var(--neo-shadow-color);
+    border: var(--neo-border-width) solid var(--neo-border-strong);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
 }
 
 .neo-link-highlight:hover {
-    transform: translate(2px, 2px);
+    transform: translate(1px, 1px);
     box-shadow: 1px 1px 0 var(--neo-shadow-color);
 }
 
 .neo-link-active {
-    background-color: var(--neo-primary) !important;
-    color: var(--neo-on-primary) !important;
+    background-color: var(--neo-accent) !important;
+    color: var(--neo-black) !important;
 }
 
 .neo-toggler {
-    border: var(--neo-border-width) solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-strong);
     border-radius: var(--neo-radius-none);
 }
 
@@ -302,27 +352,32 @@ a:hover {
     align-items: center;
     justify-content: center;
     gap: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    margin-left: var(--neo-space-sm);
     background-color: transparent;
     color: var(--neo-black);
-    border: 0;
+    border: var(--neo-border-width) solid var(--neo-border-color);
     box-shadow: none;
     cursor: pointer;
     transition: var(--neo-transition-fast);
 }
 
 .neo-theme-toggle:hover {
-    background-color: transparent;
+    background-color: var(--neo-gray-100);
+    border-color: var(--neo-border-strong);
     transform: none;
     box-shadow: none;
 }
 
 .neo-theme-toggle:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--neo-primary);
+    box-shadow: 0 0 0 2px var(--neo-primary);
 }
 
 .neo-theme-toggle i {
-    font-size: 1rem;
+    font-size: 0.95rem;
 }
 
 .neo-theme-toggle-label {
@@ -382,7 +437,7 @@ a:hover {
 }
 
 .neo-title span {
-    color: var(--neo-primary);
+    color: var(--neo-marker);
 }
 
 .neo-subtitle {
@@ -449,33 +504,68 @@ a:hover {
 .neo-section-header {
     margin-bottom: var(--neo-space-xxl);
     display: flex;
-    align-items: center;
+    align-items: flex-end;
+    flex-wrap: wrap;
     gap: var(--neo-space-md);
 }
 
-.neo-section-number {
+/* Small boxed label that names the section. Numberless on purpose — it reads
+   as an index tab, not a step in a sequence. */
+.neo-section-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.85rem;
+    border: var(--neo-border-width) solid var(--neo-border-strong);
+    background-color: var(--neo-gray-100);
     font-family: var(--neo-font-mono);
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--neo-on-primary);
-    background-color: var(--neo-primary);
-    padding: var(--neo-space-sm) var(--neo-space-md);
-    border: var(--neo-border-width) solid var(--neo-border-color);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--neo-black);
+    white-space: nowrap;
 }
 
 .neo-section-title {
     font-size: clamp(2rem, 5vw, 3rem);
     text-transform: uppercase;
     position: relative;
+    margin-bottom: 0;
 }
 
 .neo-section-title::after {
     content: '';
     display: block;
-    width: 60px;
-    height: var(--neo-border-width);
+    width: 48px;
+    height: 2px;
     background-color: var(--neo-primary);
     margin-top: var(--neo-space-sm);
+}
+
+/* Header variant: label stacked above the heading, with an optional aside. */
+.neo-section-head {
+    margin-bottom: var(--neo-space-xxl);
+}
+
+.neo-section-head .neo-section-label {
+    margin-bottom: var(--neo-space-md);
+}
+
+.neo-section-head__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--neo-space-lg);
+}
+
+.neo-section-lede {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--neo-gray-700);
+    max-width: 62ch;
+    margin: var(--neo-space-md) 0 0;
 }
 
 /* Cards */
@@ -527,7 +617,7 @@ a:hover {
 
 .neo-list li {
     padding: var(--neo-space-sm) 0;
-    border-bottom: 2px dashed var(--neo-gray-400);
+    border-bottom: 1px dashed var(--neo-gray-400);
 }
 
 .neo-list li:last-child {
@@ -537,8 +627,43 @@ a:hover {
 /* ============================================
    6. SKILLS SECTION
    ============================================ */
-/* Skills Tags Container */
-.neo-skills-grid {
+/* Skills grouped by what they are actually used for, rather than one cloud. */
+.neo-skill-groups {
+    display: grid;
+    gap: 0;
+}
+
+.neo-skill-group {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.22fr) 1fr;
+    gap: var(--neo-space-lg);
+    padding: var(--neo-space-lg) 0;
+    border-top: var(--neo-border-width) solid var(--neo-border-color);
+}
+
+.neo-skill-group:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.neo-skill-group-key {
+    display: flex;
+    align-items: baseline;
+    gap: var(--neo-space-sm);
+    font-family: var(--neo-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-600);
+    padding-top: 0.45rem;
+}
+
+.neo-skill-group-key span {
+    color: var(--neo-marker);
+}
+
+.neo-skill-group-tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--neo-space-sm);
@@ -548,43 +673,152 @@ a:hover {
 .neo-skill-tag {
     display: inline-block;
     font-family: var(--neo-font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    padding: var(--neo-space-sm) var(--neo-space-md);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.42rem 0.8rem;
     background-color: var(--neo-white);
-    border: 2px solid var(--neo-border-color);
-    box-shadow: 3px 3px 0 var(--neo-shadow-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
     transition: var(--neo-transition-fast);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    cursor: pointer;
+    letter-spacing: 0.01em;
+    cursor: default;
     user-select: none;
     -webkit-user-select: none;
 }
 
 .neo-skill-tag:hover {
-    background-color: var(--neo-primary);
-    color: var(--neo-on-primary);
+    background-color: var(--neo-accent);
+    color: var(--neo-black);
+    border-color: var(--neo-border-strong);
     transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0 var(--neo-shadow-color);
+    box-shadow: 1px 1px 0 var(--neo-shadow-color);
 }
 
-.neo-skill-tag:active {
-    transform: translate(3px, 3px);
-    box-shadow: 0px 0px 0 var(--neo-shadow-color);
-    transition: transform 0.05s, box-shadow 0.05s;
+.neo-skill-tag--aside {
+    font-style: italic;
+    color: var(--neo-gray-600);
 }
 
 .neo-skill-tag--highlight {
     background-color: var(--neo-accent);
 }
 
-/* Legacy support - hide old skill card elements */
-.neo-skill-card,
-.neo-skill-icon,
-.neo-skill-title,
-.neo-skill-list {
-    display: none;
+/* ============================================
+   6b. THE OTHER TWO ROOMS
+   ============================================ */
+.neo-rooms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--neo-space-lg);
+}
+
+.neo-room {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    overflow: hidden;
+    color: var(--neo-black);
+    transition: var(--neo-transition-normal);
+}
+
+.neo-room:hover {
+    color: var(--neo-black);
+    border-color: var(--neo-border-strong);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+}
+
+.neo-room-visual {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: var(--neo-gray-100);
+    border-bottom: var(--neo-border-width) solid var(--neo-border-color);
+}
+
+.neo-room-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.9);
+    transition: var(--neo-transition-slow);
+}
+
+.neo-room:hover .neo-room-visual img {
+    transform: scale(1.03);
+}
+
+/* The playground card has no photo, so it carries a live dither field instead. */
+.neo-room-visual--dither {
+    background-color: var(--neo-inverse-surface);
+}
+
+.neo-room-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--neo-space-xl);
+}
+
+.neo-room-index {
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-600);
+    margin-bottom: var(--neo-space-md);
+}
+
+.neo-room-title {
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: var(--neo-space-md);
+}
+
+.neo-room-text {
+    color: var(--neo-gray-700);
+    margin-bottom: var(--neo-space-lg);
+}
+
+.neo-room-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    margin-top: auto;
+    font-family: var(--neo-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--neo-marker);
+}
+
+.neo-room-action i {
+    transition: var(--neo-transition-fast);
+}
+
+.neo-room:hover .neo-room-action i {
+    transform: translateX(4px);
+}
+
+.neo-room-stamp {
+    position: absolute;
+    right: var(--neo-space-md);
+    bottom: var(--neo-space-md);
+    z-index: 2;
+    padding: 0.25rem 0.5rem;
+    background-color: var(--neo-white);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    font-family: var(--neo-font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--neo-black);
 }
 
 /* ============================================
@@ -604,7 +838,7 @@ a:hover {
     font-weight: 600;
     padding: var(--neo-space-sm) var(--neo-space-md);
     background-color: var(--neo-white);
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     cursor: pointer;
     transition: var(--neo-transition-fast);
     display: flex;
@@ -679,8 +913,8 @@ a:hover {
 }
 
 .neo-timeline-content:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: calc(var(--neo-shadow-offset) + 3px) calc(var(--neo-shadow-offset) + 3px) 0 var(--neo-shadow-color);
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 var(--neo-shadow-color);
 }
 
 .neo-timeline-date {
@@ -747,7 +981,7 @@ a:hover {
     top: 60px;
     bottom: 0;
     width: 0;
-    border-left: 2px dashed var(--neo-black);
+    border-left: 1px dashed var(--neo-border-strong);
     pointer-events: none;
     z-index: 1;
 }
@@ -764,7 +998,7 @@ a:hover {
     letter-spacing: 0.05em;
     color: var(--neo-black);
     background-color: var(--neo-white);
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     padding: 2px 6px;
     white-space: nowrap;
 }
@@ -794,18 +1028,19 @@ a:hover {
 }
 
 
+/* Bars are translucent glass tinted by the entry's accent hue, so the label
+   inside can stay light ink on a dark surface. */
 .neo-gantt-bar {
     position: absolute;
     top: 0;
     height: 50px;
-    background-color: var(--neo-item-color, var(--neo-primary));
-    border: var(--neo-border-width) solid var(--neo-border-color);
+    background-color: var(--neo-bar-bg, var(--neo-accent));
+    border: var(--neo-border-width) solid var(--neo-bar-border, var(--neo-border-color));
     display: flex;
     align-items: center;
     padding: 0 var(--neo-space-md);
     cursor: pointer;
     transition: var(--neo-transition-normal);
-    box-shadow: 3px 3px 0 var(--neo-shadow-color);
     overflow: hidden;
     z-index: 1;
 }
@@ -827,23 +1062,23 @@ a:hover {
 
 .neo-gantt-bar:hover {
     transform: translateY(-2px);
-    box-shadow: 5px 5px 0 var(--neo-shadow-color);
+    box-shadow: 2px 2px 0 var(--neo-shadow-color);
 }
 
 .neo-gantt-bar-alt {
-    background-color: var(--neo-item-color, var(--neo-accent));
+    background-color: var(--neo-bar-bg, var(--neo-accent));
 }
 
 .neo-gantt-bar-point {
-    background-color: var(--neo-item-color, var(--neo-secondary));
+    background-color: var(--neo-bar-bg, var(--neo-accent));
     min-width: 80px;
 }
 
 .neo-gantt-bar-label {
-    font-family: var(--neo-font-primary);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--neo-gantt-bar-label-color);
+    font-family: var(--neo-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--neo-black);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -936,7 +1171,7 @@ a:hover {
     font-weight: 500;
     padding: var(--neo-space-xs) var(--neo-space-sm);
     background-color: var(--neo-gray-200);
-    border: 2px solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     text-transform: uppercase;
 }
 
@@ -1076,8 +1311,13 @@ a:hover {
 /* ============================================
    9. ART GALLERY
    ============================================ */
-.art-container{
-    max-width: calc(2560px - 9rem);
+/* The gallery wants more room than the reading container, but not so much that
+   the outer tiles crowd the viewport edge — the old 2560px cap defeated
+   Bootstrap's own container max-widths entirely. */
+.art-container {
+    max-width: 1600px;
+    padding-left: clamp(1rem, 3.5vw, 3rem);
+    padding-right: clamp(1rem, 3.5vw, 3rem);
 }
 
 .neo-art-hero {
@@ -1087,12 +1327,33 @@ a:hover {
 }
 
 .neo-filter-section {
-    padding: var(--neo-space-lg) 0;
+    padding: var(--neo-space-md) 0;
     background-color: var(--neo-cream);
     border-bottom: var(--neo-border-width) solid var(--neo-border-color);
     position: sticky;
     top: 70px;
     z-index: 100;
+}
+
+.neo-filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--neo-space-lg);
+}
+
+.neo-filter-label,
+.neo-filter-count {
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-600);
+}
+
+.neo-filter-count {
+    margin-left: auto;
 }
 
 .neo-filter-buttons {
@@ -1102,25 +1363,50 @@ a:hover {
 }
 
 .neo-filter-btn {
-    font-family: var(--neo-font-primary);
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-family: var(--neo-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: var(--neo-space-sm) var(--neo-space-lg);
+    padding: 0.42rem 0.9rem;
     background-color: var(--neo-white);
+    color: var(--neo-gray-700);
     border: var(--neo-border-width) solid var(--neo-border-color);
     cursor: pointer;
     transition: var(--neo-transition-fast);
 }
 
-.neo-filter-btn:hover,
-.neo-filter-btn.active {
-    background-color: var(--neo-inverse-surface);
-    color: var(--neo-on-inverse);
+.neo-filter-btn:hover {
+    border-color: var(--neo-border-strong);
+    color: var(--neo-black);
 }
 
-/* Gallery Grid */
+.neo-filter-btn.active {
+    background-color: var(--neo-accent);
+    border-color: var(--neo-border-strong);
+    color: var(--neo-black);
+}
+
+/* Gallery Grid
+   ---------------------------------------------------------------------------
+   Restored rule-for-rule from the version that worked. Three things make it
+   behave, and each has to stay exactly as it is:
+
+     1. `repeat(3, 1fr)` + `dense`, with NO `grid-auto-rows`. Rows size
+        themselves to whatever content lands in them and `dense` back-fills the
+        gaps the wide tiles leave behind.
+
+     2. The photograph sits in normal flow at `width: 100%; height: auto` — never
+        cropped, never given spare height, so no band can open above or below it.
+
+     3. `.neo-project-card` is a plain block at `height: 100%`. A tile stretched
+        to cover a row track hands every spare pixel to the bottom lip, the
+        `.neo-project-info` strip. That is what fills the gaps: the lip grows,
+        the picture does not.
+
+   Sizes come from js/main.js, which shuffles the tiles and deals
+   `size-large` / `size-tall` / `size-featured` (the first tile is always
+   featured) so the wall differs on every visit. */
 .neo-gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1155,12 +1441,12 @@ a:hover {
     .neo-gallery {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .neo-gallery-item.size-large,
     .neo-gallery-item.size-featured {
         grid-column: span 2;
     }
-    
+
     .neo-gallery-item.size-tall,
     .neo-gallery-item.size-featured {
         grid-row: span 1;
@@ -1171,7 +1457,7 @@ a:hover {
     .neo-gallery {
         grid-template-columns: 1fr;
     }
-    
+
     .neo-gallery-item.size-large,
     .neo-gallery-item.size-tall,
     .neo-gallery-item.size-featured {
@@ -1181,6 +1467,10 @@ a:hover {
 }
 
 .neo-project-card {
+    /* Plain block, exactly as the original. `height: 100%` is what lets a tile
+       stretched to its row track pass the slack down to the bottom lip. Do not
+       make this a flex column — that moves the slack into the image frame and
+       reintroduces the empty band above and below the picture. */
     height: 100%;
     background-color: var(--neo-white);
     border: var(--neo-border-width) solid var(--neo-border-color);
@@ -1189,14 +1479,17 @@ a:hover {
 }
 
 .neo-project-card:hover {
-    transform: translate(-4px, -4px);
-    box-shadow: 8px 8px 0 var(--neo-shadow-color);
+    border-color: var(--neo-border-strong);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
 }
 
+/* Hugs the photograph exactly — no aspect-ratio, no flex. Any height the card
+   has beyond the picture's own belongs to the lip below, not to a band here. */
 .neo-project-image {
     position: relative;
     overflow: hidden;
-    background-color: var(--neo-gray-200);
+    background-color: var(--neo-gray-100);
     min-height: 120px;
 }
 
@@ -1246,6 +1539,10 @@ a:hover {
     border-color: var(--neo-primary);
 }
 
+/* The bottom lip. The card is a plain block at `height: 100%`, so this strip
+   simply occupies whatever room is left below the picture — which is exactly how
+   a stretched tile closes its gap without the photograph being cropped or
+   padded. Nothing else is needed here: no flex, no auto margins. */
 .neo-project-info {
     padding: var(--neo-space-lg);
     border-top: var(--neo-border-width) solid var(--neo-border-color);
@@ -1275,7 +1572,9 @@ a:hover {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(var(--neo-overlay-rgb), 0.95);
+    background-color: rgba(var(--neo-overlay-rgb), 0.94);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     z-index: 2000;
     padding: var(--neo-space-xl);
     overflow-y: auto;
@@ -1289,48 +1588,84 @@ a:hover {
 
 .neo-modal-content {
     width: 100%;
-    max-width: 1200px;
+    max-width: min(1400px, 94vw);
     background-color: var(--neo-white);
-    border: var(--neo-border-width) solid var(--neo-border-color);
+    border: var(--neo-border-width) solid var(--neo-border-strong);
     position: relative;
-    max-height: 90vh;
+    max-height: 92vh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
 }
 
+/* Thin toolbar rather than a boxed header — the frame should disappear and
+   leave only the work. */
+.neo-modal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--neo-space-lg);
+    flex: 0 0 auto;
+    padding: 0.6rem 0.6rem 0.6rem var(--neo-space-lg);
+    border-bottom: var(--neo-border-width) solid var(--neo-border-color);
+    background-color: var(--neo-gray-100);
+}
+
+.neo-modal-title {
+    font-family: var(--neo-font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--neo-black);
+}
+
+.neo-modal-bar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-md);
+    flex: 0 0 auto;
+}
+
+.neo-modal-counter {
+    font-family: var(--neo-font-mono);
+    font-size: 0.72rem;
+    letter-spacing: var(--neo-tracking-label);
+    color: var(--neo-gray-600);
+}
+
 .neo-modal-close {
-    position: absolute;
-    top: var(--neo-space-md);
-    right: var(--neo-space-md);
-    width: 50px;
-    height: 50px;
-    background-color: var(--neo-inverse-surface);
-    color: var(--neo-on-inverse);
-    border: none;
+    position: static;
+    width: 34px;
+    height: 34px;
+    background-color: transparent;
+    color: var(--neo-black);
+    border: var(--neo-border-width) solid var(--neo-border-color);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
+    font-size: 0.95rem;
     z-index: 10;
     transition: var(--neo-transition-fast);
 }
 
 .neo-modal-close:hover {
-    background-color: var(--neo-primary);
+    background-color: var(--neo-accent);
+    border-color: var(--neo-border-strong);
 }
 
+/* Legacy header, still used by the playground's plaque modal. */
 .neo-modal-header {
     padding: var(--neo-space-xl);
     border-bottom: var(--neo-border-width) solid var(--neo-border-color);
 }
 
-.neo-modal-title {
+.neo-modal-header .neo-modal-title {
+    font-family: var(--neo-font-display);
     font-size: 1.5rem;
     font-weight: 700;
-    text-transform: uppercase;
-    padding-right: 60px;
 }
 
 .neo-modal-body {
@@ -1355,9 +1690,20 @@ a:hover {
     display: block;
 }
 
-.neo-modal-image-content {
-    max-width: 90vw;
-    width: auto;
+/* Framed media stage: the thin border the gallery cards use, scaled up. */
+.neo-modal-media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    background-color: var(--neo-gray-100);
+    overflow: hidden;
+}
+
+.neo-modal-media img {
+    max-height: 78vh;
 }
 
 /* ============================================
@@ -1389,7 +1735,7 @@ a:hover {
 }
 
 .neo-footer-links a:hover {
-    color: var(--neo-primary);
+    color: var(--neo-marker);
     transform: translateY(-3px);
 }
 

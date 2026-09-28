@@ -1,2 +1,23 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalise text files to LF in the repository, whatever the local checkout uses.
+* text=auto eol=lf
+
+# Binary assets: never touch line endings, and mark them so diffs stay readable.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+
+# The site is plain hand-written HTML/CSS/JS; keep diffs as source, not generated.
+*.html text
+*.css text
+*.js text
+*.json text
+*.svg text
+*.xml text

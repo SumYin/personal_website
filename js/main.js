@@ -130,8 +130,16 @@ document.addEventListener('DOMContentLoaded', function () {
         initScrollAnimations();
     }
 
+    function updateGalleryCount() {
+        const counter = document.querySelector('[data-gallery-count]');
+        if (!counter) return;
+        const visible = document.querySelectorAll('.neo-gallery-item:not(.hidden)').length;
+        counter.textContent = String(visible).padStart(2, '0') + ' items';
+    }
+
     function initFilterButtons(galleryItems) {
         const filterButtons = document.querySelectorAll('.neo-filter-btn');
+        if (!filterButtons.length) return;
 
         filterButtons.forEach(button => {
             button.addEventListener('click', function () {
@@ -150,8 +158,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         item.classList.add('hidden');
                     }
                 });
+
+                updateGalleryCount();
             });
         });
+
+        updateGalleryCount();
     }
 
     function initGalleryModal(galleryItems) {
@@ -159,49 +171,81 @@ document.addEventListener('DOMContentLoaded', function () {
         const modalClose = document.getElementById('modalClose');
         const modalTitle = document.getElementById('modalTitle');
         const modalImage = document.getElementById('modalImage');
+        const modalCounter = document.getElementById('modalCounter');
+        if (!modal) return;
+
+        let lastFocus = null;
+
+        function openFor(item) {
+            const behanceUrl = item.getAttribute('data-behance');
+            if (behanceUrl) {
+                window.open(behanceUrl, '_blank', 'noopener');
+                return;
+            }
+
+            const imageUrl = item.getAttribute('data-image');
+            if (!imageUrl) return;
+
+            const titleEl = item.querySelector('.neo-project-title');
+            const catEl = item.querySelector('.neo-project-category');
+            const label = titleEl ? titleEl.textContent : 'Project';
+            const category = catEl ? catEl.textContent : '';
+            const index = galleryItems.indexOf(item);
+
+            if (modalTitle) {
+                modalTitle.textContent = category ? `${label} · ${category}` : label;
+            }
+            if (modalCounter) {
+                modalCounter.textContent =
+                    String(index + 1).padStart(2, '0') + ' / ' + String(galleryItems.length).padStart(2, '0');
+            }
+
+            // The full-resolution view is deliberately undithered: the dither is
+            // a property of the gallery wall, not of the work itself.
+            if (modalImage) {
+                modalImage.src = imageUrl;
+                modalImage.alt = label;
+                modalImage.style.display = 'block';
+            }
+
+            lastFocus = document.activeElement;
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            if (modalClose) modalClose.focus();
+        }
 
         galleryItems.forEach(item => {
-            item.addEventListener('click', function () {
-                const behanceUrl = this.getAttribute('data-behance');
-                const imageUrl = this.getAttribute('data-image');
-                const projectTitle = this.querySelector('.neo-project-title').textContent;
-
-                if (behanceUrl) {
-                    window.open(behanceUrl, '_blank');
-                } else if (imageUrl && modal) {
-                    modalTitle.textContent = projectTitle;
-                    modalImage.src = imageUrl;
-                    modalImage.alt = projectTitle;
-                    modalImage.style.display = 'block';
-                    modal.classList.add('active');
-                    document.body.style.overflow = 'hidden';
+            item.addEventListener('click', function () { openFor(item); });
+            item.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openFor(item);
                 }
             });
         });
 
         // Close modal handlers
         function closeModal() {
-            if (modal) {
-                modal.classList.remove('active');
-                if (modalImage) {
-                    modalImage.src = '';
-                    modalImage.style.display = 'none';
-                }
-                document.body.style.overflow = '';
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            if (modalImage) {
+                modalImage.removeAttribute('src');
+                modalImage.style.display = 'none';
             }
+            document.body.style.overflow = '';
+            if (lastFocus && lastFocus.focus) lastFocus.focus();
         }
 
         if (modalClose) {
             modalClose.addEventListener('click', closeModal);
         }
 
-        if (modal) {
-            modal.addEventListener('click', function (e) {
-                if (e.target === modal) {
-                    closeModal();
-                }
-            });
-        }
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
@@ -214,16 +258,28 @@ document.addEventListener('DOMContentLoaded', function () {
     // EXPERIENCE / TIMELINE & GANTT
     // ============================================
 
-    function getGradientColor(index, total) {
+    // Accent hue per entry, swept from phosphor green to instrumentation blue.
+    // Lightness stays low on purpose: these drive translucent fills on a
+    // near-black surface, not solid pastel blocks.
+    function getAccentHue(index, total) {
         const safeTotal = Math.max(total, 1);
         const t = safeTotal === 1 ? 0 : index / (safeTotal - 1);
-        const startHue = 120;
-        const endHue = 212;
-        const startLight = 62;
-        const endLight = 70;
-        const hue = Math.round(startHue + (endHue - startHue) * t);
-        const light = Math.round(startLight + (endLight - startLight) * t);
-        return `hsl(${hue}, 60%, ${light}%)`;
+        return Math.round(148 + (198 - 148) * t);
+    }
+
+    // Solid colour for small marks (timeline dots, gantt labels).
+    function getMarkerColor(index, total) {
+        const hue = getAccentHue(index, total);
+        return `hsl(${hue}, 46%, 52%)`;
+    }
+
+    // Glass fill + border for the bars, so text inside can stay light.
+    function getBarStyle(index, total) {
+        const hue = getAccentHue(index, total);
+        return {
+            background: `hsla(${hue}, 62%, 58%, 0.2)`,
+            border: `hsla(${hue}, 68%, 64%, 0.5)`
+        };
     }
 
     async function loadExperience() {
@@ -247,7 +303,7 @@ document.addEventListener('DOMContentLoaded', function () {
         experiences.forEach((exp, index) => {
             const item = document.createElement('div');
             item.className = 'neo-timeline-item';
-            item.style.setProperty('--neo-item-color', getGradientColor(index, experiences.length));
+            item.style.setProperty('--neo-item-color', getMarkerColor(index, experiences.length));
 
             const markerClass = exp.type === 'education' ? 'neo-timeline-marker neo-timeline-marker-alt' : 'neo-timeline-marker';
 
@@ -363,7 +419,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 endDecimal,
                 leftPercent: ((startDecimal - range.start) / totalYears) * 100,
                 widthPercent: ((endDecimal - startDecimal) / totalYears) * 100,
-                itemColor: getGradientColor(index, experiences.length)
+                markerColor: getMarkerColor(index, experiences.length),
+                barStyle: getBarStyle(index, experiences.length)
             };
         });
 
@@ -373,7 +430,7 @@ document.addEventListener('DOMContentLoaded', function () {
         rows.forEach(row => {
             rowsHtml += '<div class="neo-gantt-row">';
 
-            row.forEach(({ exp, leftPercent, widthPercent, itemColor }) => {
+            row.forEach(({ exp, leftPercent, widthPercent, markerColor, barStyle }) => {
                 const barClass = exp.type === 'education' ? 'neo-gantt-bar neo-gantt-bar-alt' : 'neo-gantt-bar';
 
                 let linksHtml = '';
@@ -409,7 +466,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 rowsHtml += `
-                    <div class="neo-gantt-entry" style="--neo-item-color: ${itemColor};">
+                    <div class="neo-gantt-entry" style="--neo-item-color: ${markerColor}; --neo-bar-bg: ${barStyle.background}; --neo-bar-border: ${barStyle.border};">
                         <div class="${barClass}" style="left: ${leftPercent}%; width: ${widthPercent}%;">
                             ${futureOverlayHtml}
                             <span class="neo-gantt-bar-label">${exp.title}</span>

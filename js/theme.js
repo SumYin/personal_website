@@ -2,11 +2,12 @@
   'use strict';
 
   const STORAGE_KEY = 'sumyin-theme-preference';
-  const THEME_ORDER = ['light', 'dark', 'system'];
+  /* Dark is the house style; light is the alternate. */
+  const THEME_ORDER = ['dark', 'light', 'system'];
   const THEME_META = {
-    system: { icon: 'bi-circle-half', label: 'System' },
     dark: { icon: 'bi-moon-stars-fill', label: 'Dark' },
     light: { icon: 'bi-sun-fill', label: 'Light' },
+    system: { icon: 'bi-circle-half', label: 'System' },
   };
   const root = document.documentElement;
   const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -14,7 +15,7 @@
   let currentPreference = normalizePreference(window.localStorage.getItem(STORAGE_KEY));
 
   function normalizePreference(value) {
-    return THEME_ORDER.includes(value) ? value : 'light';
+    return THEME_ORDER.includes(value) ? value : 'dark';
   }
 
   function resolveTheme(preference) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-W3M523MP5Q"></script>
@@ -50,13 +50,13 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="#timeline">Experience</a>
+                        <a class="nav-link neo-link" href="#experience">Experience</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="#skills">Skills</a>
+                        <a class="nav-link neo-link" href="#toolkit">Toolkit</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="#about">About Me</a>
+                        <a class="nav-link neo-link" href="#rooms">Work</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link neo-link" href="#contact">Contact</a>
@@ -103,19 +103,27 @@
         </div>
     </section>
 
-    <!-- Timeline Section -->
-    <section id="timeline" class="neo-section neo-section-alt">
+    <!-- Experience Section -->
+    <section id="experience" class="neo-section neo-section-alt">
         <div class="container">
-            <div class="neo-section-header">
-                <span class="neo-section-number">01</span>
-                <h2 class="neo-section-title">Experience</h2>
-                <div class="neo-timeline-toggle">
-                    <button class="neo-toggle-btn" data-view="timeline">
-                        <i class="bi bi-list-ul"></i> Timeline
-                    </button>
-                    <button class="neo-toggle-btn active" data-view="gantt">
-                        <i class="bi bi-bar-chart-steps"></i> Gantt
-                    </button>
+            <div class="neo-section-head">
+                <div class="neo-section-head__row">
+                    <div>
+                        <span class="neo-section-label">Experience</span>
+                        <h2 class="neo-section-title">Things I've worked on</h2>
+                        <p class="neo-section-lede">
+                            A mix of jobs, teams, competitions and accidents — as a list, or as a
+                            timeline you can read across.
+                        </p>
+                    </div>
+                    <div class="neo-timeline-toggle">
+                        <button class="neo-toggle-btn" data-view="timeline">
+                            <i class="bi bi-list-ul"></i> Timeline
+                        </button>
+                        <button class="neo-toggle-btn active" data-view="gantt">
+                            <i class="bi bi-bar-chart-steps"></i> Gantt
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -131,75 +139,128 @@
         </div>
     </section>
 
-    <!-- Skills Section -->
-    <section id="skills" class="neo-section">
+    <!-- Toolkit Section -->
+    <section id="toolkit" class="neo-section">
         <div class="container">
-            <div class="neo-section-header">
-                <span class="neo-section-number">02</span>
-                <h2 class="neo-section-title">Skills</h2>
+            <div class="neo-section-head">
+                <span class="neo-section-label">Toolkit</span>
+                <h2 class="neo-section-title">Skills &amp; tools</h2>
+                <p class="neo-section-lede">
+                    Grouped by what they actually get used for, not by how impressive they sound.
+                </p>
             </div>
-            <div class="neo-skills-grid">
-                <span class="neo-skill-tag">Python</span>
-                <span class="neo-skill-tag">C++</span>
-                <span class="neo-skill-tag">Algorithms</span>
-                <span class="neo-skill-tag">Fusion 360</span>
-                <span class="neo-skill-tag">Ansys CFD</span>
-                <span class="neo-skill-tag">3D Printing</span>
-                <span class="neo-skill-tag">Laser Cutting</span>
-                <span class="neo-skill-tag">CNC CAM</span>
-                <span class="neo-skill-tag">Blender</span>
-                <span class="neo-skill-tag">Hard-Surface Modeling</span>
-                <span class="neo-skill-tag">Material Texturing</span>
-                <span class="neo-skill-tag">Compositing</span>
-                <span class="neo-skill-tag">Rocket League??</span>
 
+            <div class="neo-skill-groups">
+                <div class="neo-skill-group">
+                    <div class="neo-skill-group-key"><span>A</span> Programming</div>
+                    <div class="neo-skill-group-tags">
+                        <span class="neo-skill-tag">Python</span>
+                        <span class="neo-skill-tag">C++</span>
+                        <span class="neo-skill-tag">JavaScript</span>
+                        <span class="neo-skill-tag">Algorithms</span>
+                        <span class="neo-skill-tag">HTML / CSS</span>
+                    </div>
+                </div>
+
+                <div class="neo-skill-group">
+                    <div class="neo-skill-group-key"><span>B</span> CAD &amp; Simulation</div>
+                    <div class="neo-skill-group-tags">
+                        <span class="neo-skill-tag">Fusion 360</span>
+                        <span class="neo-skill-tag">Ansys CFD</span>
+                        <span class="neo-skill-tag">Parametric Modelling</span>
+                        <span class="neo-skill-tag">Design for Manufacturing</span>
+                    </div>
+                </div>
+
+                <div class="neo-skill-group">
+                    <div class="neo-skill-group-key"><span>C</span> Fabrication</div>
+                    <div class="neo-skill-group-tags">
+                        <span class="neo-skill-tag">3D Printing</span>
+                        <span class="neo-skill-tag">Laser Cutting</span>
+                        <span class="neo-skill-tag">CNC &amp; CAM</span>
+                        <span class="neo-skill-tag">Hand Tools</span>
+                    </div>
+                </div>
+
+                <div class="neo-skill-group">
+                    <div class="neo-skill-group-key"><span>D</span> Visual</div>
+                    <div class="neo-skill-group-tags">
+                        <span class="neo-skill-tag">Blender</span>
+                        <span class="neo-skill-tag">Hard-Surface Modelling</span>
+                        <span class="neo-skill-tag">Material Texturing</span>
+                        <span class="neo-skill-tag">Compositing</span>
+                        <span class="neo-skill-tag">Digital Painting</span>
+                    </div>
+                </div>
+
+                <div class="neo-skill-group">
+                    <div class="neo-skill-group-key"><span>E</span> Also</div>
+                    <div class="neo-skill-group-tags">
+                        <span class="neo-skill-tag neo-skill-tag--aside">Rocket League??</span>
+                        <span class="neo-skill-tag neo-skill-tag--aside">Explaining things on a whiteboard</span>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- About Section -->
-    <section id="about" class="neo-section neo-section-alt">
+    <!-- The Other Two Rooms -->
+    <section id="rooms" class="neo-section neo-section-alt">
         <div class="container">
-            <div class="neo-section-header">
-                <span class="neo-section-number">03</span>
-                <h2 class="neo-section-title">About Me</h2>
+            <div class="neo-section-head">
+                <span class="neo-section-label">Off the clock</span>
+                <h2 class="neo-section-title">The other two rooms</h2>
+                <p class="neo-section-lede">
+                    Where the engineering stops being useful and starts being fun.
+                </p>
             </div>
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="neo-card neo-card-large">
-                        <p class="neo-text-large">
-                            I like to make things!                       </p>
-                        <p class="neo-text">
-                            I just graduated from the American School of Barcelona with the IB Diploma. I am starting my Engineering degree at Oxford as part of the class of 2030. 
+
+            <div class="neo-rooms">
+                <a class="neo-room" href="/art/">
+                    <div class="neo-room-visual">
+                        <img src="/images/thumbs/juno.webp" alt="Juno — digital painting by Sum Yin" loading="lazy">
+                    </div>
+                    <div class="neo-room-body">
+                        <span class="neo-room-index">01 — Gallery</span>
+                        <h3 class="neo-room-title">Art &amp; CGI</h3>
+                        <p class="neo-room-text">
+                            Space hardware, hard-surface models and digital paintings — the work where I
+                            get to care about light instead of tolerances.
                         </p>
+                        <span class="neo-room-action">Open the gallery <i class="bi bi-arrow-right"></i></span>
                     </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="neo-card neo-card-highlight">
-                        <h3 class="neo-card-title">Quick Facts</h3>
-                        <ul class="neo-list">
-                            <li><strong>Location:</strong> Barcelona, Spain</li>
-                            <li><strong>Education:</strong> American School of Barcelona (2022–2026)</li>
-                            <li><strong>Languages:</strong> English (Native), Chinese (Native), Spanish (IB B)</li>
-                            <li><strong>Status:</strong> Graduated with IB Diploma</li>
-                        </ul>
+                </a>
+
+                <a class="neo-room" href="/playground/">
+                    <div class="neo-room-visual neo-room-visual--dither">
+                        <div class="neo-room-dither" data-room-dither></div>
+                        <span class="neo-room-stamp">04 exhibits</span>
                     </div>
-                </div>
+                    <div class="neo-room-body">
+                        <span class="neo-room-index">02 — Playground</span>
+                        <h3 class="neo-room-title">Interactive effects</h3>
+                        <p class="neo-room-text">
+                            A small museum of things I built by hand in plain JavaScript — a Lorenz
+                            attractor, a cursor-driven vector field, drifting molecules.
+                        </p>
+                        <span class="neo-room-action">Play with them <i class="bi bi-arrow-right"></i></span>
+                    </div>
+                </a>
             </div>
         </div>
     </section>
-
 
     <!-- Contact Section -->
     <section id="contact" class="neo-section">
         <div class="container">
-            <div class="neo-section-header">
-                <span class="neo-section-number">04</span>
+            <div class="neo-section-head">
+                <span class="neo-section-label">Contact</span>
                 <h2 class="neo-section-title">Get In Touch</h2>
+                <p class="neo-section-lede">
+                    Want to collaborate, talk engineering, or discuss design and CGI work? Reach out
+                    through any of the channels below.
+                </p>
             </div>
-            <p class="neo-text-large mb-4">
-                Want to collaborate, talk engineering, or discuss design and CGI work? Reach out through any of the channels below.
-            </p>
             <div class="neo-contact-links">
                 <a href="mailto:contact@sumyinz.com" class="neo-contact-item">
                     <i class="bi bi-envelope"></i>
@@ -245,6 +306,8 @@
 
     <!-- Bootstrap JS -->
     <script src="js/bootstrap.bundle.min.js"></script>
+    <!-- Image dithering (gallery cards, room tiles) -->
+    <script src="js/dither.js"></script>
     <!-- Custom JS -->
     <script src="js/main.js"></script>
 </body>
