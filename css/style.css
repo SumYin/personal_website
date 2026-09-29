@@ -1592,7 +1592,7 @@ a:hover {
     background-color: var(--neo-cream);
     border-bottom: var(--neo-border-width) solid var(--neo-border-color);
     position: sticky;
-    top: 70px;
+    top: 88px;
     z-index: 100;
 }
 
