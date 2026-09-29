@@ -114,12 +114,13 @@
     --neo-theme-fx-molecule-bond-alpha: 0.5;
     --neo-theme-gantt-bar-label: #ffffff;
 
-    /* The home hero's register plate — the four process inks, in plate order
-       (C, M, Y, K). The one place the site prints in process colour rather
-       than the brand palette, so they are their own token. Dark paper: the
-       plates are re-inked to read as light, and screen where they pile up
-       (js/hero.js picks the blend off the hero's own background). */
-    --neo-theme-hero-inks: #00cfff #ff2d9b #ffe800 #f2f2f2;
+    /* The home hero's register plate — three screens, C, M, Y. The one place
+       the site prints in process colour rather than the brand palette, so they
+       are their own token, and the values are the pure primaries: the plate's
+       colour is meant to come out of where the three lattices overlap, not out
+       of the ink. Dark paper reads them additively instead, and screens where
+       they pile up (js/hero.js picks the blend off the hero's background). */
+    --neo-theme-hero-inks: #ff0000 #00ff00 #0000ff;
 
 }
 
@@ -182,8 +183,10 @@
     --neo-theme-fx-molecule-bond-alpha: 0.22;
     --neo-theme-gantt-bar-label: #0a0a0a;
 
-    /* Light paper: ink on paper. The plates multiply where they pile up. */
-    --neo-theme-hero-inks: #00a9e0 #e5007d #ffe800 #101010;
+    /* Light paper: ink on paper, so the screens are subtractive and multiply
+       where they pile up — cyan where the 15° screen lands, magenta for the
+       30°, yellow for the 45°, black where all three do. */
+    --neo-theme-hero-inks: #00ffff #ff00ff #ffff00;
 
 }
 
@@ -714,11 +717,11 @@ a:hover {
    6. HERO — the register plate
    ========================================================================== */
 
-/* Four halftone screens at the classic print angles (C 15°, M 75°, Y 0°,
-   K 45°) printed straight onto the page: the screens, the noise field that
-   sizes them and the pointer that opens a hole in them all live in
-   js/hero.js. What is here is the sheet they print on, the crop mark and the
-   copy. The old two-column hero is gone with its ASCII portrait.
+/* Three halftone screens (C 15°, M 30°, Y 45°) printed straight onto the
+   page: the screens, the noise field that sizes them and the pointer that
+   opens a hole in them all live in js/hero.js. What is here is the sheet they
+   print on, the crop mark and the copy. The old two-column hero is gone with
+   its ASCII portrait.
 
    The inks are the one thing on the site that is not brand colour — a
    separation that resolves needs actual cyan, magenta and yellow — so they

@@ -11,7 +11,8 @@ css/style.css         the design system + every shared component
 css/playground.css    only what is unique to the playground page
 js/theme.js           light/dark, applied before first paint
 js/main.js            data loading, timeline, gantt, gallery, modals
-js/hero.js            the home hero: four halftone plates printed on the page
+js/hero.js            the home hero: three halftone screens printed on the page,
+                      placed and erased the way Opal Camera's footer did it
 css/fonts.css         self-hosted Space Grotesk + JetBrains Mono
 data/*.json           experience and project content
 tools/                dev-only helpers (see below; never shipped)
@@ -62,22 +63,48 @@ Nothing else needs to move. To tune one theme only, edit that theme's block.
 
 ## The hero
 
-The home hero is draft 05 of the `_hero` options ("register"): four halftone
-screens at the classic print angles — C 15°, M 75°, Y 0°, K 45° — ruled 18px,
-each dot sized by superlumin.al's warped fractal noise, with the pointer
-opening a hard-edged hole in the dots. `js/hero.js` draws it, section 6 of
-`css/style.css` is the sheet, the crop mark and the copy, and `index.html`
-has the markup.
+The home hero is draft 05 of the `_hero` options ("register"): three halftone
+screens — C 15°, M 30°, Y 45° — each dot sized from our own warped fractal
+noise. `js/hero.js` draws it, section 6 of `css/style.css` is the sheet, the
+crop mark and the copy, and `index.html` has the markup.
+
+The screen and the pointer are both rebuilt from Opal Camera's footer, which
+the Wayback Machine still has:
+
+<https://web.archive.org/web/20230823143735/https://opalcamera.com/>
+
+A dot sits on every corner of every cell of a rotated square lattice, and its
+radius is the density under it raised to 1.125 and multiplied by 0.9 of a cell —
+their curve and their ceiling, not the square root a true halftone takes, so a
+cell with ink on it goes solid and the screen is read at its edge. The density
+under a dot is the field sampled three times: at the dot, and at either end of a
+diameter 0.66 of a cell long. One field feeds all three screens, as their one
+texture did, which leaves the colour to where the lattices overlap. The pointer
+writes to a 64x64 trail buffer that decays 0.997 a frame and is spent as its
+eighth power, so the plate opens a hole along the cursor and closes it behind it
+over about two seconds. `js/hero.js` carries the derivation, the three places we
+deliberately differ, and `TRAIL_SPEED`, which widens their cursor ramp.
+
+The ruling is 18px at Opal's 1648px design width and follows the sheet from
+there; the spec line under the buttons reads back the ruling and the dot count.
+
+The field re-prints itself every five seconds. The noise is seeded into the
+thousands and the fbm multiplies its coordinates up from there, so a step of a
+hundredth of a phase is a whole new field rather than a nudge — the ink is
+eased across over about two seconds rather than cut.
 
 It is the only thing on the site that prints in **process** colour rather than
 the brand palette — a separation that resolves needs actual cyan, magenta and
-yellow — so the four inks are their own token, `--neo-hero-inks`, declared in
+yellow — so the three inks are their own token, `--neo-hero-inks`, declared in
 both theme blocks:
 
-- **light** — cyan, magenta, yellow and black on the page's own paper; the
-  plates `multiply` where they pile up, which is what resolves them to black.
-- **dark** — the same four plates re-inked to read as light on black, and
-  `screen` where they pile up instead of `multiply`.
+- **light** — pure cyan, magenta and yellow on the page's own paper; the
+  screens `multiply` where they pile up. There is no black plate: black is
+  where all three land on the same pixel, which is why the fringes stay
+  coloured.
+- **dark** — the same three screens read additively instead, pure red, green
+  and blue re-inked to read as light on black, and `screen` where they pile up
+  instead of `multiply`.
 
 `js/hero.js` reads the hero's own background to decide which of the two it is
 printing, so re-inking the hero (or moving it onto another surface) is a token

@@ -80,10 +80,10 @@
         </div>
     </nav>
 
-    <!-- Hero Section — the register plate: four halftone screens printed on
-         the page itself, with the pointer opening a hole in them. The screens,
-         the field and the pointer live in js/hero.js; the four plate inks are
-         a token pair in css/style.css. -->
+    <!-- Hero Section — the register plate: three halftone screens printed on
+         the page itself, with the cursor opening a hole in them that closes
+         behind it. Screens and cursor come from Opal Camera's footer, the field
+         they print is ours; js/hero.js draws it and css/style.css inks it. -->
     <section id="hero" class="neo-hero">
         <canvas class="neo-hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
         <span class="neo-hero__trim" aria-hidden="true"></span>
@@ -99,8 +99,8 @@
                 </div>
                 <p class="neo-hero__spec">
                     <span><b data-hero-dots>0</b> dots</span>
-                    <span>18 px screen</span>
-                    <span>C 15° · M 75° · Y 0° · K 45°</span>
+                    <span><b data-hero-pitch>18</b> px screen</span>
+                    <span>C 15° · M 30° · Y 45°</span>
                 </p>
             </div>
         </div>

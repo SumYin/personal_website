@@ -1,32 +1,94 @@
-/* Animated halftone plates for the home page hero. */
+/**
+ * js/hero.js — the register plate for the home page hero.
+ *
+ * Three halftone screens (C 15°, M 30°, Y 45°) print the sheet's own fbm noise
+ * field at a ruling that follows the width. The sheet, the crop mark and the
+ * copy are css/style.css's.
+ *
+ * The screen and the pointer are rebuilt from Opal Camera's footer, which is a
+ * WebGL halftone fed by a small feedback buffer:
+ *
+ *   https://web.archive.org/web/20230823143735/https://opalcamera.com/
+ *
+ * The screen: a dot sits on every corner of a cell `ruling` px square turned to
+ * the screen's angle, its radius the density under it raised to 1.125 and
+ * multiplied by 0.9 of a cell. That is not the square root a true halftone
+ * takes, so a cell with ink on it goes solid and the screen is read at the edge
+ * of what it prints. The density under a dot is the field sampled three times:
+ * at the dot, and at either end of a diameter 0.66 of a cell long whose angle
+ * is hashed from the dot. One field feeds all three screens, the way their one
+ * texture did, which leaves the colour to wherever the lattices overlap — cyan
+ * where only the 15° screen lands, magenta for the 30°, yellow for the 45°,
+ * black where all three do.
+ *
+ * The pointer: a 64x64 buffer holds the trail, decaying 0.997 a frame but only
+ * while the velocity that sizes the splat is still settling, which is why the
+ * plate goes still rather than fading to nothing. A splat lands where the
+ * pointer is, as wide as the pointer is fast. A dot gives up the eighth power
+ * of the trail before its radius is taken, so only the last few percent of a
+ * fading splat do anything and the plate closes behind the cursor over about
+ * two seconds.
+ *
+ * Three deliberate departures: the field is ours, where theirs was a black and
+ * white mask of their own wordmark; the trail is sampled once per dot rather
+ * than once per pixel; and TRAIL_SPEED widens their cursor ramp.
+ */
 (function () {
     'use strict';
 
     const TAU = Math.PI * 2;
+    const FRAME = 1 / 60;
 
-    const PITCH = 18;
-    const MAX_R = PITCH * 0.52;
-    const REACH = 60;
-    const SHRINK = 1;
-    const RISE_RESPONSE = 50;
-    const FALL_RESPONSE = 2;
-    const RIPPLE = 1;
-    const RIPPLE_RATE = 0.72;
-    const LENS_STRENGTH = 0.08;
-    const FIELD_MORPH_EVERY = 5;
-    const FIELD_MORPH_RESPONSE = 5;
-    const MAX_FPS = 165;
+    /* ---- The pattern: the fbm field, its calibration and its inks ---- */
 
-    const PLATE_ANGLES = [15, 75, 0, 45];
-    const FALLBACK_INKS = ['#00a9e0', '#e5007d', '#ffe800', '#101010'];
-
-     const FIELD_PHASE = 31.4 * 0.333333;
-     const FIELD_RATE = 0.025 * 0.333333;
-     const FIELD_SPAN = 0.1;
+    const FIELD_PHASE = 31.4 * 0.333333;
+    const FIELD_RATE = 0.025 * 0.333333;
+    const FIELD_SPAN = 0.1;
     const SPREAD_LO = -0.70;
     const SPREAD_HI = 2.0;
-    const CONTENT_CLEAR_STRENGTH = 1;
-    const CONTENT_FEATHER = REACH*2;
+    const FIELD_MORPH_EVERY = 5;
+    const FIELD_MORPH_RESPONSE = 5;
+    const FIELD_MORPH_TIME = 1.6;
+    const FIELD_STEP = 10;
+    const CONTENT_FEATHER = 120;
+
+    /* ---- The screen ---- */
+
+    const SCREEN_ANGLES = [15, 30, 45];
+    const SCREENS = SCREEN_ANGLES.length;
+    const FALLBACK_INKS = ['#00ffff', '#ff00ff', '#ffff00'];
+
+    /* 18px at Opal's 1648px design width, and it follows the sheet from there:
+       a wider window gets bigger dots rather than more of them, which keeps the
+       dot count — and the frame — roughly the same size. */
+    const RULING = 18;
+    const RULING_DESIGN_W = 1648;
+    const RULING_MIN = 8;
+    const RULING_MAX = 24;
+
+    const DOT_MAX = 0.9;
+    const DOT_GAMMA = 1.125;
+    const SMEAR = 0.66;
+    const SMEAR_TAPS = 2;
+    const MIN_R = 0.3;
+
+    /* ---- The cursor ---- */
+
+    const TRAIL_SIZE = 64;
+    const TRAIL_DECAY = 0.997;
+    const TRAIL_SPLAT = 0.5 * 0.4;
+    const TRAIL_ERASE = 8;
+
+    /* Opal's splat is full width from 1000px/s, which is an unhurried sweep, so
+       every deliberate move opened their widest hole and its size stopped
+       carrying anything. 2.5px/ms leaves a normal move near a third of the
+       width and saves the full fifth for a flick. 1 is theirs. */
+    const TRAIL_SPEED = 2.5;
+
+    const VEL_LERP = 0.1;
+    const VEL_LERP_FAST = 0.5;
+    const VEL_FAST = 5;
+    const VEL_EPSILON = 1e-6;
 
     function clamp01(value) {
         return value < 0 ? 0 : value > 1 ? 1 : value;
@@ -36,22 +98,27 @@
         return t * t * (3 - 2 * t);
     }
 
-    function parseColor(value) {
-        const text = String(value).trim();
-        const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
-        if (hex) {
-            const digits = hex[1].length === 3
-                ? hex[1].replace(/./g, (c) => c + c)
-                : hex[1];
-            return [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16));
-        }
-        const rgb = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(text);
-        return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : [255, 255, 255];
+    /* The hero's own background decides whether the screens print on paper or
+       on black, so re-inking it is a token edit and never a script edit. */
+    function isDark(color) {
+        const rgb = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(String(color));
+        if (!rgb) return false;
+        const r = Number(rgb[1]);
+        const g = Number(rgb[2]);
+        const b = Number(rgb[3]);
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5;
     }
 
-    function isDark(color) {
-        const [r, g, b] = parseColor(color);
-        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5;
+    /* Opal damps a fixed fraction a frame. `ratio` is the frame as a multiple of
+       a 60Hz one, so this damps at the same rate on any display. */
+    function damp(amount, ratio) {
+        return 1 - Math.exp(Math.log(1 - amount) * ratio);
+    }
+
+    /* The smear angle, hashed out of the dot's whole-pixel position. */
+    function hash(x, y) {
+        const value = Math.sin(Math.floor(x) * 12.9898 + Math.floor(y) * 78.233) * 43758.5453;
+        return value - Math.floor(value);
     }
 
     function initRegisterHero() {
@@ -64,31 +131,47 @@
 
         const content = stage.querySelector('.neo-hero__content');
         const dotsOut = stage.querySelector('[data-hero-dots]');
+        const rulingOut = stage.querySelector('[data-hero-pitch]');
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const hasPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
         let inks = FALLBACK_INKS.slice();
         let blend = 'multiply';
-
-        let plates = [];
+        let screens = [];
         let w = 0;
         let h = 0;
         let dpr = 1;
+        let ruling = RULING;
+        let scale = RULING * DOT_MAX;
+        let drawInk = 0;
         let time = 0;
         let phase = FIELD_PHASE;
-        const seedX = Math.random() * 1000;
-        const seedY = Math.random() * 1000;
         let fieldLo = 0.4;
         let fieldHi = 0.6;
-        let fieldMorphTime = 0;
+        let fieldClock = 0;
+        let morphClock = 0;
         let last = 0;
-        let frameLast = 0;
         let running = false;
+        let dirty = true;
         let raf = 0;
         let resizeTimer = 0;
-        const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false };
+        const seedX = Math.random() * 1000;
+        const seedY = Math.random() * 1000;
         const contentZone = { left: 0, top: 0, right: 0, bottom: 0 };
         const turn = [0, 0];
+
+        /* The field, sampled into a coarse grid: a dot needs three looks at it
+           and the fbm costs thirty-six sines a look. Built with the field,
+           never a frame. */
+        let field = null;
+        let fieldW = 0;
+        let fieldH = 0;
+
+        const trail = new Float32Array(TRAIL_SIZE * TRAIL_SIZE);
+        const pointer = { x: 0, y: 0, active: false };
+        const vel = [{ curr: 0, targ: 0 }, { curr: 0, targ: 0 }];
+        let pointerTime = 0;
+        let pointerMoved = false;
 
         function readPalette() {
             const styles = getComputedStyle(stage);
@@ -96,9 +179,11 @@
                 .trim()
                 .split(/\s+/)
                 .filter(Boolean);
-            if (declared.length === 4) inks = declared;
+            if (declared.length >= SCREENS) inks = declared.slice(0, SCREENS);
             blend = isDark(styles.backgroundColor) ? 'screen' : 'multiply';
         }
+
+        /* ---- The field ---- */
 
         function noise(x, y) {
             return Math.sin(x * 10) * Math.sin(y * (3 + Math.sin(phase * 0.090909))) + 0.2;
@@ -149,6 +234,8 @@
             return pattern((x / w) * FIELD_SPAN + seedX, (1 - y / h) * FIELD_SPAN + seedY);
         }
 
+        /* The field is normalised against its own mean and spread so the
+           separation lands the same way whatever the seed draws. */
         function calibrate() {
             let sum = 0;
             let sum2 = 0;
@@ -173,6 +260,8 @@
             return smoothstep(clamp01((rawField(x, y) - fieldLo) / (fieldHi - fieldLo)));
         }
 
+        /* The sheet is inked towards one corner of it, so the plate has a heavy
+           side instead of reading as wallpaper. */
         function focus(x, y) {
             const dx = x - w * 0.68;
             const dy = y - h * 0.32;
@@ -180,120 +269,228 @@
             return 1 - clamp01(d / (Math.hypot(w, h) * 0.72));
         }
 
-        function inkFor(plate, x, y) {
-            const value = structure(x, y) * 1.15 + focus(x, y) * 0.30 - 0.30;
-            let ink;
-            if (plate === 2) ink = clamp01(value * 1.06);
-            else if (plate === 0 || plate === 1) ink = clamp01(value * 1.12);
-            else ink = clamp01(value * 1.62 - 0.58);
-            return ink;
+        function density(value) {
+            return clamp01(value * 1.12);
         }
 
-        function build() {
-            phase = FIELD_PHASE + time * FIELD_RATE;
+        function bakeField() {
+            fieldW = Math.max(2, Math.ceil(w / FIELD_STEP) + 1);
+            fieldH = Math.max(2, Math.ceil(h / FIELD_STEP) + 1);
+            field = new Float32Array(fieldW * fieldH);
+            for (let gy = 0; gy < fieldH; gy += 1) {
+                for (let gx = 0; gx < fieldW; gx += 1) {
+                    field[gy * fieldW + gx] = structure(gx * FIELD_STEP, gy * FIELD_STEP);
+                }
+            }
+        }
 
-            calibrate();
+        function sampleField(x, y) {
+            let fx = x / FIELD_STEP;
+            let fy = y / FIELD_STEP;
+            if (fx < 0) fx = 0; else if (fx > fieldW - 1) fx = fieldW - 1;
+            if (fy < 0) fy = 0; else if (fy > fieldH - 1) fy = fieldH - 1;
+            const x0 = Math.floor(fx);
+            const y0 = Math.floor(fy);
+            const x1 = x0 + 1 < fieldW ? x0 + 1 : x0;
+            const y1 = y0 + 1 < fieldH ? y0 + 1 : y0;
+            const tx = fx - x0;
+            const ty = fy - y0;
+            const top = field[y0 * fieldW + x0] + (field[y0 * fieldW + x1] - field[y0 * fieldW + x0]) * tx;
+            const bottom = field[y1 * fieldW + x0] + (field[y1 * fieldW + x1] - field[y1 * fieldW + x0]) * tx;
+            return top + (bottom - top) * ty;
+        }
 
-            const span = Math.ceil(Math.hypot(w, h) / 2 / PITCH) + 2;
-            let total = 0;
-            plates = [];
+        /* Opal's three taps, on our field. */
+        function smearedStructure(x, y) {
+            const angle = hash(x, y) * TAU;
+            const radius = ruling * SMEAR;
+            let total = sampleField(x, y);
+            for (let i = 0; i < SMEAR_TAPS; i += 1) {
+                const a = angle + Math.PI * i;
+                total += sampleField(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+            }
+            return total / (SMEAR_TAPS + 1);
+        }
 
-            for (let p = 0; p < 4; p += 1) {
-                const angle = PLATE_ANGLES[p] * Math.PI / 180;
+        /* ---- The sheet ---- */
+
+        /* Every corner of every cell of every screen, inked or not: the field
+           re-prints itself every few seconds and a dot has to be able to come
+           back where it went out. */
+        function layout() {
+            const span = Math.ceil(Math.hypot(w, h) / 2 / ruling) + 2;
+            drawInk = Math.pow(MIN_R / (ruling * DOT_MAX), 1 / DOT_GAMMA);
+            scale = ruling * DOT_MAX;
+            screens = [];
+
+            for (let p = 0; p < SCREENS; p += 1) {
+                const angle = SCREEN_ANGLES[p] * Math.PI / 180;
                 const ca = Math.cos(angle);
                 const sa = Math.sin(angle);
                 const xs = [];
                 const ys = [];
-                const radii = [];
-                const phases = [];
-                const depths = [];
+                const base = [];
+                const fade = [];
 
                 for (let gy = -span; gy <= span; gy += 1) {
                     for (let gx = -span; gx <= span; gx += 1) {
-                        const lx = gx * PITCH;
-                        const ly = gy * PITCH;
+                        const lx = gx * ruling;
+                        const ly = gy * ruling;
                         const x = w / 2 + lx * ca - ly * sa;
                         const y = h / 2 + lx * sa + ly * ca;
-                        if (x < -PITCH || x > w + PITCH || y < -PITCH || y > h + PITCH) continue;
+                        if (x < -ruling || x > w + ruling || y < -ruling || y > h + ruling) continue;
 
-                        const ink = inkFor(p, x, y);
-                        if (ink < 0.035) continue;
+                        /* The copy's own clear zone, measured off its box and
+                           feathered so the screen does not end on a line. */
+                        const dx = Math.max(contentZone.left - x, 0, x - contentZone.right);
+                        const dy = Math.max(contentZone.top - y, 0, y - contentZone.bottom);
+                        const clear = 1 - smoothstep(clamp01(Math.hypot(dx, dy) / CONTENT_FEATHER));
 
                         xs.push(x);
                         ys.push(y);
-                        radii.push(MAX_R * Math.sqrt(ink));
-                        phases.push(Math.random() * TAU);
-                        depths.push(0.35 + Math.random() * 0.9);
+                        base.push(focus(x, y) * 0.30 - 0.30);
+                        fade.push(1 - clear);
                     }
                 }
 
-                plates.push({
+                const n = xs.length;
+                screens.push({
                     x: Float32Array.from(xs),
                     y: Float32Array.from(ys),
-                    r: Float32Array.from(radii),
-                    base: Float32Array.from(radii),
-                    tr: Float32Array.from(radii),
-                    s: new Float32Array(xs.length),
-                    ph: Float32Array.from(phases),
-                    am: Float32Array.from(depths),
-                    n: xs.length
+                    base: Float32Array.from(base),
+                    fade: Float32Array.from(fade),
+                    ink: new Float32Array(n),
+                    tr: new Float32Array(n),
+                    n: n
                 });
-                total += xs.length;
             }
+        }
 
+        function retarget() {
+            let total = 0;
+            for (let p = 0; p < SCREENS; p += 1) {
+                const screen = screens[p];
+                const xs = screen.x;
+                const ys = screen.y;
+                const base = screen.base;
+                const tr = screen.tr;
+                for (let i = 0; i < screen.n; i += 1) {
+                    const amount = density(smearedStructure(xs[i], ys[i]) * 1.15 + base[i]);
+                    tr[i] = amount;
+                    if (amount >= drawInk) total += 1;
+                }
+            }
             if (dotsOut) dotsOut.textContent = String(total);
         }
 
-        function update(dt) {
-            const active = pointer.active;
-            const px = pointer.x;
-            const py = pointer.y;
-            const reach2 = REACH * REACH;
-            time += dt;
-            fieldMorphTime += dt;
-            const morphEase = 1 - Math.exp(-FIELD_MORPH_RESPONSE * dt);
+        /* A resize is a new sheet, printed once. The five-second re-print keeps
+           the sheet and eases the ink onto the new field: the noise is seeded
+           into the thousands and the fbm multiplies its coordinates up from
+           there, so a step of a hundredth of a phase is a whole new field
+           rather than a nudge. */
+        function build() {
+            phase = FIELD_PHASE + time * FIELD_RATE;
+            calibrate();
+            layout();
+            bakeField();
+            retarget();
+            for (let p = 0; p < SCREENS; p += 1) screens[p].ink.set(screens[p].tr);
+            morphClock = 0;
+        }
 
-            if (fieldMorphTime >= FIELD_MORPH_EVERY) {
-                fieldMorphTime -= FIELD_MORPH_EVERY;
-                phase = FIELD_PHASE + time * FIELD_RATE;
-                calibrate();
-                for (let p = 0; p < 4; p += 1) {
-                    const plate = plates[p];
-                    for (let i = 0; i < plate.n; i += 1) {
-                        const fullTarget = MAX_R * Math.sqrt(inkFor(p, plate.x[i], plate.y[i]));
-                        plate.tr[i] = fullTarget;
-                    }
-                }
-            }
+        function reprint() {
+            phase = FIELD_PHASE + time * FIELD_RATE;
+            calibrate();
+            bakeField();
+            retarget();
+            morphClock = FIELD_MORPH_TIME;
+        }
 
-            for (let p = 0; p < 4; p += 1) {
-                const plate = plates[p];
-                const xs = plate.x;
-                const ys = plate.y;
-                const ss = plate.s;
-                const rs = plate.r;
-                const trs = plate.tr;
-                for (let i = 0; i < plate.n; i += 1) {
-                    const contentDx = Math.max(contentZone.left - xs[i], 0, xs[i] - contentZone.right);
-                    const contentDy = Math.max(contentZone.top - ys[i], 0, ys[i] - contentZone.bottom);
-                    const contentDistance = Math.hypot(contentDx, contentDy);
-                    const contentClear = CONTENT_CLEAR_STRENGTH
-                        * (1 - smoothstep(clamp01(contentDistance / CONTENT_FEATHER)));
-                    let target = contentClear;
-                    if (active) {
-                        const dx = xs[i] - px;
-                        const dy = ys[i] - py;
-                        if (dx * dx + dy * dy < reach2) target = 1;
-                    }
-                    const shrink = ss[i];
-                    const response = target > shrink ? RISE_RESPONSE : FALL_RESPONSE;
-                    const ease = 1 - Math.exp(-response * dt);
-                    ss[i] = shrink + (target - shrink) * ease;
-                    rs[i] += (trs[i] - rs[i]) * morphEase;
+        /* ---- The trail ---- */
+
+        function sampleTrail(x, y) {
+            let fx = (x / w) * TRAIL_SIZE - 0.5;
+            let fy = (y / h) * TRAIL_SIZE - 0.5;
+            if (fx < 0) fx = 0; else if (fx > TRAIL_SIZE - 1) fx = TRAIL_SIZE - 1;
+            if (fy < 0) fy = 0; else if (fy > TRAIL_SIZE - 1) fy = TRAIL_SIZE - 1;
+            const x0 = Math.floor(fx);
+            const y0 = Math.floor(fy);
+            const x1 = x0 + 1 < TRAIL_SIZE ? x0 + 1 : x0;
+            const y1 = y0 + 1 < TRAIL_SIZE ? y0 + 1 : y0;
+            const tx = fx - x0;
+            const ty = fy - y0;
+            const top = trail[y0 * TRAIL_SIZE + x0] + (trail[y0 * TRAIL_SIZE + x1] - trail[y0 * TRAIL_SIZE + x0]) * tx;
+            const bottom = trail[y1 * TRAIL_SIZE + x0] + (trail[y1 * TRAIL_SIZE + x1] - trail[y1 * TRAIL_SIZE + x0]) * tx;
+            return top + (bottom - top) * ty;
+        }
+
+        /* Opal's buffer pass: decay the lot, then lay a splat over the pointer as
+           wide as the pointer is fast. Distance is taken in sheet heights, so
+           the splat stays round on a wide sheet. */
+        function updateTrail(dt) {
+            const decay = Math.pow(TRAIL_DECAY, dt / FRAME);
+            for (let i = 0; i < trail.length; i += 1) trail[i] *= decay;
+
+            const speed = Math.hypot(vel[0].curr, vel[1].curr);
+            const radius = TRAIL_SPLAT * clamp01(speed / TRAIL_SPEED);
+            if (radius <= 0) return;
+
+            const aspect = w / h;
+            const px = (pointer.x / w) * TRAIL_SIZE;
+            const py = (pointer.y / h) * TRAIL_SIZE;
+            const ry = radius * TRAIL_SIZE;
+            const rx = (radius / aspect) * TRAIL_SIZE;
+            const y0 = Math.max(0, Math.floor(py - ry));
+            const y1 = Math.min(TRAIL_SIZE - 1, Math.ceil(py + ry));
+            const x0 = Math.max(0, Math.floor(px - rx));
+            const x1 = Math.min(TRAIL_SIZE - 1, Math.ceil(px + rx));
+
+            for (let ty = y0; ty <= y1; ty += 1) {
+                const dy = (ty + 0.5 - py) / TRAIL_SIZE;
+                for (let tx = x0; tx <= x1; tx += 1) {
+                    const dx = ((tx + 0.5 - px) / TRAIL_SIZE) * aspect;
+                    const d = Math.hypot(dx, dy);
+                    if (d >= radius) continue;
+                    const k = smoothstep(clamp01((radius - d) / radius));
+                    const i = ty * TRAIL_SIZE + tx;
+                    trail[i] += (1 - trail[i]) * k;
                 }
             }
         }
 
+        /* The eighth power is the whole trick: a splat has to be nearly white to
+           take any ink off a dot. */
+        function eraseAt(x, y) {
+            const value = sampleTrail(x, y);
+            return value <= 0 ? 0 : Math.pow(value, TRAIL_ERASE);
+        }
+
+        /* ---- The pointer ---- */
+
+        function stepPointer(dt) {
+            const ratio = Math.min(dt / FRAME, 4);
+
+            if (!pointerMoved) {
+                vel[0].targ = 0;
+                vel[1].targ = 0;
+            }
+            pointerMoved = false;
+
+            const fast = Math.hypot(vel[0].targ, vel[1].targ) > VEL_FAST;
+            const k = damp(fast ? VEL_LERP_FAST : VEL_LERP, ratio);
+            let damping = false;
+            for (let i = 0; i < 2; i += 1) {
+                if (Math.abs(vel[i].curr - vel[i].targ) > VEL_EPSILON) {
+                    vel[i].curr += (vel[i].targ - vel[i].curr) * k;
+                    damping = true;
+                }
+            }
+
+            return damping;
+        }
+
+        /* The buttons lean toward the pointer — the hero's other pointer
+           affordance, and nothing to do with the plate. */
         function initMagnets() {
             const off = { start() {}, stop() {}, measure() {} };
             if (reduceMotion || !hasPointer) return off;
@@ -306,9 +503,9 @@
             const items = nodes.map((el) => ({
                 el: el, x: 0, y: 0, tx: 0, ty: 0, cx: 0, cy: 0, reach: 240
             }));
-            let running = false;
-            let raf = 0;
-            let last = 0;
+            let magnetRunning = false;
+            let magnetRaf = 0;
+            let magnetLast = 0;
 
             function measure() {
                 const base = stage.getBoundingClientRect();
@@ -321,14 +518,14 @@
             }
 
             function step(timestamp) {
-                if (!running) return;
-                const dt = last ? (timestamp - last) / 1000 : 1 / 60;
-                last = timestamp;
+                if (!magnetRunning) return;
+                const dt = magnetLast ? (timestamp - magnetLast) / 1000 : FRAME;
+                magnetLast = timestamp;
                 const ease = 1 - Math.exp(-RESPONSE * dt);
                 items.forEach((item) => {
                     if (pointer.active) {
-                        const dx = pointer.tx - item.cx;
-                        const dy = pointer.ty - item.cy;
+                        const dx = pointer.x - item.cx;
+                        const dy = pointer.y - item.cy;
                         const dist = Math.hypot(dx, dy) || 1;
                         const pull = smoothstep(clamp01(1 - dist / item.reach)) * STRENGTH;
                         item.tx = (dx / dist) * pull;
@@ -341,69 +538,60 @@
                     item.y += (item.ty - item.y) * ease;
                     item.el.style.transform = `translate3d(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px, 0)`;
                 });
-                raf = requestAnimationFrame(step);
+                magnetRaf = requestAnimationFrame(step);
             }
 
             return {
                 start() {
-                    if (running) return;
-                    running = true;
-                    last = 0;
+                    if (magnetRunning) return;
+                    magnetRunning = true;
+                    magnetLast = 0;
                     measure();
-                    raf = requestAnimationFrame(step);
+                    magnetRaf = requestAnimationFrame(step);
                 },
                 stop() {
-                    running = false;
-                    last = 0;
-                    cancelAnimationFrame(raf);
+                    magnetRunning = false;
+                    magnetLast = 0;
+                    cancelAnimationFrame(magnetRaf);
                 },
                 measure
             };
         }
+
+        /* ---- Drawing ---- */
 
         function draw() {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            for (let p = 0; p < 4; p += 1) {
-                const plate = plates[p];
-                if (!plate.n) continue;
+            for (let p = 0; p < SCREENS; p += 1) {
+                const screen = screens[p];
+                const xs = screen.x;
+                const ys = screen.y;
+                const ink = screen.ink;
+                const fade = screen.fade;
+                let drawn = 0;
 
                 ctx.globalCompositeOperation = p === 0 ? 'source-over' : blend;
                 ctx.fillStyle = inks[p];
                 ctx.beginPath();
 
-                const xs = plate.x;
-                const ys = plate.y;
-                const rs = plate.r;
-                const ss = plate.s;
-                const ps = plate.ph;
-                const am = plate.am;
-                const lensRadius = Math.max(1, Math.hypot(w, h) * 0.5);
-                const lensCenterX = w * 0.5;
-                const lensCenterY = h * 0.5;
-                for (let i = 0; i < plate.n; i += 1) {
-                    let r = rs[i] * (1 - SHRINK * ss[i]);
-                    if (r < 0.3) continue;
-                    const ripple = RIPPLE * (0.7 + am[i] * 0.55);
-                    const waveX = time * RIPPLE_RATE + ys[i] * 0.018 + ps[i] * 0.35;
-                    const waveY = time * RIPPLE_RATE * 0.82 + xs[i] * 0.014 + ps[i] * 0.35;
-                    const rippleX = Math.sin(waveX) * ripple;
-                    const rippleY = Math.cos(waveY) * ripple;
-                    r *= 1 + 0.08 * Math.sin((waveX + waveY) * 0.5);
-                    const dx = xs[i] + rippleX - lensCenterX;
-                    const dy = ys[i] + rippleY - lensCenterY;
-                    const distance = Math.hypot(dx, dy);
-                    const lens = (1 - clamp01(distance / lensRadius)) ** 2 * LENS_STRENGTH;
-                    const x = lensCenterX + dx * (1 + lens);
-                    const y = lensCenterY + dy * (1 + lens);
-                    r *= 1 + lens * 0.35;
-                    ctx.moveTo(x + r, y);
-                    ctx.arc(x, y, r, 0, TAU);
+                for (let i = 0; i < screen.n; i += 1) {
+                    const f = fade[i];
+                    if (f < 0.02) continue;
+                    const amount = ink[i];
+                    if (amount < drawInk) continue;
+                    const coverage = amount - eraseAt(xs[i], ys[i]);
+                    if (coverage <= 0) continue;
+                    const r = Math.pow(coverage, DOT_GAMMA) * scale * f;
+                    if (r < MIN_R) continue;
+                    ctx.moveTo(xs[i] + r, ys[i]);
+                    ctx.arc(xs[i], ys[i], r, 0, TAU);
+                    drawn += 1;
                 }
 
-                ctx.fill();
+                if (drawn) ctx.fill();
             }
 
             ctx.globalCompositeOperation = 'source-over';
@@ -412,19 +600,45 @@
         function step(timestamp) {
             if (!running) return;
 
-            if (timestamp - frameLast < 1000 / MAX_FPS) {
-                raf = requestAnimationFrame(step);
-                return;
-            }
-            const dt = last ? (timestamp - last) / 1000 : 1 / 60;
+            const dt = last ? Math.min((timestamp - last) / 1000, 0.1) : FRAME;
             last = timestamp;
-            frameLast = timestamp;
+            time += dt;
+            fieldClock += dt;
 
-            pointer.x = pointer.tx;
-            pointer.y = pointer.ty;
+            const damping = stepPointer(dt);
 
-            update(dt);
-            draw();
+            if (fieldClock >= FIELD_MORPH_EVERY) {
+                fieldClock -= FIELD_MORPH_EVERY;
+                reprint();
+                dirty = true;
+            }
+
+            if (morphClock > 0) {
+                morphClock -= dt;
+                const ease = 1 - Math.exp(-FIELD_MORPH_RESPONSE * dt);
+                for (let p = 0; p < SCREENS; p += 1) {
+                    const screen = screens[p];
+                    const ink = screen.ink;
+                    const tr = screen.tr;
+                    for (let i = 0; i < screen.n; i += 1) ink[i] += (tr[i] - ink[i]) * ease;
+                }
+                if (morphClock <= 0) {
+                    for (let p = 0; p < SCREENS; p += 1) screens[p].ink.set(screens[p].tr);
+                }
+                dirty = true;
+            }
+
+            /* The trail is the only clock the plate has: Opal stops advancing
+               it the moment the pointer's velocity has settled. */
+            if (damping) {
+                updateTrail(dt);
+                dirty = true;
+            }
+
+            if (dirty) {
+                draw();
+                dirty = false;
+            }
 
             raf = requestAnimationFrame(step);
         }
@@ -433,7 +647,6 @@
             if (running) return;
             running = true;
             last = 0;
-            frameLast = 0;
             raf = requestAnimationFrame(step);
         }
 
@@ -453,6 +666,8 @@
                 contentZone.right = contentRect.right - rect.left;
                 contentZone.bottom = contentRect.bottom - rect.top;
             }
+            ruling = Math.min(RULING_MAX, Math.max(RULING_MIN, RULING * w / RULING_DESIGN_W));
+            if (rulingOut) rulingOut.textContent = ruling.toFixed(ruling < 10 ? 1 : 0);
             dpr = Math.min(1.6, window.devicePixelRatio || 1);
             canvas.width = Math.floor(w * dpr);
             canvas.height = Math.floor(h * dpr);
@@ -469,28 +684,31 @@
             }, 120);
         }
 
-        const magnets = initMagnets();
-
         if (hasPointer) {
-            stage.addEventListener('pointermove', (evt) => {
+            window.addEventListener('pointermove', (evt) => {
                 const rect = stage.getBoundingClientRect();
-                pointer.tx = evt.clientX - rect.left;
-                pointer.ty = evt.clientY - rect.top;
-                if (!pointer.active) {
-                    pointer.x = pointer.tx;
-                    pointer.y = pointer.ty;
-                }
-                pointer.active = true;
-            }, { passive: true });
+                const x = evt.clientX - rect.left;
+                const y = evt.clientY - rect.top;
+                pointer.active = x > 0 && x < w && y > 0 && y < h;
 
-            stage.addEventListener('pointerleave', () => {
-                pointer.active = false;
-            });
+                /* pointerTime starts at zero, as Opal's clock does, so the first
+                   move of the page measures against the whole page life and
+                   opens no hole. */
+                const now = evt.timeStamp || performance.now();
+                const elapsed = Math.max(now - pointerTime, 1);
+                pointerTime = now;
+                vel[0].targ = (x - pointer.x) / elapsed;
+                vel[1].targ = (y - pointer.y) / elapsed;
+                pointer.x = x;
+                pointer.y = y;
+                pointerMoved = true;
+            }, { passive: true });
         }
+
+        const magnets = initMagnets();
 
         window.addEventListener('resize', requestResize);
         if (window.ResizeObserver) new ResizeObserver(requestResize).observe(stage);
-
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestResize);
 
         window.addEventListener('neo-theme-change', () => {
