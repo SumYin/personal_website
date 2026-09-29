@@ -47,6 +47,9 @@
                         <a class="nav-link neo-link" href="/#rooms">Work</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link neo-link" href="/#stats">Numbers</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link neo-link" href="/#contact">Contact</a>
                     </li>
                     <li class="nav-item">
@@ -68,7 +71,7 @@
     <!-- Art Hero Section -->
     <section class="neo-art-hero">
         <div class="container">
-            <div class="neo-section-head">
+            <div class="neo-section-head" data-reveal="up">
                 <h1 class="neo-section-title">Art &amp; Projects</h1>
             </div>
             <p class="neo-text-large">
@@ -80,7 +83,7 @@
     <!-- Filter Section -->
     <section class="neo-filter-section">
         <div class="container">
-            <div class="neo-filter-bar">
+            <div class="neo-filter-bar" data-reveal="up">
                 <span class="neo-filter-label">Filter</span>
                 <div class="neo-filter-buttons">
                     <button class="neo-filter-btn active" data-filter="all">All</button>
@@ -99,7 +102,7 @@
          container into an even contact-sheet grid. -->
     <section class="neo-section">
         <div class="container art-container">
-            <div class="neo-gallery" id="gallery">
+            <div class="neo-gallery" id="gallery" data-reveal-stagger>
                 <!-- Gallery items rendered dynamically by main.js -->
             </div>
         </div>
@@ -147,6 +150,7 @@
                     <li><a class="neo-footer__link" href="/#experience"><span>Experience</span></a></li>
                     <li><a class="neo-footer__link" href="/#toolkit"><span>Toolkit</span></a></li>
                     <li><a class="neo-footer__link" href="/#rooms"><span>Work</span></a></li>
+                    <li><a class="neo-footer__link" href="/#stats"><span>Numbers</span></a></li>
                     <li><a class="neo-footer__link" href="/#contact"><span>Contact</span></a></li>
                 </ul>
             </nav>
@@ -254,8 +258,6 @@
 
     <!-- Bootstrap JS -->
     <script src="/js/bootstrap.bundle.min.js"></script>
-    <!-- Image dithering (gallery cards + enlarged preview) -->
-    <script src="/js/dither.js"></script>
     <!-- Custom JS -->
     <script src="/js/main.js"></script>
 </body>

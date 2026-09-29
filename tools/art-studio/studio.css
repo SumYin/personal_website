@@ -1,0 +1,708 @@
+/* ==========================================================================
+   tools/art-studio/studio.css — the studio's own layout
+   --------------------------------------------------------------------------
+   Dev-only. It is served from /__studio/ and is never part of the published
+   site. Everything below the base block reads the site's public --neo-* tokens
+   (see css/style.css), so the studio follows both themes for free and stays
+   recognisably the same design system.
+
+   1. Base
+   2. Top bar and tabs
+   3. Drop zone and batch bar
+   4. Queue cards (the add flow)
+   5. Tables (library and health)
+   6. Status bar and toasts
+   7. Responsive
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BASE
+   -------------------------------------------------------------------------- */
+
+body.studio {
+    margin: 0;
+    background: var(--neo-page);
+    color: var(--neo-text);
+    font-family: var(--neo-font-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* `hidden` has to beat the display rules below, which it cannot do on its own:
+   a class selector outranks the user agent's [hidden] rule. */
+[hidden] {
+    display: none !important;
+}
+
+/* The site's buttons have no disabled treatment; without this a disabled
+   Publish button looks exactly as inviting as an enabled one. */
+.neo-btn:disabled,
+.neo-btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.studio-main {
+    flex: 1;
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: var(--neo-space-xl) var(--neo-space-lg) var(--neo-space-xxxl);
+}
+
+.studio-panel {
+    display: none;
+}
+
+.studio-panel.is-active {
+    display: block;
+}
+
+.studio-empty {
+    color: var(--neo-gray-600);
+    font-size: var(--neo-font-size-body);
+    max-width: 60ch;
+    margin: var(--neo-space-lg) 0 0;
+}
+
+.studio-hint {
+    color: var(--neo-gray-600);
+    font-size: var(--neo-font-size-small);
+    font-family: var(--neo-font-mono);
+}
+
+/* One input style for text, search and select alike. */
+.studio-input {
+    width: 100%;
+    padding: var(--neo-space-sm) var(--neo-space-sm);
+    background: var(--neo-surface);
+    color: var(--neo-text);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    border-radius: var(--neo-radius-none);
+    font-family: var(--neo-font-primary);
+    font-size: var(--neo-font-size-small);
+    min-width: 0;
+}
+
+.studio-input:focus-visible,
+.studio-input:focus {
+    outline: 2px solid var(--neo-primary);
+    outline-offset: -2px;
+}
+
+.studio-input--mono {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+}
+
+.studio-label {
+    display: block;
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-600);
+    margin-bottom: var(--neo-space-xs);
+}
+
+.studio-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--neo-space-xs);
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--neo-gray-700);
+    cursor: pointer;
+    user-select: none;
+}
+
+.studio-check input {
+    accent-color: var(--neo-primary);
+    margin: 0;
+}
+
+.studio-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--neo-space-xs);
+    padding: var(--neo-space-xs) var(--neo-space-sm);
+    font-size: var(--neo-font-size-label);
+}
+
+/* --------------------------------------------------------------------------
+   2. TOP BAR AND TABS
+   -------------------------------------------------------------------------- */
+
+.studio-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-lg);
+    padding: var(--neo-space-sm) var(--neo-space-lg);
+    background: var(--neo-navbar-surface);
+    backdrop-filter: blur(12px);
+    border-bottom: var(--neo-border-width) solid var(--neo-border-color);
+    flex-wrap: wrap;
+}
+
+.studio-top__brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.studio-top__title {
+    font-family: var(--neo-font-display);
+    font-weight: 700;
+    letter-spacing: var(--neo-tracking-display);
+    font-size: var(--neo-font-size-display-sm);
+}
+
+.studio-top__sub {
+    font-family: var(--neo-font-mono);
+    font-size: 0.62rem;
+    color: var(--neo-gray-600);
+    max-width: 46ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-tabs {
+    display: flex;
+    gap: 2px;
+    margin-inline: auto;
+}
+
+.studio-tab {
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    background: var(--neo-surface);
+    color: var(--neo-gray-700);
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    padding: var(--neo-space-sm) var(--neo-space-md);
+    cursor: pointer;
+    transition: background var(--neo-transition-fast), color var(--neo-transition-fast);
+}
+
+.studio-tab:hover {
+    background: var(--neo-gray-100);
+    color: var(--neo-text);
+}
+
+.studio-tab.is-active {
+    background: var(--neo-primary);
+    border-color: var(--neo-primary);
+    color: var(--neo-on-primary);
+}
+
+.studio-tab__count {
+    opacity: 0.7;
+    font-size: 0.95em;
+}
+
+.studio-top__right {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    margin-left: auto;
+}
+
+.studio-badge {
+    font-family: var(--neo-font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: var(--neo-space-xs) var(--neo-space-sm);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    background: var(--neo-surface);
+    color: var(--neo-gray-700);
+    white-space: nowrap;
+}
+
+.studio-badge.is-bad {
+    border-color: var(--neo-primary);
+    color: var(--neo-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. DROP ZONE AND BATCH BAR
+   -------------------------------------------------------------------------- */
+
+.studio-drop {
+    border: 2px dashed var(--neo-border-strong);
+    background: var(--neo-surface);
+    padding: var(--neo-space-xxl) var(--neo-space-lg);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--neo-transition-fast), background var(--neo-transition-fast);
+}
+
+.studio-drop:hover,
+.studio-drop:focus-visible {
+    border-color: var(--neo-primary);
+    outline: none;
+}
+
+.studio-drop.is-over {
+    border-color: var(--neo-primary);
+    border-style: solid;
+    background: var(--neo-gray-100);
+}
+
+.studio-drop__icon {
+    font-size: 2.5rem;
+    color: var(--neo-primary);
+}
+
+.studio-drop__title {
+    font-family: var(--neo-font-display);
+    font-size: var(--neo-font-size-display-sm);
+    font-weight: 700;
+    letter-spacing: var(--neo-tracking-tight);
+    margin: var(--neo-space-sm) 0 var(--neo-space-xs);
+}
+
+.studio-drop__hint {
+    margin: 0;
+    color: var(--neo-gray-600);
+    font-size: var(--neo-font-size-small);
+}
+
+.studio-batch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--neo-space-md);
+    flex-wrap: wrap;
+    margin-top: var(--neo-space-lg);
+    padding: var(--neo-space-sm) var(--neo-space-md);
+    background: var(--neo-interactive);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+}
+
+.studio-batch__left {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-small);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.studio-batch__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. QUEUE CARDS
+   -------------------------------------------------------------------------- */
+
+.studio-queue {
+    display: flex;
+    flex-direction: column;
+    gap: var(--neo-space-md);
+    margin-top: var(--neo-space-lg);
+}
+
+.studio-card {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--neo-space-lg);
+    padding: var(--neo-space-md);
+    background: var(--neo-surface);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+}
+
+.studio-card.is-done {
+    border-color: var(--neo-primary);
+}
+
+.studio-card.is-error {
+    border-color: var(--neo-accent);
+}
+
+.studio-card__preview {
+    position: relative;
+    background: var(--neo-gray-100);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+.studio-card__preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.studio-card__meta {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    color: var(--neo-gray-600);
+    margin-top: var(--neo-space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+
+.studio-card__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--neo-space-md);
+    min-width: 0;
+}
+
+.studio-field--wide {
+    grid-column: 1 / -1;
+}
+
+.studio-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--neo-space-sm);
+    margin-bottom: var(--neo-space-md);
+}
+
+.studio-card__file {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-small);
+    letter-spacing: 0.04em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-pill {
+    font-family: var(--neo-font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px var(--neo-space-sm);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    background: var(--neo-gray-100);
+    color: var(--neo-gray-700);
+    white-space: nowrap;
+}
+
+.studio-pill.is-ok {
+    background: var(--neo-primary);
+    border-color: var(--neo-primary);
+    color: var(--neo-on-primary);
+}
+
+.studio-pill.is-warn {
+    border-color: var(--neo-accent);
+    color: var(--neo-secondary-ink);
+    background: var(--neo-highlight);
+}
+
+.studio-pill.is-bad {
+    background: var(--neo-accent);
+    border-color: var(--neo-accent);
+    color: var(--neo-on-secondary);
+}
+
+.studio-card__actions {
+    display: flex;
+    gap: var(--neo-space-sm);
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: var(--neo-space-md);
+}
+
+.studio-card__error {
+    margin: var(--neo-space-sm) 0 0;
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    color: var(--neo-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. TABLES
+   -------------------------------------------------------------------------- */
+
+.studio-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--neo-space-md);
+}
+
+.studio-search {
+    max-width: 22rem;
+}
+
+.studio-toolbar .studio-input {
+    width: auto;
+    min-width: 9rem;
+}
+
+.studio-toolbar__spacer {
+    flex: 1;
+}
+
+.studio-toolbar__note {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    color: var(--neo-gray-600);
+}
+
+.studio-table {
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    background: var(--neo-surface);
+    overflow-x: auto;
+}
+
+.studio-row {
+    display: grid;
+    align-items: center;
+    gap: var(--neo-space-sm);
+    padding: var(--neo-space-sm) var(--neo-space-md);
+    border-bottom: var(--neo-border-width) solid var(--neo-border-color);
+    min-width: 0;
+}
+
+.studio-row:last-child {
+    border-bottom: 0;
+}
+
+.studio-row--library {
+    grid-template-columns: 32px 56px 120px minmax(150px, 1fr) 120px minmax(150px, 1fr) minmax(150px, 1fr) 170px 150px;
+    min-width: 1180px;
+}
+
+.studio-row--head {
+    background: var(--neo-gray-100);
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-600);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.studio-row--issue {
+    grid-template-columns: minmax(220px, 1fr) minmax(120px, 0.4fr) auto;
+    min-width: 720px;
+}
+
+.studio-row--backup {
+    grid-template-columns: minmax(220px, 1fr) 100px 100px auto;
+    min-width: 640px;
+}
+
+.studio-row__thumb {
+    width: 56px;
+    height: 42px;
+    object-fit: cover;
+    background: var(--neo-gray-100);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+}
+
+.studio-row__cell {
+    min-width: 0;
+    font-size: var(--neo-font-size-small);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.studio-row__cell--mono {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    color: var(--neo-gray-600);
+    word-break: break-all;
+}
+
+.studio-row__actions {
+    display: flex;
+    gap: var(--neo-space-xs);
+    justify-content: flex-end;
+}
+
+.studio-row__actions .neo-btn {
+    padding: var(--neo-space-xs) var(--neo-space-sm);
+    font-size: 0.62rem;
+}
+
+.studio-section-title {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-700);
+    margin: var(--neo-space-xl) 0 var(--neo-space-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-sm);
+}
+
+.studio-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--neo-space-md);
+}
+
+.studio-card-stat {
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    background: var(--neo-surface);
+    padding: var(--neo-space-md);
+}
+
+.studio-card-stat__value {
+    font-family: var(--neo-font-display);
+    font-size: var(--neo-font-size-display-md);
+    font-weight: 700;
+    letter-spacing: var(--neo-tracking-tight);
+}
+
+.studio-card-stat__label {
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-gray-600);
+}
+
+.studio-card-stat.is-bad .studio-card-stat__value {
+    color: var(--neo-primary);
+}
+
+.studio-note {
+    font-size: var(--neo-font-size-small);
+    color: var(--neo-gray-600);
+    margin: var(--neo-space-sm) 0 0;
+    max-width: 80ch;
+}
+
+/* --------------------------------------------------------------------------
+   6. STATUS BAR AND TOASTS
+   -------------------------------------------------------------------------- */
+
+.studio-status {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: var(--neo-space-md);
+    padding: var(--neo-space-sm) var(--neo-space-lg);
+    background: var(--neo-inverse-surface);
+    color: var(--neo-on-inverse);
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-small);
+}
+
+.studio-status__spinner {
+    width: 10px;
+    height: 10px;
+    background: var(--neo-primary);
+    animation: studio-pulse 1s ease-in-out infinite;
+    flex: none;
+}
+
+@keyframes studio-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+}
+
+.studio-status__bar {
+    flex: 1;
+    height: 4px;
+    background: var(--neo-gray-700);
+    max-width: 30rem;
+}
+
+.studio-status__bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--neo-primary);
+    transition: width var(--neo-transition-fast);
+}
+
+.studio-toasts {
+    position: fixed;
+    top: var(--neo-space-lg);
+    right: var(--neo-space-lg);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--neo-space-sm);
+    max-width: min(30rem, 90vw);
+}
+
+.studio-toast {
+    padding: var(--neo-space-sm) var(--neo-space-md);
+    background: var(--neo-surface);
+    border: var(--neo-border-width) solid var(--neo-border-color);
+    border-left: 4px solid var(--neo-primary);
+    font-size: var(--neo-font-size-small);
+    box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
+}
+
+.studio-toast.is-warn {
+    border-left-color: var(--neo-accent);
+}
+
+.studio-toast.is-bad {
+    border-left-color: var(--neo-primary);
+    color: var(--neo-primary);
+}
+
+.studio-toast strong {
+    display: block;
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .studio-main {
+        padding: var(--neo-space-lg) var(--neo-space-md) var(--neo-space-xxxl);
+    }
+
+    .studio-card {
+        grid-template-columns: 1fr;
+    }
+
+    .studio-card__preview {
+        max-width: 320px;
+    }
+
+    .studio-card__fields {
+        grid-template-columns: 1fr;
+    }
+
+    .studio-tabs {
+        order: 3;
+        width: 100%;
+        margin-inline: 0;
+    }
+
+    .studio-tab {
+        flex: 1;
+    }
+}

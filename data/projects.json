@@ -139,6 +139,20 @@
       "category": "space",
       "image": "images/rosetta.jpg",
       "alt": "rosetta"
+    },
+    {
+      "id": "beach-0",
+      "title": "Beach",
+      "category": "cgi",
+      "image": "images/beach-0.jpg",
+      "alt": "Beach"
+    },
+    {
+      "id": "963-0",
+      "title": "963",
+      "category": "cgi",
+      "image": "images/963-0.jpg",
+      "alt": "963"
     }
   ]
 }

@@ -86,7 +86,13 @@
       });
     }
 
+    if (card.classList.contains('fx-force-active')) {
+      const ctrl = ensureController();
+      if (ctrl && ctrl.onEnter) ctrl.onEnter();
+    }
+
     card.addEventListener('mouseleave', (evt) => {
+      if (card.classList.contains('fx-force-active')) return;
       const ctrl = controllers.get(card);
       if (ctrl && ctrl.onLeave) ctrl.onLeave(evt);
     });
@@ -302,6 +308,7 @@
     let width = 0;
     let height = 0;
     let molecules = [];
+    let bondAlpha = 0.22;
 
     const config = {
       minCount: 8,
@@ -313,6 +320,8 @@
     function syncThemeColors() {
       const styles = getComputedStyle(card);
       bodyRgb = parseRgbTriplet(styles.getPropertyValue('--neo-fx-molecule-bond-rgb'));
+      const themeBondAlpha = Number.parseFloat(styles.getPropertyValue('--neo-fx-molecule-bond-alpha'));
+      if (Number.isFinite(themeBondAlpha)) bondAlpha = themeBondAlpha;
     }
 
     function desiredCount() {
@@ -435,7 +444,7 @@
       ctx.rotate(m.rot);
 
       ctx.lineWidth = 1;
-      ctx.strokeStyle = rgba(bodyRgb, 0.22);
+      ctx.strokeStyle = rgba(bodyRgb, bondAlpha);
       for (let i = 0; i < m.bonds.length; i++) {
         const [aIdx, bIdx, order] = m.bonds[i];
         drawBond(m.atoms[aIdx], m.atoms[bIdx], order || 1);
@@ -449,7 +458,7 @@
         ctx.arc(atom.x, atom.y, atom.r, 0, Math.PI * 2);
         ctx.fill();
         if (atom.el === 'H') {
-          ctx.strokeStyle = rgba(bodyRgb, 0.22);
+          ctx.strokeStyle = rgba(bodyRgb, bondAlpha);
           ctx.lineWidth = 1;
           ctx.stroke();
         }

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Studio | sumyinz.com</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <script src="/js/theme.js"></script>
+
+    <!-- The studio borrows the site's tokens, type and buttons so it looks like
+         the thing it edits. Bootstrap is deliberately left out: nothing here
+         uses it and its resets only fight this layout. -->
+    <link href="/css/fonts.css" rel="stylesheet">
+    <link href="/css/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <link href="/__studio/studio.css" rel="stylesheet">
+</head>
+
+<body class="studio">
+
+    <header class="studio-top">
+        <div class="studio-top__brand">
+            <span class="studio-top__title">ART STUDIO</span>
+            <span class="studio-top__sub" id="rootPath">local · loading…</span>
+        </div>
+
+        <nav class="studio-tabs" role="tablist">
+            <button class="studio-tab is-active" data-tab="add" role="tab">Add</button>
+            <button class="studio-tab" data-tab="library" role="tab">
+                Library <span class="studio-tab__count" data-count="library">—</span>
+            </button>
+            <button class="studio-tab" data-tab="health" role="tab">
+                Health <span class="studio-tab__count" data-count="health">—</span>
+            </button>
+        </nav>
+
+        <div class="studio-top__right">
+            <span class="studio-badge" id="backendBadge" title="Thumbnail engine">thumbnails: …</span>
+            <button class="neo-btn neo-btn-secondary studio-icon-btn" id="revealBtn" title="Open the images folder">
+                <i class="bi bi-folder2-open" aria-hidden="true"></i><span>images/</span>
+            </button>
+            <a class="neo-btn neo-btn-secondary studio-icon-btn" href="/art/" target="_blank" rel="noopener">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>Gallery</span>
+            </a>
+            <button class="neo-btn neo-btn-secondary studio-icon-btn" data-theme-toggle title="Theme">
+                <i class="bi bi-sun-fill" data-theme-icon aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="studio-main">
+
+        <!-- ============================ ADD ============================ -->
+        <section class="studio-panel is-active" data-panel="add">
+            <div class="studio-drop" id="dropzone" tabindex="0" role="button"
+                 aria-label="Drop images here or press Enter to choose files">
+                <i class="bi bi-images studio-drop__icon" aria-hidden="true"></i>
+                <p class="studio-drop__title">Drop images here</p>
+                <p class="studio-drop__hint">
+                    or click to choose · PNG, JPG, WebP, GIF, TIFF, AVIF · any number of files
+                </p>
+                <input type="file" id="fileInput" accept="image/*" multiple hidden>
+            </div>
+
+            <div class="studio-batch" id="batchBar" hidden>
+                <div class="studio-batch__left">
+                    <strong data-batch-count>0</strong> ready to publish
+                </div>
+                <div class="studio-batch__controls">
+                    <label class="studio-check" title="Share one title, category and Behance link across the batch; each file still gets its own id.">
+                        <input type="checkbox" id="sameProject"> Same project (variants)
+                    </label>
+                    <label class="studio-check" title="Bump sitemap.xml's lastmod for /art/ when this publish succeeds.">
+                        <input type="checkbox" id="touchSitemap" checked> Update sitemap lastmod
+                    </label>
+                    <button class="neo-btn neo-btn-secondary" id="clearQueue">Clear</button>
+                    <button class="neo-btn neo-btn-primary" id="publishBtn">Publish</button>
+                </div>
+            </div>
+
+            <div class="studio-queue" id="queue"></div>
+
+            <p class="studio-empty" id="queueEmpty">
+                Nothing queued. Every image you drop is renamed, given a gallery entry and
+                given a 1600px WebP thumbnail on publish — all in one pass.
+            </p>
+        </section>
+
+        <!-- ========================== LIBRARY ========================== -->
+        <section class="studio-panel" data-panel="library">
+            <div class="studio-toolbar">
+                <input class="studio-input studio-search" id="librarySearch" type="search" placeholder="Search title, id, file…">
+                <select class="studio-input" id="libraryCategory">
+                    <option value="all">All categories</option>
+                </select>
+                <span class="studio-toolbar__spacer"></span>
+                <span class="studio-toolbar__note" id="librarySelectionNote"></span>
+                <select class="studio-input" id="bulkCategory">
+                    <option value="">Set category…</option>
+                </select>
+                <button class="neo-btn neo-btn-secondary" id="bulkDeleteBtn">Delete selected</button>
+                <button class="neo-btn neo-btn-secondary" id="bulkDeleteFilesBtn" title="Also unlinks the image and its thumbnail from disk.">Delete + files</button>
+                <button class="neo-btn neo-btn-primary" id="saveLibraryBtn" disabled>Save changes</button>
+            </div>
+
+            <div class="studio-table" id="libraryTable"></div>
+        </section>
+
+        <!-- =========================== HEALTH =========================== -->
+        <section class="studio-panel" data-panel="health">
+            <div class="studio-cards" id="healthCards"></div>
+            <div class="studio-table" id="healthIssues"></div>
+        </section>
+
+    </main>
+
+    <footer class="studio-status" id="statusBar" hidden>
+        <span class="studio-status__spinner" aria-hidden="true"></span>
+        <span class="studio-status__text" id="statusText">Working…</span>
+        <span class="studio-status__bar"><span id="statusFill"></span></span>
+    </footer>
+
+    <div class="studio-toasts" id="toasts" aria-live="polite"></div>
+
+    <datalist id="categoryOptions"></datalist>
+
+    <script src="/__studio/studio.js"></script>
+</body>
+
+</html>

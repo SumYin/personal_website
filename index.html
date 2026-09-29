@@ -59,6 +59,9 @@
                         <a class="nav-link neo-link" href="#rooms">Work</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link neo-link" href="#stats">Numbers</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link neo-link" href="#contact">Contact</a>
                     </li>
                     <li class="nav-item">
@@ -77,28 +80,28 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
+    <!-- Hero Section — the register plate: four halftone screens printed on
+         the page itself, with the pointer opening a hole in them. The screens,
+         the field and the pointer live in js/hero.js; the four plate inks are
+         a token pair in css/style.css. -->
     <section id="hero" class="neo-hero">
+        <canvas class="neo-hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+        <span class="neo-hero__trim" aria-hidden="true"></span>
+
         <div class="container">
-            <div class="row align-items-center min-vh-100">
-                <div class="col-lg-6 order-lg-2">
-                    <div class="neo-ascii-container">
-                        <img class="neo-ascii-art img-fluid" src="ascii-art.svg" alt="ASCII portrait of Sum Yin">
-                    </div>
+            <div class="neo-hero__content" data-reveal="up">
+                <p class="neo-label">Hello, I'm</p>
+                <h1 class="neo-title">Sum Yin</h1>
+                <p class="neo-subtitle">Student Engineer &amp; Designer</p>
+                <div class="neo-hero__buttons">
+                    <span data-magnetic><a href="/art/" class="neo-btn neo-btn-primary">My Art!</a></span>
+                    <span data-magnetic><a href="#contact" class="neo-btn neo-btn-secondary">Get in Touch</a></span>
                 </div>
-                <div class="col-lg-6 order-lg-1">
-                    <div class="neo-hero-content">
-                        <p class="neo-label">Hello, I'm</p>
-                        <h1 class="neo-title">SUM YIN</h1>
-                        <p class="neo-subtitle">Student Engineer &amp; Designer</p>
-                        <div class="neo-hero__buttons">
-                            <a href="/art/" class="neo-btn neo-btn-primary">My Art!</a>
-                        </div>
-                        <div class="neo-hero__buttons neo-hero__buttons--stacked">
-                            <a href="#contact" class="neo-btn neo-btn-secondary">Get in Touch</a>
-                        </div>
-                    </div>
-                </div>
+                <p class="neo-hero__spec">
+                    <span><b data-hero-dots>0</b> dots</span>
+                    <span>18 px screen</span>
+                    <span>C 15° · M 75° · Y 0° · K 45°</span>
+                </p>
             </div>
         </div>
     </section>
@@ -106,7 +109,7 @@
     <!-- Experience Section -->
     <section id="experience" class="neo-section neo-section-alt">
         <div class="container">
-            <div class="neo-section-head">
+            <div class="neo-section-head" data-reveal="up">
                 <div class="neo-section-head__row">
                     <div>
                         <span class="neo-section-label">Experience</span>
@@ -150,8 +153,8 @@
                 </p>
             </div>
 
-            <div class="neo-skill-groups">
-                <div class="neo-skill-group">
+            <div class="neo-skill-groups" data-reveal-stagger>
+                <div class="neo-skill-group" data-reveal="up">
                     <div class="neo-skill-group-key"><span>A</span> Programming</div>
                     <div class="neo-skill-group-tags">
                         <span class="neo-skill-tag">Python</span>
@@ -162,7 +165,7 @@
                     </div>
                 </div>
 
-                <div class="neo-skill-group">
+                <div class="neo-skill-group" data-reveal="up">
                     <div class="neo-skill-group-key"><span>B</span> CAD &amp; Simulation</div>
                     <div class="neo-skill-group-tags">
                         <span class="neo-skill-tag">Fusion 360</span>
@@ -172,7 +175,7 @@
                     </div>
                 </div>
 
-                <div class="neo-skill-group">
+                <div class="neo-skill-group" data-reveal="up">
                     <div class="neo-skill-group-key"><span>C</span> Fabrication</div>
                     <div class="neo-skill-group-tags">
                         <span class="neo-skill-tag">3D Printing</span>
@@ -182,7 +185,7 @@
                     </div>
                 </div>
 
-                <div class="neo-skill-group">
+                <div class="neo-skill-group" data-reveal="up">
                     <div class="neo-skill-group-key"><span>D</span> Visual</div>
                     <div class="neo-skill-group-tags">
                         <span class="neo-skill-tag">Blender</span>
@@ -193,7 +196,7 @@
                     </div>
                 </div>
 
-                <div class="neo-skill-group">
+                <div class="neo-skill-group" data-reveal="up">
                     <div class="neo-skill-group-key"><span>E</span> Also</div>
                     <div class="neo-skill-group-tags">
                         <span class="neo-skill-tag neo-skill-tag--aside">Rocket League??</span>
@@ -207,7 +210,7 @@
     <!-- The Other Two Rooms -->
     <section id="rooms" class="neo-section neo-section-alt">
         <div class="container">
-            <div class="neo-section-head">
+            <div class="neo-section-head" data-reveal="up">
                 <span class="neo-section-label">Off the clock</span>
                 <h2 class="neo-section-title">The other two rooms</h2>
                 <p class="neo-section-lede">
@@ -215,8 +218,8 @@
                 </p>
             </div>
 
-            <div class="neo-rooms">
-                <a class="neo-room" href="/art/">
+            <div class="neo-rooms" data-reveal-stagger>
+                <a class="neo-room" data-reveal="scale" href="/art/">
                     <div class="neo-room-visual">
                         <img src="/images/thumbs/juno.webp" alt="Juno — digital painting by Sum Yin" loading="lazy">
                     </div>
@@ -231,9 +234,9 @@
                     </div>
                 </a>
 
-                <a class="neo-room" href="/playground/">
-                    <div class="neo-room-visual neo-room-visual--dither">
-                        <div class="neo-room-dither" data-room-dither></div>
+                <a class="neo-room" data-reveal="fade" href="/playground/">
+                    <div class="neo-room-visual neo-room-visual--effect fx-card fx-force-active" data-fx="molecules">
+                        <canvas class="fx-canvas" aria-hidden="true"></canvas>
                         <span class="neo-room-stamp">04 exhibits</span>
                     </div>
                     <div class="neo-room-body">
@@ -250,10 +253,41 @@
         </div>
     </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="neo-section">
+    <!-- A few useful numbers -->
+    <section id="stats" class="neo-section neo-section-stats">
         <div class="container">
-            <div class="neo-section-head">
+            <div class="neo-section-head" data-reveal="up">
+                <span class="neo-section-label">A few numbers</span>
+                <h2 class="neo-section-title">Things worth counting</h2>
+                <p class="neo-section-lede">
+                    A small selection of results, milestones and numbers that have stuck with me.
+                </p>
+            </div>
+
+            <div class="neo-stats" data-reveal-stagger aria-label="Selected achievements">
+                <article class="neo-stat" data-reveal="up">
+                    <span class="neo-stat-value" data-count-target="43" data-count-decimals="0">43</span>
+                    <span class="neo-stat-label">IB DP score</span>
+                    <span class="neo-stat-detail">International Baccalaureate Diploma</span>
+                </article>
+                <article class="neo-stat neo-stat--highlight" data-reveal="up">
+                    <span class="neo-stat-value" data-count-target="1.073" data-count-decimals="3" data-count-suffix="s">1.073s</span>
+                    <span class="neo-stat-label">Fastest lap</span>
+                    <span class="neo-stat-detail">2025 STEM Racing World Finals</span>
+                </article>
+                <article class="neo-stat" data-reveal="up">
+                    <span class="neo-stat-value" data-count-target="100" data-count-decimals="0" data-count-prefix="Top ">Top 100</span>
+                    <span class="neo-stat-label">Boss Fight</span>
+                    <span class="neo-stat-detail">World's Largest CG Challenge</span>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="neo-section neo-section-alt">
+        <div class="container">
+            <div class="neo-section-head" data-reveal="up">
                 <span class="neo-section-label">Contact</span>
                 <h2 class="neo-section-title">Get In Touch</h2>
                 <p class="neo-section-lede">
@@ -261,24 +295,24 @@
                     through any of the channels below.
                 </p>
             </div>
-            <div class="neo-contact-links">
-                <a href="mailto:contact@sumyinz.com" class="neo-contact-item">
+            <div class="neo-contact-links" data-reveal-stagger>
+                <a href="mailto:contact@sumyinz.com" class="neo-contact-item" data-reveal="up">
                     <i class="bi bi-envelope"></i>
                     <span>contact@sumyinz.com</span>
                 </a>
-                <a href="https://linkedin.com/in/sumyin" target="_blank" class="neo-contact-item">
+                <a href="https://linkedin.com/in/sumyin" target="_blank" class="neo-contact-item" data-reveal="up">
                     <i class="bi bi-linkedin"></i>
                     <span>LinkedIn</span>
                 </a>
-                <a href="https://github.com/SumYin" target="_blank" class="neo-contact-item">
+                <a href="https://github.com/SumYin" target="_blank" class="neo-contact-item" data-reveal="up">
                     <i class="bi bi-github"></i>
                     <span>GitHub</span>
                 </a>
-                <a href="https://behance.net/sumyinz" target="_blank" class="neo-contact-item">
+                <a href="https://behance.net/sumyinz" target="_blank" class="neo-contact-item" data-reveal="up">
                     <i class="bi bi-behance"></i>
                     <span>Behance</span>
                 </a>
-                <a href="https://www.artstation.com/sumyin" target="_blank" class="neo-contact-item">
+                <a href="https://www.artstation.com/sumyin" target="_blank" class="neo-contact-item" data-reveal="up">
                     <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArtStation"><path d="M0 17.723l2.027 3.505h.001a2.424 2.424 0 0 0 2.164 1.333h13.457l-2.792-4.838H0zm24 .025c0-.484-.143-.935-.388-1.314L15.728 2.728a2.424 2.424 0 0 0-2.142-1.289H9.419L21.598 22.54l1.92-3.325c.378-.637.482-.919.482-1.467zm-11.129-3.462L7.428 4.858l-5.444 9.428h10.887z"/></svg>
                     <span>ArtStation</span>
                 </a>
@@ -309,6 +343,7 @@
                     <li><a class="neo-footer__link" href="/#experience"><span>Experience</span></a></li>
                     <li><a class="neo-footer__link" href="/#toolkit"><span>Toolkit</span></a></li>
                     <li><a class="neo-footer__link" href="/#rooms"><span>Work</span></a></li>
+                    <li><a class="neo-footer__link" href="/#stats"><span>Numbers</span></a></li>
                     <li><a class="neo-footer__link" href="/#contact"><span>Contact</span></a></li>
                 </ul>
             </nav>
@@ -416,8 +451,10 @@
 
     <!-- Bootstrap JS -->
     <script src="js/bootstrap.bundle.min.js"></script>
-    <!-- Image dithering (gallery cards, room tiles) -->
-    <script src="js/dither.js"></script>
+    <!-- Interactive effects -->
+    <script src="js/effects.js" defer></script>
+    <!-- Home hero — the register plate -->
+    <script src="js/hero.js" defer></script>
     <!-- Custom JS -->
     <script src="js/main.js"></script>
 </body>

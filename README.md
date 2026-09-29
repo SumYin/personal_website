@@ -11,7 +11,7 @@ css/style.css         the design system + every shared component
 css/playground.css    only what is unique to the playground page
 js/theme.js           light/dark, applied before first paint
 js/main.js            data loading, timeline, gantt, gallery, modals
-js/dither.js          Bayer-dithered field for the playground tile
+js/hero.js            the home hero: four halftone plates printed on the page
 css/fonts.css         self-hosted Space Grotesk + JetBrains Mono
 data/*.json           experience and project content
 tools/                dev-only helpers (see below; never shipped)
@@ -59,6 +59,40 @@ Nothing else needs to move. To tune one theme only, edit that theme's block.
    The universal reset (`*`) has zero specificity, so it loses to Bootstrap's
    element rules — `ol, ul { padding-left: 2rem }` is the one that bites. The
    explicit `ul, ol` reset block in section 2 exists for exactly that reason.
+
+## The hero
+
+The home hero is draft 05 of the `_hero` options ("register"): four halftone
+screens at the classic print angles — C 15°, M 75°, Y 0°, K 45° — ruled 18px,
+each dot sized by superlumin.al's warped fractal noise, with the pointer
+opening a hard-edged hole in the dots. `js/hero.js` draws it, section 6 of
+`css/style.css` is the sheet, the crop mark and the copy, and `index.html`
+has the markup.
+
+It is the only thing on the site that prints in **process** colour rather than
+the brand palette — a separation that resolves needs actual cyan, magenta and
+yellow — so the four inks are their own token, `--neo-hero-inks`, declared in
+both theme blocks:
+
+- **light** — cyan, magenta, yellow and black on the page's own paper; the
+  plates `multiply` where they pile up, which is what resolves them to black.
+- **dark** — the same four plates re-inked to read as light on black, and
+  `screen` where they pile up instead of `multiply`.
+
+`js/hero.js` reads the hero's own background to decide which of the two it is
+printing, so re-inking the hero (or moving it onto another surface) is a token
+edit and never a script edit.
+
+The copy column is centred, and the zone it keeps clear is **measured**, not
+hard-coded: `js/hero.js` reads the copy's own box and thins the ink inside it
+(plus a pad that scales with the sheet), so moving the text never means
+re-tuning the field. The two buttons are magnetic — the `[data-magnetic]`
+wrapper leans toward the pointer, which leaves `.neo-btn`'s own hover
+transform alone.
+
+The section's footprint is deliberate: `--neo-hero-stand` is one viewport plus
+the pad the old two-column hero's stretching row left behind, so the fold and
+every section below it stayed exactly where they were when the hero changed.
 
 ## The footer
 
@@ -137,3 +171,30 @@ Two gotchas these tools exist to work around:
 
 `tools/add_art_projects.py` and `scripts/generate-thumbs.sh` are content
 helpers, not screenshot tooling.
+
+## Art studio
+
+Adding artwork by hand means editing `data/projects.json`, dropping a file into
+`images/` and building `images/thumbs/<name>.webp` to match, getting the field
+order right and remembering the sitemap. `tools/art-studio/` does all of it from
+one drag-and-drop page:
+
+```sh
+node tools/art-studio/server.js      # http://127.0.0.1:8787/__studio/
+```
+
+Drop images in, give them titles, publish. The originals land in `images/`, the
+1600px WebP thumbnails land in `images/thumbs/`, the entries are appended to
+`data/projects.json` in the same field order as the file already uses, and
+`sitemap.xml`'s `/art/` `lastmod` is stamped. It also edits and deletes existing
+entries, renames files on disk, and reports the things that quietly rot: entries
+whose image is gone, thumbnails that are missing or older than their original,
+and images sitting in `images/` that nothing references.
+
+It writes nothing outside `images/`, `images/thumbs/`, `data/projects.json` and
+`sitemap.xml`, backs up `data/projects.json` into the ignored `_studio/backups/`
+before every change, and only answers to loopback. Thumbnails are still
+`scripts/generate-thumbs.sh`'s job — the studio runs that script, and only falls
+back to a single-file encoder where the script cannot run. See
+[`tools/art-studio/README.md`](tools/art-studio/README.md) for the details and the
+API. It does more than `tools/add_art_projects.py`.

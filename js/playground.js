@@ -219,6 +219,8 @@ function typeLine(line, done) {
         closeModal();
       }
     });
+
+    if (window.neoInitScrollAnimations) window.neoInitScrollAnimations();
   }
 
   function terminalLayer() {
@@ -244,6 +246,7 @@ function typeLine(line, done) {
     EXHIBITS.forEach(item => {
       const col = document.createElement('div');
       col.className = 'col';
+      col.dataset.reveal = 'fade';
 
       const fxLayer = item.fx === 'terminal-cli'
         ? terminalLayer()

@@ -143,6 +143,9 @@
                         <a class="nav-link neo-link" href="/#rooms">Work</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link neo-link" href="/#stats">Numbers</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link neo-link" href="/#contact">Contact</a>
                     </li>
                     <li class="nav-item">
@@ -165,13 +168,13 @@
         <!-- Hero Section -->
         <section class="neo-formulas-hero">
             <div class="container">
-                <div class="neo-section-head">
+                <div class="neo-section-head" data-reveal="up">
                     <h1 class="neo-section-title">Playground</h1>
                 </div>
-                <p class="neo-text-large">
+                <p class="neo-text-large" data-reveal="left">
                     A little museum of interactive effects I built by hand. Hover a card to play with it; click for the story and a peek at the code.
                 </p>
-                <p class="neo-text mb-0">
+                <p class="neo-text mb-0" data-reveal="left">
                     Every piece is plain JavaScript — canvas or DOM, no libraries. More exhibits get added when I make them.
                 </p>
             </div>
@@ -181,7 +184,7 @@
         <section class="neo-section" aria-labelledby="exhibits-heading">
             <div class="container">
                 <h2 id="exhibits-heading" class="visually-hidden">Interactive effect exhibits</h2>
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="exhibits-grid">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="exhibits-grid" data-reveal-stagger>
                     <!-- Cards are rendered by JS from the exhibits list -->
                 </div>
             </div>
@@ -227,7 +230,7 @@
             <div class="neo-footer__brand">
                 <p class="neo-footer__wordmark">You've Reached the Footer.</p>
                 <p class="neo-footer__tagline">
-                    I can't lie making a footer is actually quite hard. 
+                    I can't lie making a footer is actually quite hard.
                 </p>
             </div>
 
@@ -237,6 +240,7 @@
                     <li><a class="neo-footer__link" href="/#experience"><span>Experience</span></a></li>
                     <li><a class="neo-footer__link" href="/#toolkit"><span>Toolkit</span></a></li>
                     <li><a class="neo-footer__link" href="/#rooms"><span>Work</span></a></li>
+                    <li><a class="neo-footer__link" href="/#stats"><span>Numbers</span></a></li>
                     <li><a class="neo-footer__link" href="/#contact"><span>Contact</span></a></li>
                 </ul>
             </nav>
@@ -344,8 +348,6 @@
 
     <!-- Bootstrap JS -->
     <script src="/js/bootstrap.bundle.min.js"></script>
-    <!-- Image dithering (room tiles) -->
-    <script src="/js/dither.js"></script>
     <!-- Shared site behavior, including the footer gallery -->
     <script src="/js/main.js"></script>
     <!-- Playground JS (must load first to create cards) -->

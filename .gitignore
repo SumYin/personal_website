@@ -15,6 +15,12 @@ desktop.ini
 # ---------------------------------------------------------------------------
 # Local scratch space used while designing. Nothing here is published.
 # Leading-underscore folders are drafts and teardown copies, never part of the
-# live site.
+# live site. tools/art-studio also parks its projects.json backups in
+# _studio/backups/ and its verification screenshots in _studio/shots/.
 # ---------------------------------------------------------------------------
 _*/
+
+# ---------------------------------------------------------------------------
+# Remove js files in tools folder
+# ---------------------------------------------------------------------------
+pixel.js

@@ -1,4 +1,4 @@
-﻿@import url('./fonts.css');
+@import url('./fonts.css');
 
 /* ==========================================================================
    SUM YIN — SITE STYLESHEET
@@ -111,10 +111,16 @@
     --neo-theme-fx-pdf-surface: #0a0a0a;
     --neo-theme-fx-canvas-bg-rgb: 0, 0, 0;
     --neo-theme-fx-molecule-bond-rgb: 222, 222, 222;
+    --neo-theme-fx-molecule-bond-alpha: 0.5;
     --neo-theme-gantt-bar-label: #ffffff;
 
-    /* Ink the image dither burns in — light on dark, dark on light. */
-    --neo-theme-dither-ink: 255, 255, 255;
+    /* The home hero's register plate — the four process inks, in plate order
+       (C, M, Y, K). The one place the site prints in process colour rather
+       than the brand palette, so they are their own token. Dark paper: the
+       plates are re-inked to read as light, and screen where they pile up
+       (js/hero.js picks the blend off the hero's own background). */
+    --neo-theme-hero-inks: #00cfff #ff2d9b #ffe800 #f2f2f2;
+
 }
 
 /* --------------------------------------------------------------------------
@@ -173,9 +179,12 @@
     --neo-theme-fx-pdf-surface: #ffffff;
     --neo-theme-fx-canvas-bg-rgb: 255, 255, 255;
     --neo-theme-fx-molecule-bond-rgb: 35, 35, 34;
+    --neo-theme-fx-molecule-bond-alpha: 0.22;
     --neo-theme-gantt-bar-label: #0a0a0a;
 
-    --neo-theme-dither-ink: 10, 10, 10;
+    /* Light paper: ink on paper. The plates multiply where they pile up. */
+    --neo-theme-hero-inks: #00a9e0 #e5007d #ffe800 #101010;
+
 }
 
 /* --------------------------------------------------------------------------
@@ -224,8 +233,6 @@
     --neo-stripe-strong: var(--neo-theme-stripe-strong);
     --neo-stripe-soft: var(--neo-theme-stripe-soft);
     --neo-toggler-icon-filter: var(--neo-theme-toggler-icon-filter);
-    --neo-dither-ink: var(--neo-theme-dither-ink);
-
     /* Interactive exhibits (playground) */
     --neo-fx-terminal-text: var(--neo-theme-fx-terminal-text);
     --neo-fx-terminal-header-bg: var(--neo-theme-fx-terminal-header-bg);
@@ -235,7 +242,11 @@
     --neo-fx-pdf-surface: var(--neo-theme-fx-pdf-surface);
     --neo-fx-canvas-bg-rgb: var(--neo-theme-fx-canvas-bg-rgb);
     --neo-fx-molecule-bond-rgb: var(--neo-theme-fx-molecule-bond-rgb);
+    --neo-fx-molecule-bond-alpha: var(--neo-theme-fx-molecule-bond-alpha);
     --neo-gantt-bar-label-color: var(--neo-theme-gantt-bar-label);
+
+    /* Home hero (see 6. HERO) */
+    --neo-hero-inks: var(--neo-theme-hero-inks);
 
     /* Typography — one display face, one mono for every label and key. */
     --neo-font-primary: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -627,15 +638,14 @@ a:hover {
     margin-left: var(--neo-space-sm);
     background-color: transparent;
     color: var(--neo-black);
-    border: var(--neo-border-width) solid var(--neo-border-color);
+    border: none;
     box-shadow: none;
     cursor: pointer;
     transition: var(--neo-transition-fast);
 }
 
 .neo-theme-toggle:hover {
-    background-color: var(--neo-gray-100);
-    border-color: var(--neo-primary);
+    background-color: transparent;
     transform: none;
     box-shadow: none;
 }
@@ -701,73 +711,113 @@ a:hover {
 
 
 /* ==========================================================================
-   6. HERO
+   6. HERO — the register plate
    ========================================================================== */
 
+/* Four halftone screens at the classic print angles (C 15°, M 75°, Y 0°,
+   K 45°) printed straight onto the page: the screens, the noise field that
+   sizes them and the pointer that opens a hole in them all live in
+   js/hero.js. What is here is the sheet they print on, the crop mark and the
+   copy. The old two-column hero is gone with its ASCII portrait.
+
+   The inks are the one thing on the site that is not brand colour — a
+   separation that resolves needs actual cyan, magenta and yellow — so they
+   are their own token, re-declared per theme: ink on light paper, light on
+   black. The sheet itself is only the page, and js/hero.js reads its colour
+   to decide whether the plates multiply or screen where they pile up, so
+   re-inking the hero is a token edit and never a script edit. */
 .neo-hero {
-    min-height: 100vh;
+    /* The crop mark's inset, and the least room the copy keeps from the top
+       and bottom edges of the sheet. */
+    --neo-hero-pad: clamp(1.25rem, 5vw, 5rem);
+    --neo-hero-copy-space: clamp(2.5rem, 6vw, 5rem);
+
+    /* One viewport tall, plus the pad the old hero's stretching row left
+       behind (its Bootstrap row forced min-vh-100 inside 16px of top
+       padding), so the fold and every section below it stay where they were. */
+    --neo-hero-stand: calc(100vh + var(--neo-space-md));
+
+    position: relative;
     display: flex;
     align-items: center;
-    padding: var(--neo-space-md) 0 0;
+    min-height: var(--neo-hero-stand);
+    padding: var(--neo-hero-copy-space) 0;
     margin-top: -60px;
-    background: linear-gradient(135deg, var(--neo-cream) 0%, var(--neo-white) 100%);
-    position: relative;
     overflow: hidden;
+    background-color: var(--neo-cream);
 }
 
-/* Dot grid. Inherits the ink colour, so it inverts with the theme. */
-.neo-hero::before {
+.neo-hero::after {
     content: '';
     position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: clamp(4rem, 12vh, 8rem);
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--neo-cream));
+}
+
+/* The screen itself. The copy's own clear zone is the field's job in
+    js/hero.js — it is measured, so it follows the text wherever the layout
+    puts it. */
+.neo-hero__canvas {
+    position: absolute;
     inset: 0;
-    background-image: radial-gradient(circle at 2px 2px, var(--neo-gray-300) 1px, transparent 0);
-    background-size: 40px 40px;
-    opacity: 0.5;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Cutting guide, inset from the trim of the sheet. */
+.neo-hero__trim {
+    position: absolute;
+    inset: var(--neo-hero-pad);
+    pointer-events: none;
+    border: var(--neo-border-width) dashed var(--neo-border-color);
+}
+
+.neo-hero__content {
+    position: relative;
+    z-index: 2;
+    /* The sheet can be wider than the page it prints on; a headline that runs
+       its full width cannot be read. `fit-content` keeps the column as narrow
+       as its own text, which is also the box js/hero.js measures the ink away
+       from — a full-width block would clear a third of the sheet for nothing. */
+    max-width: 46rem;
+    width: fit-content;
 }
 
 .neo-hero__buttons {
     display: flex;
     gap: var(--neo-space-md);
     flex-wrap: wrap;
+    margin-top: var(--neo-space-xl);
 }
 
-.neo-hero__buttons--stacked {
-    margin-top: var(--neo-space-md);
+/* Magnetic buttons: the wrapper is what leans toward the pointer, never the
+   .neo-btn, so the button keeps the hover transform it inherits from section
+   5. The pull itself lives in js/hero.js. */
+.neo-hero__buttons [data-magnetic] {
+    display: inline-flex;
+    will-change: transform;
 }
 
-/* Enlarged ASCII portrait — the SVG already carries full-bleed sizing. */
-.neo-ascii-container {
-    background-color: var(--neo-inverse-surface);
-    border: var(--neo-border-width) solid var(--neo-border-color);
-    box-shadow: 8px 8px 0 var(--neo-primary);
-    padding: var(--neo-space-lg);
-    position: relative;
-    overflow: hidden;
-    transition: var(--neo-transition-normal);
+/* Press spec — the plate count the canvas reports, the ruling, the angles. */
+.neo-hero__spec {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--neo-space-xs) var(--neo-space-lg);
+    margin-top: var(--neo-space-lg);
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    text-transform: uppercase;
+    letter-spacing: var(--neo-tracking-label);
+    color: var(--neo-gray-600);
 }
 
-.neo-ascii-container:hover {
-    box-shadow: 8px 8px 0 var(--neo-secondary);
-}
-
-.neo-ascii-art {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    filter:
-        saturate(1.15)
-        brightness(1.08)
-        contrast(1.02)
-        drop-shadow(0 0 10px rgba(255, 255, 255, 0.25))
-        drop-shadow(0 0 28px rgba(255, 255, 255, 0.18))
-        drop-shadow(0 0 60px rgba(255, 255, 255, 0.10));
-}
-
-.neo-hero-content {
-    position: relative;
-    z-index: 1;
+.neo-hero__spec b {
+    font-weight: 500;
+    color: var(--neo-marker);
 }
 
 .neo-label {
@@ -781,23 +831,19 @@ a:hover {
 }
 
 .neo-title {
-    font-size: clamp(3rem, 10vw, 6rem);
+    font-size: clamp(2.8rem, 8.5vw, 6.5rem);
     font-weight: 700;
-    line-height: 0.95;
-    margin-bottom: var(--neo-space-md);
+    line-height: 0.9;
+    letter-spacing: var(--neo-tracking-display);
     color: var(--neo-black);
     text-transform: uppercase;
 }
 
-.neo-title span {
-    color: var(--neo-marker);
-}
-
 .neo-subtitle {
-    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-size: clamp(1rem, 2vw, 1.4rem);
     font-weight: 400;
     color: var(--neo-gray-700);
-    margin-bottom: var(--neo-space-xl);
+    margin-top: var(--neo-space-sm);
 }
 
 
@@ -933,9 +979,19 @@ a:hover {
     transform: scale(1.03);
 }
 
-/* The playground card has no photo, so it carries a live dither field instead. */
-.neo-room-visual--dither {
+/* The playground card carries the live molecular soup effect. */
+.neo-room-visual--effect {
     background-color: var(--neo-inverse-surface);
+    border-bottom: var(--neo-border-width) solid var(--neo-gray-300);
+}
+
+.neo-room-visual--effect .fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background-color: rgb(var(--neo-fx-canvas-bg-rgb));
 }
 
 .neo-room-body {
@@ -1005,6 +1061,60 @@ a:hover {
     font-size: var(--neo-font-size-label);
     letter-spacing: 0.1em;
     text-transform: uppercase;
+}
+
+
+/* ==========================================================================\n+   8a. SELECTED NUMBERS\n+   ========================================================================== */
+
+.neo-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: var(--neo-border-width) solid var(--neo-border-strong);
+    border-left: var(--neo-border-width) solid var(--neo-border-strong);
+}
+
+.neo-stat {
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    padding: var(--neo-space-xl);
+    border-right: var(--neo-border-width) solid var(--neo-border-strong);
+    border-bottom: var(--neo-border-width) solid var(--neo-border-strong);
+    background-color: var(--neo-white);
+}
+
+.neo-stat--highlight {
+    background-color: var(--neo-highlight);
+    color: var(--neo-on-secondary);
+}
+
+.neo-stat-value {
+    margin-bottom: auto;
+    font-family: var(--neo-font-display);
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    font-weight: 700;
+    letter-spacing: var(--neo-tracking-tight);
+    line-height: 0.95;
+}
+
+.neo-stat-label {
+    margin-top: var(--neo-space-xl);
+    font-size: var(--neo-font-size-large);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.neo-stat-detail {
+    margin-top: var(--neo-space-sm);
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-small);
+    line-height: 1.5;
+    color: var(--neo-gray-600);
+}
+
+.neo-stat--highlight .neo-stat-detail {
+    color: var(--neo-on-secondary);
+    opacity: 0.75;
 }
 
 
@@ -2158,6 +2268,39 @@ a:hover {
    14. UTILITIES & ANIMATION
    ========================================================================== */
 
+/* Scroll reveals are opt-in so the initial page remains usable without JS. */
+[data-reveal] {
+    --neo-reveal-distance: 24px;
+    opacity: 0;
+    transform: translate3d(0, var(--neo-reveal-distance), 0);
+    transition:
+        opacity var(--neo-reveal-duration, 0.6s) var(--neo-reveal-ease, ease-out),
+        transform var(--neo-reveal-duration, 0.6s) var(--neo-reveal-ease, ease-out);
+    will-change: opacity, transform;
+}
+
+[data-reveal="left"] { transform: translate3d(-var(--neo-reveal-distance), 0, 0); }
+[data-reveal="right"] { transform: translate3d(var(--neo-reveal-distance), 0, 0); }
+[data-reveal="scale"] { transform: scale(0.96); }
+[data-reveal="fade"] { transform: none; }
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+}
+
+[data-reveal-stagger] > [data-reveal] {
+    transition-delay: calc(var(--neo-reveal-index, 0) * 80ms);
+}
+
+[data-reveal-stagger] > [data-reveal]:nth-child(1) { --neo-reveal-index: 0; }
+[data-reveal-stagger] > [data-reveal]:nth-child(2) { --neo-reveal-index: 1; }
+[data-reveal-stagger] > [data-reveal]:nth-child(3) { --neo-reveal-index: 2; }
+[data-reveal-stagger] > [data-reveal]:nth-child(4) { --neo-reveal-index: 3; }
+[data-reveal-stagger] > [data-reveal]:nth-child(5) { --neo-reveal-index: 4; }
+[data-reveal-stagger] > [data-reveal]:nth-child(6) { --neo-reveal-index: 5; }
+
 @keyframes neo-fade-in {
     from {
         opacity: 0;
@@ -2196,6 +2339,12 @@ a:hover {
     .neo-footer__gallery-track {
         transition: none;
     }
+
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
 }
 
 
@@ -2214,13 +2363,11 @@ a:hover {
 }
 
 @media (max-width: 991px) {
+    /* The navbar sits in flow below this breakpoint, so the hero stops sliding
+       under it and keeps the same 60px of extra stand the old one had. */
     .neo-hero {
-        padding-top: 60px;
+        --neo-hero-stand: calc(100vh + 60px);
         margin-top: 0;
-    }
-
-    .neo-ascii-container {
-        margin-bottom: var(--neo-space-xxl);
     }
 
     .neo-timeline {
@@ -2278,12 +2425,16 @@ a:hover {
         flex-direction: column;
     }
 
-    .neo-btn {
-        width: 100%;
+    .neo-stats {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .neo-ascii-art {
-        font-size: 0.35rem;
+    .neo-stat {
+        min-height: 180px;
+    }
+
+    .neo-btn {
+        width: 100%;
     }
 
     .neo-filter-buttons {
@@ -2425,6 +2576,12 @@ a:hover {
     .neo-navbar,
     .neo-footer,
     .neo-modal {
+        display: none !important;
+    }
+
+    /* The register plate is a screen of ink; it has no business on paper. */
+    .neo-hero__canvas,
+    .neo-hero__trim {
         display: none !important;
     }
 

@@ -26,6 +26,10 @@ document.addEventListener('DOMContentLoaded', function () {
         loadExperience();
     }
 
+    // One observer owns every scroll reveal, including content rendered later.
+    initScrollAnimations();
+    initCountUps();
+
     // ============================================
     // PROJECTS / ART GALLERY
     // ============================================
@@ -128,6 +132,7 @@ document.addEventListener('DOMContentLoaded', function () {
         projects.forEach(project => {
             const item = document.createElement('div');
             item.className = 'neo-gallery-item';
+            item.dataset.reveal = 'scale';
             item.dataset.category = (project.category || '').toLowerCase();
             const imageUrl = project.image && project.image.startsWith('/')
                 ? project.image
@@ -269,8 +274,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     String(index + 1).padStart(2, '0') + ' / ' + String(galleryItems.length).padStart(2, '0');
             }
 
-            // The full-resolution view is deliberately undithered: the dither is
-            // a property of the gallery wall, not of the work itself.
             if (modalImage) {
                 modalImage.src = imageUrl;
                 modalImage.alt = label;
@@ -376,6 +379,7 @@ document.addEventListener('DOMContentLoaded', function () {
         experiences.forEach((exp, index) => {
             const item = document.createElement('div');
             item.className = 'neo-timeline-item';
+            item.dataset.reveal = 'up';
             item.style.setProperty('--neo-item-color', getMarkerColor(index, experiences.length));
 
             const markerClass = exp.type === 'education' ? 'neo-timeline-marker neo-timeline-marker-alt' : 'neo-timeline-marker';
@@ -501,7 +505,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let rowsHtml = '';
 
         rows.forEach(row => {
-            rowsHtml += '<div class="neo-gantt-row">';
+            rowsHtml += '<div class="neo-gantt-row" data-reveal="up">';
 
             row.forEach(({ exp, leftPercent, widthPercent, markerColor, barStyle }) => {
                 const barClass = exp.type === 'education' ? 'neo-gantt-bar neo-gantt-bar-alt' : 'neo-gantt-bar';
@@ -687,25 +691,87 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================
 
     function initScrollAnimations() {
-        const observerOptions = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0.1
+        const elements = document.querySelectorAll('[data-reveal]:not(.is-visible)');
+        if (!elements.length) return;
+
+        const showAll = () => elements.forEach(element => element.classList.add('is-visible'));
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            || !('IntersectionObserver' in window)) {
+            showAll();
+            return;
+        }
+
+        if (!initScrollAnimations.observer) {
+            initScrollAnimations.observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                });
+            }, {
+                rootMargin: '0px 0px -8% 0px',
+                threshold: 0.08
+            });
+        }
+
+        elements.forEach(element => initScrollAnimations.observer.observe(element));
+    }
+
+    window.neoInitScrollAnimations = initScrollAnimations;
+
+    function initCountUps() {
+        const counters = document.querySelectorAll('[data-count-target]:not([data-count-ready])');
+        if (!counters.length) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const formatValue = (counter, value) => {
+            const decimals = Number(counter.dataset.countDecimals || 0);
+            const prefix = counter.dataset.countPrefix || '';
+            const suffix = counter.dataset.countSuffix || '';
+            return `${prefix}${value.toFixed(decimals)}${suffix}`;
         };
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('neo-animate');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
+        const finish = counter => {
+            const target = Number(counter.dataset.countTarget);
+            counter.textContent = formatValue(counter, target);
+            counter.dataset.countReady = 'true';
+        };
 
-        document.querySelectorAll('.neo-card, .neo-skill-card, .neo-gantt-row, .neo-timeline-item, .neo-project-card').forEach(el => {
-            el.style.opacity = '0';
-            observer.observe(el);
-        });
+        const animate = counter => {
+            const target = Number(counter.dataset.countTarget);
+            const startedAt = performance.now();
+            const duration = 1100;
+
+            const tick = now => {
+                const progress = Math.min(1, (now - startedAt) / duration);
+                const easedProgress = 1 - Math.pow(1 - progress, 3);
+                counter.textContent = formatValue(counter, target * easedProgress);
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(tick);
+                } else {
+                    finish(counter);
+                }
+            };
+
+            counter.textContent = formatValue(counter, 0);
+            window.requestAnimationFrame(tick);
+        };
+
+        if (reduceMotion || !('IntersectionObserver' in window)) {
+            counters.forEach(finish);
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries, counterObserver) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                animate(entry.target);
+                counterObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.35 });
+
+        counters.forEach(counter => observer.observe(counter));
     }
 
     // ============================================
