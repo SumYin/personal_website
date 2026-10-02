@@ -1,21 +1,6 @@
-/**
- * tools/art-studio/thumbs.js — thumbnail generation (dev only)
- * ---------------------------------------------------------------------------
- * Thumbnails are scripts/generate-thumbs.sh's job, and this module's first move
- * is always to hand the work to it: the script walks images/, and for anything
- * whose thumbnail is missing or older than its original it resizes to 1600px and
- * encodes WebP at quality 82 into images/thumbs/. One upload therefore just makes
- * one more file "stale", and the script picks it up.
- *
- * The script needs macOS `sips` and `cwebp`. When those are not on PATH — a
- * Windows box, or a Mac without Homebrew — the same rule (1600px, q82, never
- * upscaled, same output name) is applied one file at a time by whichever of
- * magick / ffmpeg / cwebp is installed, so the studio keeps working. `describe()`
- * reports which of the two is actually in charge, and why.
- *
- * Child processes are always spawned with ignored stdio and results written to a
- * log file: no pipes, so a chatty encoder can never deadlock the server, and this
- * keeps working where creating named pipes is not allowed.
+/** tools/art-studio/thumbs.js (dev only)
+ * Makes 1600px WebP thumbnails: scripts/generate-thumbs.sh first, then
+ * magick/ffmpeg/cwebp. Children use ignored stdio (no pipe deadlocks).
  */
 
 const { spawn, spawnSync } = require('node:child_process');
@@ -42,11 +27,9 @@ function logFile() {
     return path.join(scratch(), `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.log`);
 }
 
-/* ==========================================================================
-   Detection helpers — all of them avoid stdio pipes
-   ========================================================================== */
+/* ===== Detection helpers (no stdio pipes) ===== */
 
-/** Look for an executable on PATH by hand, so nothing has to be captured. */
+/** Finds an executable on PATH without capturing any output. */
 function findOnPath(names) {
     const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
     for (const dir of dirs) {
@@ -54,7 +37,7 @@ function findOnPath(names) {
             const candidate = path.join(dir, name);
             try {
                 if (fs.statSync(candidate).isFile()) return candidate;
-            } catch { /* keep looking */ }
+            } catch {}
         }
     }
     return null;
@@ -64,17 +47,13 @@ function binary(names) {
     return findOnPath(WIN ? names.map((n) => `${n}.exe`) : names);
 }
 
-/** Does this command exist and exit 0? */
 function canRun(command, args) {
     const result = spawnSync(command, args, { stdio: 'ignore', windowsHide: true });
     return !result.error && result.status === 0;
 }
 
-/**
- * Git Bash, in that order. Windows' own C:\Windows\System32\bash.exe is the WSL
- * launcher, which cannot open a `C:/...` script path the way the repo script
- * expects, so it is deliberately skipped.
- */
+// Prefer Git Bash: Windows' System32 bash.exe is the WSL launcher and
+// cannot open a C:/... script path.
 function detectBash() {
     const known = [
         'C:/Program Files/Git/bin/bash.exe',
@@ -92,7 +71,6 @@ function detectBash() {
 }
 
 let cachedScript;
-/** Can scripts/generate-thumbs.sh actually run here? */
 function detectScript() {
     if (cachedScript) return cachedScript;
 
@@ -112,7 +90,7 @@ function detectScript() {
 }
 
 let cachedEngine;
-/** The single-file fallback engine, or null if the machine has none. */
+/** The fallback engine, or null if none is installed. */
 function detectEngine() {
     if (cachedEngine !== undefined) return cachedEngine;
 
@@ -141,7 +119,7 @@ function detectEngine() {
     return cachedEngine;
 }
 
-/** What the studio should say it is using, and what it would rather use. */
+/** Reports the backend in use and the preferred one. */
 function describe() {
     const script = detectScript();
     const engine = detectEngine();
@@ -166,11 +144,9 @@ function describe() {
     };
 }
 
-/* ==========================================================================
-   Running things
-   ========================================================================== */
+/* ===== Running things ===== */
 
-/** Spawn with no pipes; stdout and stderr land in a log file we can quote back. */
+/** Spawns with no pipes; stdout and stderr go to a log file. */
 function run(command, args) {
     const log = logFile();
     const fd = fs.openSync(log, 'w');
@@ -217,11 +193,9 @@ async function runRepoScript() {
     return { ok: true, log };
 }
 
-/* ==========================================================================
-   Paths
-   ========================================================================== */
+/* ===== Paths ===== */
 
-/** "images/conscious0.png" → "images/thumbs/conscious0.webp" (mirrors js/main.js). */
+/** "images/x.png" -> "images/thumbs/x.webp" (mirrors js/main.js). */
 function thumbRelFor(imageRel) {
     const normalised = String(imageRel || '').replace(/\\/g, '/');
     const slash = normalised.lastIndexOf('/');
@@ -251,17 +225,9 @@ function isStale(srcAbs, outAbs) {
     }
 }
 
-/* ==========================================================================
-   Generation
-   ========================================================================== */
+/* ===== Generation ===== */
 
-/**
- * Generate one thumbnail.
- *
- * @param {boolean} [options.useScript=true] let the repo script try first
- * @returns {Promise<{ok: boolean, backend: string, out: string, bytes: number,
- *                    ms: number, skipped?: boolean, error?: string}>}
- */
+/** Generates one thumbnail; useScript lets the repo script go first. */
 async function generate(srcAbs, outAbs, options = {}) {
     const width = options.width || DEFAULT_WIDTH;
     const quality = options.quality || DEFAULT_QUALITY;
@@ -293,7 +259,7 @@ async function generate(srcAbs, outAbs, options = {}) {
 
     if (engine.id === 'magick') {
         command = binary(['magick']);
-        // 1600x> = shrink to fit width 1600, never enlarge.
+        // '>' shrinks to fit the width but never enlarges.
         args = [srcAbs, '-auto-orient', '-resize', `${width}x>`, '-quality', String(quality), '-define', 'webp:method=6', outAbs];
     } else if (engine.id === 'ffmpeg') {
         command = binary(['ffmpeg']);
@@ -325,13 +291,7 @@ async function generate(srcAbs, outAbs, options = {}) {
     };
 }
 
-/**
- * Generate a batch, one at a time, reporting as it goes. The repo script gets
- * one shot at the whole folder first — that is its natural shape — and anything
- * it could not fix falls through to the single-file engine.
- *
- * @param {Array<{image: string}|string>} entries repo-relative image paths
- */
+/** Generates a batch one at a time, reporting progress as it goes. */
 async function generateMany(entries, options = {}) {
     const onProgress = typeof options.onProgress === 'function' ? options.onProgress : () => {};
     const report = { total: entries.length, done: 0, generated: 0, skipped: 0, failed: 0, results: [], failures: [], engine: null };
@@ -358,7 +318,7 @@ async function generateMany(entries, options = {}) {
         const freshNow = !options.force && !isStale(item.srcAbs, item.outAbs);
 
         if (scriptRan && item.staleBefore && freshNow) {
-            // The script did this one; no need to open it again.
+            // The repo script handled this one; skip the fallback.
             result = { ok: true, backend: 'script', out: item.outAbs, bytes: fs.statSync(item.outAbs).size, ms: 0 };
         } else {
             try {

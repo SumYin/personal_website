@@ -1,78 +1,28 @@
 @import url('./fonts.css');
 
-/* ==========================================================================
-   SUM YIN — SITE STYLESHEET
-   ==========================================================================
+/* ===== 1. Design tokens ===== */
 
-   How this file is organised
-   --------------------------
-   1.  Design tokens        — every colour, space, type and timing value
-   2.  Base & typography    — element defaults and the reset
-   3.  Layout helpers       — sections, headings, cards, text, lists
-   4.  Navigation           — navbar, links, theme toggle
-   5.  Buttons
-   6.  Hero
-   7.  Skills
-   8.  The other two rooms
-   9.  Timeline & Gantt
-   10. Contact & forms
-   11. Art gallery
-   12. Modal
-   13. Footer
-   14. Utilities & animation
-   15. Responsive
-   16. Print
-
-   Rules of the house
-   ------------------
-   — No raw colour, size or timing value below section 2. Everything goes
-     through a token. If a value is needed twice, it becomes a token.
-   — Tokens are declared once in `:root` (dark palette) and once in
-     `:root[data-theme="light"]`. The two blocks have the same shape, in the
-     same order, so they can be diffed line for line.
-   — Every token is either a *theme* token (`--neo-theme-*`, re-declared per
-     theme) or a *public* alias of one (`--neo-*`, declared once). Components
-     only ever read the public aliases.
-   ========================================================================== */
-
-
-/* ==========================================================================
-   1. DESIGN TOKENS
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1a. Dark palette — the site's base. Pure black surfaces, white ink, and the
-   two Lugano Living Lab brand accents: electric violet for every action, volt
-   yellow for highlights. No colour cast in the neutrals — the greys are true
-   greys, so black stays black instead of drifting green.
-   -------------------------------------------------------------------------- */
+/* 1a. Dark palette: black page, white ink, two brand accents. */
 :root {
     color-scheme: dark;
 
-    /* Surfaces and ink.
-       Black page, near-black raised surfaces. The raised tier stays close to
-       the page on purpose: a brighter surface everywhere read as heavy, so the
-       reference's grey is spent only where it earns attention — see
-       `--neo-theme-interactive` below. */
+    /* Raised surfaces stay near-black; only interactive blocks lift. */
     --neo-theme-cream: #000000;                  /* page background   */
     --neo-theme-white: #0a0a0a;                  /* raised surface    */
     --neo-theme-black: #ffffff;                  /* primary ink       */
 
-    /* The one lifted surface, for small interactive blocks that should read as
-       pressable rather than as part of the page: skill tags and secondary
-       buttons. The reference's grey — white at 16% over black (#292929). */
+    /* The one lifted surface: skill tags and secondary buttons. */
     --neo-theme-interactive: #292929;
 
-    /* The two accents. Both are declared in both themes, so a hover can move
-       between them without a theme change. */
+    /* Both accents are declared in both themes, so hovers can swap. */
     --neo-theme-primary: #6633ff;                /* Lugano violet-300 */
     --neo-theme-secondary: #e1ff00;              /* Lugano yellow-300 */
 
-    /* Tints, for when an accent is needed as *text* rather than as a fill. */
+    /* Accent tints, for accent-coloured text. */
     --neo-theme-primary-ink: #b38fff;            /* violet as text    */
     --neo-theme-secondary-ink: #e1ff00;
 
-    /* Neutrals — a true-grey ramp, 100 = closest to the surface */
+    /* Neutral ramp, true greys; 100 = closest to the surface. */
     --neo-theme-gray-100: #0e0e0e;
     --neo-theme-gray-200: #151515;
     --neo-theme-gray-300: #222222;
@@ -83,8 +33,7 @@
     --neo-theme-gray-800: #dedede;
     --neo-theme-gray-900: #f2f2f2;
 
-    /* Rules and shadows. Lugano's own borders are white at 12–16%; the drop
-       shadow is a true black so it only reads on the raised surfaces. */
+    /* Rules and shadows; the black shadow reads only on raised fills. */
     --neo-theme-border-color: rgba(255, 255, 255, 0.12);
     --neo-theme-border-strong: rgba(255, 255, 255, 0.28);
     --neo-theme-shadow-color: rgba(0, 0, 0, 0.65);
@@ -96,7 +45,7 @@
     --neo-theme-overlay-rgb: 0, 0, 0;
     --neo-theme-navbar-surface: rgba(10, 10, 10, 0.72);
 
-    /* The future hatch stays neutral so each bar's accent remains dominant. */
+    /* Neutral future hatch leaves each bar's accent dominant. */
     --neo-theme-stripe-strong: rgba(255, 255, 255, 0.18);
     --neo-theme-stripe-soft: rgba(255, 255, 255, 0.04);
 
@@ -114,21 +63,13 @@
     --neo-theme-fx-molecule-bond-alpha: 0.5;
     --neo-theme-gantt-bar-label: #ffffff;
 
-    /* The home hero's register plate — three screens, C, M, Y. The one place
-       the site prints in process colour rather than the brand palette, so they
-       are their own token, and the values are the pure primaries: the plate's
-       colour is meant to come out of where the three lattices overlap, not out
-       of the ink. Dark paper reads them additively instead, and screens where
-       they pile up (js/hero.js picks the blend off the hero's background). */
+    /* Home hero register plate, printed in pure C/M/Y: the colour comes from
+       where the three screens overlap, not from the ink. */
     --neo-theme-hero-inks: #ff0000 #00ff00 #0000ff;
 
 }
 
-/* --------------------------------------------------------------------------
-   1b. Light palette — same shape, inverted ink. The two accents are unchanged:
-   violet and volt yellow both carry enough contrast on white, and keeping them
-   identical means a component never has to care which theme it is in.
-   -------------------------------------------------------------------------- */
+/* 1b. Light palette: same tokens, inverted ink. */
 :root[data-theme="light"] {
     color-scheme: light;
 
@@ -136,8 +77,7 @@
     --neo-theme-white: #ffffff;
     --neo-theme-black: #0a0a0a;
 
-    /* The light theme's "lifted" surface is a step *down* from white, so a tag
-       or a secondary button still reads as a distinct block against a card. */
+    /* Light theme's lifted surface steps down from white. */
     --neo-theme-interactive: #e6e6e5;
 
     --neo-theme-primary: #6633ff;
@@ -183,19 +123,13 @@
     --neo-theme-fx-molecule-bond-alpha: 0.22;
     --neo-theme-gantt-bar-label: #0a0a0a;
 
-    /* Light paper: ink on paper, so the screens are subtractive and multiply
-       where they pile up — cyan where the 15° screen lands, magenta for the
-       30°, yellow for the 45°, black where all three do. */
+    /* Light paper: subtractive screens multiply where plates overlap. */
     --neo-theme-hero-inks: #00ffff #ff00ff #ffff00;
 
 }
 
-/* --------------------------------------------------------------------------
-   1c. Public aliases. Declared once, in one place, so that (a) component rules
-   never reach for a `--neo-theme-*` name and (b) the theme blocks stay purely
-   about colour. `--neo-accent` and `--neo-primary` are deliberately the same
-   violet: use `--neo-accent` for decorative fills, `--neo-primary` for actions.
-   -------------------------------------------------------------------------- */
+/* 1c. Public aliases, declared once. --neo-accent and --neo-primary are
+   the same violet; use the first for fills, the second for actions. */
 :root {
     /* Colour */
     --neo-cream: var(--neo-theme-cream);
@@ -251,7 +185,7 @@
     /* Home hero (see 6. HERO) */
     --neo-hero-inks: var(--neo-theme-hero-inks);
 
-    /* Typography — one display face, one mono for every label and key. */
+    /* Typography: one display face, one mono for labels. */
     --neo-font-primary: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --neo-font-display: 'Space Grotesk', 'Inter', sans-serif;
     --neo-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
@@ -280,23 +214,17 @@
     --neo-transition-normal: 0.3s ease;
     --neo-transition-slow: 0.5s ease;
 
-    /* Radii — square by default, the neobrutalist house style. */
+    /* Radii: square by default. */
     --neo-radius-none: 0;
     --neo-radius-sm: 4px;
     --neo-radius-md: 8px;
 }
 
 
-/* ==========================================================================
-   2. BASE & TYPOGRAPHY
-   ========================================================================== */
+/* ===== 2. Base & typography ===== */
 
-/* The universal reset. Note that `*` has zero specificity, so it loses to any
-   element-qualified rule — including the ones in bootstrap.min.css, which loads
-   first. The explicit list below re-states what Bootstrap would otherwise win
-   back (`ol, ul { padding-left: 2rem }` is the one that bites, and it indented
-   every footer and card list by 32px). Anything else Bootstrap re-asserts on a
-   bare element should be added here rather than fought at the call site. */
+/* `*` has zero specificity, so Bootstrap's element rules win; the list
+   reset below undoes the 2rem indent it puts on every list. */
 *,
 *::before,
 *::after {
@@ -363,9 +291,7 @@ a {
     transition: var(--neo-transition-fast);
 }
 
-/* Links flip to the second accent on hover, so the two-colour system reads even
-   in body copy. `-ink` rather than the raw fill: the volt yellow is a fill
-   colour and is illegible as text on either surface. */
+/* Links use the -ink tints; the raw accent fills are illegible as text. */
 a:hover {
     color: var(--neo-secondary-ink);
 }
@@ -375,7 +301,7 @@ a:hover {
     color: var(--neo-on-secondary);
 }
 
-/* Keyboard focus. Visible everywhere, and never clipped. */
+/* Keyboard focus: visible everywhere, never clipped. */
 :focus-visible {
     outline: 2px solid var(--neo-primary);
     outline-offset: 2px;
@@ -394,9 +320,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   3. LAYOUT HELPERS
-   ========================================================================== */
+/* ===== 3. Layout helpers ===== */
 
 .neo-section {
     padding: var(--neo-space-xxxl) 0;
@@ -420,8 +344,7 @@ a:hover {
     gap: var(--neo-space-lg);
 }
 
-/* Small boxed label that names the section. Numberless on purpose — it reads
-   as an index tab, not a step in a sequence. */
+/* Small boxed section label; it carries no number. */
 .neo-section-label {
     display: inline-flex;
     align-items: center;
@@ -446,8 +369,7 @@ a:hover {
     margin-bottom: 0;
 }
 
-/* The rule under a section title. Violet, then volt yellow on hover — the
-   accent pair doing the work instead of a colour change on the text. */
+/* Rule under a section title: violet, volt yellow on hover. */
 .neo-section-title::after {
     content: '';
     display: block;
@@ -543,9 +465,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   4. NAVIGATION
-   ========================================================================== */
+/* ===== 4. Navigation ===== */
 
 .neo-navbar {
     background-color: var(--neo-navbar-surface);
@@ -576,8 +496,7 @@ a:hover {
     letter-spacing: 0.05em;
 }
 
-/* Underline grows from the centre on hover — violet line, volt yellow once the
-   pointer is actually on it. */
+/* Underline grows from the centre; volt yellow while hovered. */
 .neo-link::after {
     content: '';
     position: absolute;
@@ -607,10 +526,7 @@ a:hover {
     box-shadow: 1px 1px 0 var(--neo-shadow-color);
 }
 
-/* Current section. The selectors are doubled up on purpose: Bootstrap ships
-   `.navbar-nav .nav-link` and `.navbar-nav .nav-link.active`, which both
-   out-specify a bare `.neo-link-active`, so a single-class rule here is simply
-   ignored. Matching Bootstrap's shape is what actually wins. */
+/* Doubled to out-specify Bootstrap's .navbar-nav .nav-link.active. */
 .neo-link-active,
 .navbar-nav .nav-link.neo-link-active {
     background-color: var(--neo-accent) !important;
@@ -658,9 +574,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   5. BUTTONS
-   ========================================================================== */
+/* ===== 5. Buttons ===== */
 
 .neo-btn {
     display: inline-block;
@@ -676,8 +590,7 @@ a:hover {
     text-align: center;
 }
 
-/* Primary action: violet fill, and the hover swaps it for the volt yellow
-   rather than nudging the same hue. */
+/* Primary action: violet fill; hover swaps it to volt yellow. */
 .neo-btn-primary {
     background-color: var(--neo-primary);
     color: var(--neo-on-primary);
@@ -691,9 +604,7 @@ a:hover {
     box-shadow: 1px 1px 0 var(--neo-shadow-color);
 }
 
-/* Secondary action. Sits on the lifted grey rather than the raised surface, so
-   it reads as a pressable block next to a primary button instead of dissolving
-   into the page. */
+/* Secondary action sits on the lifted grey, next to a primary. */
 .neo-btn-secondary {
     background-color: var(--neo-interactive);
     color: var(--neo-black);
@@ -713,31 +624,16 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   6. HERO — the register plate
-   ========================================================================== */
+/* ===== 6. Hero ===== */
 
-/* Three halftone screens (C 15°, M 30°, Y 45°) printed straight onto the
-   page: the screens, the noise field that sizes them and the pointer that
-   opens a hole in them all live in js/hero.js. What is here is the sheet they
-   print on, the crop mark and the copy. The old two-column hero is gone with
-   its ASCII portrait.
-
-   The inks are the one thing on the site that is not brand colour — a
-   separation that resolves needs actual cyan, magenta and yellow — so they
-   are their own token, re-declared per theme: ink on light paper, light on
-   black. The sheet itself is only the page, and js/hero.js reads its colour
-   to decide whether the plates multiply or screen where they pile up, so
-   re-inking the hero is a token edit and never a script edit. */
+/* Three halftone screens printed on the page; js/hero.js sizes them and
+   picks the multiply or screen blend from the sheet colour. */
 .neo-hero {
-    /* The crop mark's inset, and the least room the copy keeps from the top
-       and bottom edges of the sheet. */
+    /* Crop mark inset, and the copy's minimum room from the sheet edges. */
     --neo-hero-pad: clamp(1.25rem, 5vw, 5rem);
     --neo-hero-copy-space: clamp(2.5rem, 6vw, 5rem);
 
-    /* One viewport tall, plus the pad the old hero's stretching row left
-       behind (its Bootstrap row forced min-vh-100 inside 16px of top
-       padding), so the fold and every section below it stay where they were. */
+    /* One viewport plus 16px; keeps the fold where the old hero put it. */
     --neo-hero-stand: calc(100vh + var(--neo-space-md));
 
     position: relative;
@@ -760,9 +656,7 @@ a:hover {
     background: linear-gradient(to bottom, transparent, var(--neo-cream));
 }
 
-/* The screen itself. The copy's own clear zone is the field's job in
-    js/hero.js — it is measured, so it follows the text wherever the layout
-    puts it. */
+/* The screen; the copy clear zone is measured in js/hero.js. */
 .neo-hero__canvas {
     position: absolute;
     inset: 0;
@@ -782,10 +676,8 @@ a:hover {
 .neo-hero__content {
     position: relative;
     z-index: 2;
-    /* The sheet can be wider than the page it prints on; a headline that runs
-       its full width cannot be read. `fit-content` keeps the column as narrow
-       as its own text, which is also the box js/hero.js measures the ink away
-       from — a full-width block would clear a third of the sheet for nothing. */
+    /* fit-content keeps the column as narrow as its text, which is also the
+       box js/hero.js measures the ink away from. */
     max-width: 46rem;
     width: fit-content;
 }
@@ -797,15 +689,13 @@ a:hover {
     margin-top: var(--neo-space-xl);
 }
 
-/* Magnetic buttons: the wrapper is what leans toward the pointer, never the
-   .neo-btn, so the button keeps the hover transform it inherits from section
-   5. The pull itself lives in js/hero.js. */
+/* Wrapper leans toward the pointer; .neo-btn keeps its hover transform. */
 .neo-hero__buttons [data-magnetic] {
     display: inline-flex;
     will-change: transform;
 }
 
-/* Press spec — the plate count the canvas reports, the ruling, the angles. */
+/* Press spec: plate count, ruling and screen angles. */
 .neo-hero__spec {
     display: flex;
     flex-wrap: wrap;
@@ -850,11 +740,9 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   7. SKILLS
-   ========================================================================== */
+/* ===== 7. Skills ===== */
 
-/* Skills grouped by what they are actually used for, rather than one cloud. */
+/* Skills are grouped by use, not listed in one cloud. */
 .neo-skill-groups {
     display: grid;
     gap: 0;
@@ -896,8 +784,7 @@ a:hover {
     gap: var(--neo-space-sm);
 }
 
-/* Skill tag. Same lifted grey as a secondary button: a tag is a small pressable
-   block, so it wants to stand off the surface rather than match it. */
+/* Skill tag: same lifted grey as a secondary button. */
 .neo-skill-tag {
     display: inline-block;
     font-family: var(--neo-font-mono);
@@ -933,9 +820,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   8. THE OTHER TWO ROOMS
-   ========================================================================== */
+/* ===== 8. The other two rooms ===== */
 
 .neo-rooms {
     display: grid;
@@ -1067,7 +952,7 @@ a:hover {
 }
 
 
-/* ==========================================================================\n+   8a. SELECTED NUMBERS\n+   ========================================================================== */
+/* ===== 8a. Selected numbers ===== */
 
 .neo-stats {
     display: grid;
@@ -1121,9 +1006,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   9. TIMELINE & GANTT
-   ========================================================================== */
+/* ===== 9. Timeline & Gantt ===== */
 
 .neo-timeline-toggle {
     display: flex;
@@ -1262,7 +1145,7 @@ a:hover {
     text-transform: uppercase;
 }
 
-/* ---- Gantt ------------------------------------------------------------- */
+/* ---- Gantt ---- */
 
 .neo-gantt-timeline {
     position: relative;
@@ -1364,8 +1247,7 @@ a:hover {
     display: contents;
 }
 
-/* Bars are translucent glass tinted by the entry's accent hue, so the label
-   inside can stay light ink on a dark surface. */
+/* Bars are translucent glass tinted by the entry's accent hue. */
 .neo-gantt-bar {
     position: absolute;
     top: 0;
@@ -1478,9 +1360,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   10. CONTACT & FORMS
-   ========================================================================== */
+/* ===== 10. Contact & forms ===== */
 
 .neo-contact-links {
     display: grid;
@@ -1569,12 +1449,9 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   11. ART GALLERY
-   ========================================================================== */
+/* ===== 11. Art gallery ===== */
 
-/* The gallery wants more room than the reading container, but not so much that
-   the outer tiles crowd the viewport edge. */
+/* Gallery container is wider than the reading container. */
 .art-container {
     max-width: 1600px;
     padding-left: clamp(1rem, 3.5vw, 3rem);
@@ -1648,25 +1525,8 @@ a:hover {
     color: var(--neo-on-primary);
 }
 
-/* Gallery grid
-   ---------------------------------------------------------------------------
-   Three things make it behave, and each has to stay exactly as it is:
-
-     1. `repeat(3, 1fr)` + `dense`, with NO `grid-auto-rows`. Rows size
-        themselves to whatever content lands in them and `dense` back-fills the
-        gaps the wide tiles leave behind.
-
-     2. The photograph sits in normal flow at `width: 100%; height: auto` — never
-        cropped, never given spare height, so no band can open above or below it.
-
-     3. `.neo-project-card` is a plain block at `height: 100%`. A tile stretched
-        to cover a row track hands every spare pixel to the bottom lip, the
-        `.neo-project-info` strip. That is what fills the gaps: the lip grows,
-        the picture does not.
-
-   Sizes come from js/main.js, which shuffles the tiles and deals
-   `size-large` / `size-tall` / `size-featured` (the first tile is always
-   featured) so the wall differs on every visit. */
+/* `repeat(3, 1fr)` + dense, no grid-auto-rows; tile sizes are dealt by
+   js/main.js, which also shuffles the wall. */
 .neo-gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1697,10 +1557,8 @@ a:hover {
 }
 
 .neo-project-card {
-    /* Plain block, exactly as the original. `height: 100%` is what lets a tile
-       stretched to its row track pass the slack down to the bottom lip. Do not
-       make this a flex column — that moves the slack into the image frame and
-       reintroduces the empty band above and below the picture. */
+    /* Plain block at height: 100%; a stretched tile passes the slack to the
+       lip below. A flex column would push it into the image frame. */
     height: 100%;
     background-color: var(--neo-white);
     border: var(--neo-border-width) solid var(--neo-border-color);
@@ -1714,8 +1572,7 @@ a:hover {
     box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 var(--neo-shadow-color);
 }
 
-/* Hugs the photograph exactly — no aspect-ratio, no flex. Any height the card
-   has beyond the picture's own belongs to the lip below, not to a band here. */
+/* No aspect-ratio or flex; extra card height belongs to the lip. */
 .neo-project-image {
     position: relative;
     overflow: hidden;
@@ -1768,10 +1625,7 @@ a:hover {
     color: var(--neo-on-secondary);
 }
 
-/* The bottom lip. The card is a plain block at `height: 100%`, so this strip
-   simply occupies whatever room is left below the picture — which is exactly how
-   a stretched tile closes its gap without the photograph being cropped or
-   padded. Nothing else is needed here: no flex, no auto margins. */
+/* Bottom lip: the room left below the picture in a stretched tile. */
 .neo-project-info {
     padding: var(--neo-space-lg);
     border-top: var(--neo-border-width) solid var(--neo-border-color);
@@ -1792,9 +1646,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   12. MODAL
-   ========================================================================== */
+/* ===== 12. Modal ===== */
 
 .neo-modal {
     display: none;
@@ -1828,8 +1680,7 @@ a:hover {
     flex-direction: column;
 }
 
-/* Thin toolbar rather than a boxed header — the frame should disappear and
-   leave only the work. */
+/* Thin toolbar: the frame should not compete with the work. */
 .neo-modal-bar {
     display: flex;
     align-items: center;
@@ -1938,41 +1789,15 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   13. FOOTER
-   ==========================================================================
-   Three parts on one black plate, after luganolivinglab.ch:
-
-    .neo-footer__top        the directory — brand and tagline on the left,
-                        two link columns on the right
-     .neo-footer__links-bar  the contact row: every way to reach the site,
-                             listed once. Nothing below it repeats one.
-     .neo-footer__plates     two rectangles on a 50/50 split, both flush to the
-                             left, right and bottom edges. The tall one is the
-                             grey brand block with the wordmark; the short one
-                             is the volt-yellow contact plate.
-
-   The whole footer is full-bleed: the bands carry the horizontal padding and
-   `.neo-footer` itself carries none. That is what makes the plates meet the
-   page edges instead of floating inside an inset — do not put horizontal
-   padding back on `.neo-footer`.
-
-   Both plate fills are pinned literals, not theme tokens: the footer does not
-   invert between themes, so `--neo-white` in the light theme would turn the
-   grey plate white. Every other value it reads is theme-independent too — see
-   `node tools/audit-theme-scope.js "13. FOOTER" "14. UTILITIES"`.
-   ------------------------------------------------------------------------- */
+/* ===== 13. Footer ===== */
 .neo-footer {
-    /* Every gap and both plate heights derive from these numbers, so the whole
-       footer rescales from one place. */
+    /* All footer gaps and plate heights derive from these numbers. */
     --neo-footer-pad: clamp(1.25rem, 3vw, 3rem);
     --neo-footer-gap: clamp(1rem, 1.75vw, 1.75rem);
     --neo-footer-ink: #ffffff;
     --neo-footer-ink-muted: rgba(255, 255, 255, 0.56);
 
-    /* Both plate heights trace back to one number: the action plate is a fixed
-       fraction of it (2.6 : 1) and the gallery plate rides 1.25x of it, so the
-       art box can be stretched taller without touching the yellow plate. */
+    /* Action plate is a fixed 2.6:1 fraction of this; art plate 1.25x. */
     --neo-footer-tall: clamp(15rem, 24vw, 22rem);
     --neo-footer-short: calc(var(--neo-footer-tall) / 2.6);
     --neo-footer-gallery: calc(var(--neo-footer-tall) * 1.25);
@@ -1987,10 +1812,7 @@ a:hover {
     color: inherit;
 }
 
-/* ---- Part 1: the directory ----------------------------------------------
-   Brand takes the free space; the two link columns are content-sized and ride
-   the right edge, so the directory hugs the right side instead of starting at
-   the centre of the footer. Their text is right-aligned (see link columns). */
+/* ---- Part 1: the directory ---- */
 .neo-footer__top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -2015,10 +1837,8 @@ a:hover {
     color: var(--neo-footer-ink-muted);
 }
 
-/* ---- Link columns ------------------------------------------------------- */
-/* The directory hugs the right edge: both columns right-align their titles and
-   links so the group sits against the page's right side instead of starting at
-   the centre of the footer. */
+/* ---- Link columns ---- */
+/* Columns right-align; the directory hugs the right edge. */
 .neo-footer__col {
     text-align: right;
 }
@@ -2075,8 +1895,7 @@ a:hover {
     color: var(--neo-highlight);
 }
 
-/* Arrow that trails a link and steps forward on hover — the same gesture the
-   reference uses on its social row. */
+/* Arrow trails a link and steps forward on hover. */
 .neo-footer__arrow {
     width: 0.85em;
     height: 0.85em;
@@ -2084,9 +1903,7 @@ a:hover {
     transition: var(--neo-transition-fast);
 }
 
-/* ---- Part 2: every contact method, once ---------------------------------
-    A cell per link in a fixed 5-column track, constrained to the grey plate
-    above it instead of stretching across the full footer. */
+/* ---- Part 2: every contact method, once ---- */
 .neo-footer__links-bar {
     display: grid;
      width: 50%;
@@ -2114,12 +1931,8 @@ a:hover {
     transform: translate(2px, -2px);
 }
 
-/* ---- Part 3: the two plates --------------------------------------------
-   Full-bleed by construction: the grid has no gap and no inset, so the two
-   plates meet each other in the middle and the page edges on the outside.
-   Both plate fills are pinned literals rather than theme tokens: the footer
-   does not invert, so `--neo-white` here would turn the grey plate white in the
-   light theme. #292929 is the dark theme's raised-surface grey. */
+/* ---- Part 3: the two plates ----
+   Full-bleed grid; fills are pinned literals, not theme tokens. */
 .neo-footer__plates {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2138,9 +1951,7 @@ a:hover {
 
 .neo-footer__plate--gallery {
     position: relative;
-    /* 1.25x the reference plate height, extruded upward: the plates row aligns
-       to its bottom edge, so the extra height is spent covering the black band
-       above it rather than moving anything below. */
+    /* 1.25x the reference plate height; the row aligns to its bottom. */
     height: var(--neo-footer-gallery);
     padding: 0;
     overflow: hidden;
@@ -2203,8 +2014,7 @@ a:hover {
     object-fit: cover;
 }
 
-/* The mark is the block's own first line, not an overlay: the plate's height is
-   what gives the footer its weight, so the type just sits in it. */
+/* The mark is the block's first line, not an overlay. */
 .neo-footer__plate-mark {
     margin: 0;
     font-family: var(--neo-font-display);
@@ -2224,11 +2034,7 @@ a:hover {
     line-height: 1.5;
 }
 
-/* ---- The action plate ---------------------------------------------------
-   Contact, in the volt yellow. Hover drops it to grey so the two accents trade
-   places rather than one of them just dimming. The grey is pinned here rather
-   than read from `--neo-white`: the footer does not invert between themes, so
-   it must not pick up a theme-dependent value. */
+/* ---- The action plate ---- */
 .neo-footer__plate--action {
     position: relative;
     align-self: end;
@@ -2267,11 +2073,9 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   14. UTILITIES & ANIMATION
-   ========================================================================== */
+/* ===== 14. Utilities & animation ===== */
 
-/* Scroll reveals are opt-in so the initial page remains usable without JS. */
+/* Scroll reveals are opt-in; the page works without JS. */
 [data-reveal] {
     --neo-reveal-distance: 24px;
     opacity: 0;
@@ -2351,9 +2155,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   15. RESPONSIVE
-   ========================================================================== */
+/* ===== 15. Responsive ===== */
 
 @media (max-width: 1199px) {
     .neo-footer__top {
@@ -2366,8 +2168,7 @@ a:hover {
 }
 
 @media (max-width: 991px) {
-    /* The navbar sits in flow below this breakpoint, so the hero stops sliding
-       under it and keeps the same 60px of extra stand the old one had. */
+    /* Below this breakpoint the navbar is in flow; hero keeps 60px. */
     .neo-hero {
         --neo-hero-stand: calc(100vh + 60px);
         margin-top: 0;
@@ -2476,18 +2277,14 @@ a:hover {
         min-width: 60px;
     }
 
-     /* Footer stacks: brand block first, then the directory columns two-up. The
-         plates stay side by side at 50/50 until the phone breakpoint. The
-         contact row drops to two columns so five links don't run off the edge. */
+     /* Footer stacks; plates stay 50/50, contact drops to two columns. */
     .neo-footer {
         --neo-footer-gap: 3.5rem;
         --neo-footer-tall: clamp(11rem, 30vw, 15rem);
         --neo-footer-pad: 1.5rem;
     }
 
-    /* Two columns of links beside each other would leave about 150px each,
-       which overflows on anything longer than "Playground", so the directory
-       goes to a single column here rather than two. */
+    /* Two link columns leave ~150px each; use one here. */
     .neo-footer__top {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -2508,9 +2305,8 @@ a:hover {
         padding: var(--neo-space-lg) var(--neo-space-md);
     }
 
-    /* The action plate fills the rest of the row so both plates still share one
-       bottom edge. `height: auto` is needed alongside the stretch: the base
-       rule pins an explicit height, and an explicit height beats `align-self`. */
+    /* Stretch the action plate to share the row's bottom edge; height: auto
+       is needed because the base rule's explicit height beats align-self. */
     .neo-footer__plate--action {
         align-self: stretch;
         height: auto;
@@ -2548,15 +2344,13 @@ a:hover {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Five contact links on one narrow column would wrap raggedly; one per row
-       is tidier and still short. */
+    /* Five links per row wrap raggedly on a phone; one per row. */
     .neo-footer__links-bar {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--neo-space-sm);
     }
 
-    /* Below this the action plate has no room for a big label beside the arrow,
-       so both shrink and the label wraps. */
+    /* Label shrinks and wraps: no room beside the arrow. */
     .neo-footer__plate-mark {
         font-size: var(--neo-font-size-display-sm);
     }
@@ -2571,9 +2365,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   16. PRINT
-   ========================================================================== */
+/* ===== 16. Print ===== */
 
 @media print {
     .neo-navbar,
@@ -2582,7 +2374,7 @@ a:hover {
         display: none !important;
     }
 
-    /* The register plate is a screen of ink; it has no business on paper. */
+    /* The register plate is a screen of ink; hide it in print. */
     .neo-hero__canvas,
     .neo-hero__trim {
         display: none !important;

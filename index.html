@@ -13,20 +13,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sum Yin | Student Engineer &amp; Designer</title>
-    <meta name="description" content="Personal site of Sum Yin — a student engineer and designer in Barcelona. Engineering and design work, plus a playground of hand-built interactive effects.">
+    <meta name="description" content="Personal site of Sum Yin — a student engineer and designer in Barcelona. Engineering and design work, plus printable data booklets for mathematics, physics and chemistry.">
     <meta name="keywords" content="Sum Yin, student engineer, designer, portfolio, creative coding, interactive effects, generative art, Barcelona, engineering, design">
     <meta name="author" content="Sum Yin">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://www.sumyinz.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Sum Yin | Student Engineer &amp; Designer">
-    <meta property="og:description" content="Engineering and design work, generative art, and a playground of hand-built interactive effects.">
+    <meta property="og:description" content="Engineering and design work, generative art, and printable mathematics, physics and chemistry data booklets.">
     <meta property="og:url" content="https://www.sumyinz.com/">
     <meta property="og:site_name" content="Sum Yin">
     <meta property="og:image" content="https://www.sumyinz.com/logo.svg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sum Yin | Student Engineer &amp; Designer">
-    <meta name="twitter:description" content="Engineering and design work, generative art, and a playground of hand-built interactive effects.">
+    <meta name="twitter:description" content="Engineering and design work, generative art, and printable mathematics, physics and chemistry data booklets.">
     <meta name="twitter:image" content="https://www.sumyinz.com/logo.svg">
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <script src="/js/theme.js"></script>
@@ -65,7 +65,7 @@
                         <a class="nav-link neo-link" href="#contact">Contact</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="/playground/">Playground</a>
+                        <a class="nav-link neo-link" href="/data-booklets/">Data Booklets</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link neo-link" href="/art/">Art</a>
@@ -80,10 +80,7 @@
         </div>
     </nav>
 
-    <!-- Hero Section — the register plate: three halftone screens printed on
-         the page itself, with the cursor opening a hole in them that closes
-         behind it. Screens and cursor come from Opal Camera's footer, the field
-         they print is ours; js/hero.js draws it and css/style.css inks it. -->
+    <!-- Hero Section -->
     <section id="hero" class="neo-hero">
         <canvas class="neo-hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
         <span class="neo-hero__trim" aria-hidden="true"></span>
@@ -238,19 +235,19 @@
                     </div>
                 </a>
 
-                <a class="neo-room" data-reveal="fade" href="/playground/">
+                <a class="neo-room" data-reveal="fade" href="/data-booklets/">
                     <div class="neo-room-visual neo-room-visual--effect fx-card fx-force-active" data-fx="molecules">
                         <canvas class="fx-canvas" aria-hidden="true"></canvas>
-                        <span class="neo-room-stamp">04 exhibits</span>
+                        <span class="neo-room-stamp">03 booklets</span>
                     </div>
                     <div class="neo-room-body">
-                        <span class="neo-room-index">02 — Playground</span>
-                        <h3 class="neo-room-title">Interactive effects</h3>
+                        <span class="neo-room-index">02 — Data Booklets</span>
+                        <h3 class="neo-room-title">Study editions</h3>
                         <p class="neo-room-text">
-                            A small museum of things I built by hand in plain JavaScript — a Lorenz
-                            attractor, a cursor-driven vector field, drifting molecules.
+                            Maths, physics and chemistry reference booklets, re-typeset page for
+                            page so the page you revise is the page you turn to in the exam.
                         </p>
-                        <span class="neo-room-action">Play with them <i class="bi bi-arrow-right"></i></span>
+                        <span class="neo-room-action">Open the booklets <i class="bi bi-arrow-right"></i></span>
                     </div>
                 </a>
             </div>
@@ -324,14 +321,9 @@
         </div>
     </section>
 
-    <!-- Footer — asymmetric: tall brand plate left, short accent plate right -->
+    
     <!-- ===================================================================
-         Footer — three parts on one black plate, after luganolivinglab.ch:
-         a directory, then every contact method exactly once, then two plates
-         on a 50/50 split that run flush to the left, right and bottom edges.
-         Kept byte-identical on all three pages; edit it here and mirror the
-         change with `node tools/sync-footer.js --write`.
-         =================================================================== -->
+         Footer: edit art/index.html, then run tools/sync-footer.js --write -->
     <footer class="neo-footer">
         <div class="neo-footer__top">
             <div class="neo-footer__brand">
@@ -364,8 +356,8 @@
                         </a>
                     </li>
                     <li>
-                        <a class="neo-footer__link" href="/playground/">
-                            <span>Playground</span>
+                        <a class="neo-footer__link" href="/data-booklets/">
+                            <span>Data Booklets</span>
                             <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
                                 <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
                             </svg>
@@ -377,7 +369,7 @@
 
         </div>
 
-        <!-- Every way to reach the site, once. Nothing below repeats these. -->
+        
         <div class="neo-footer__links-bar">
             <a class="neo-footer__contact-link" href="mailto:contact@sumyinz.com">
                 <span>Email</span>
@@ -457,7 +449,7 @@
     <script src="js/bootstrap.bundle.min.js"></script>
     <!-- Interactive effects -->
     <script src="js/effects.js" defer></script>
-    <!-- Home hero — the register plate -->
+    <!-- Home hero -->
     <script src="js/hero.js" defer></script>
     <!-- Custom JS -->
     <script src="js/main.js"></script>

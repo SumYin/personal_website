@@ -1,12 +1,3 @@
-/* ============================================
-   PLAYGROUND PAGE — STYLES
-   Only what is specific to the playground page.
-   Everything shared (tokens, buttons, sections,
-   footer) lives in style.css and must not be
-   re-declared here. Read tokens from style.css
-   rather than hard-coding values.
-   ============================================ */
-
 /* Hero */
 .neo-formulas-hero {
     padding: var(--neo-space-xxxl) 0 var(--neo-space-xl);
@@ -41,8 +32,7 @@
     transition: opacity 220ms ease;
 }
 
-/* The live effect paints onto the card surface, so the card copy has to get
-   out of its way. Needed on every theme now that the dark palette is default. */
+/* Live effect paints on the card surface; copy sits above it. */
 .neo-formula-card:hover::before,
 .neo-formula-card.fx-force-active::before {
     opacity: 1;
@@ -126,9 +116,7 @@
     background-color: var(--neo-gray-100);
 }
 
-/* ============================================
-   FX CARD LAYERS — adapted for neo theme
-   ============================================ */
+/* ---- FX card layers ---- */
 
 
 
@@ -295,9 +283,7 @@
     opacity: 0.1;
 }
 
-/* ============================================
-   FORMULA PDF MODAL
-   ============================================ */
+/* ---- Formula PDF modal ---- */
 
 .neo-formula-modal-content {
     max-width: min(1280px, 96vw);
@@ -404,9 +390,7 @@
     }
 }
 
-/* ============================================
-   PLAYGROUND EXHIBIT MODAL ("plaque")
-   ============================================ */
+/* ---- Playground exhibit modal ("plaque") ---- */
 
 .neo-exhibit-modal-content {
     max-width: min(760px, 94vw);
@@ -495,3 +479,19 @@
 .neo-exhibit-source {
     margin-top: var(--neo-space-sm);
 }
+
+
+/* ---- Booklet card additions ---- */
+
+/* Subject line above the title, e.g. "01 - Mathematics". */
+.neo-formula-index {
+    display: block;
+    font-family: var(--neo-font-mono);
+    font-size: var(--neo-font-size-label);
+    font-weight: 600;
+    letter-spacing: var(--neo-tracking-label);
+    text-transform: uppercase;
+    color: var(--neo-marker);
+    margin-bottom: var(--neo-space-sm);
+}
+

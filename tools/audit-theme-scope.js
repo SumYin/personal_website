@@ -1,12 +1,6 @@
-/**
- * tools/audit-theme-scope.js — dev only
- * ---------------------------------------------------------------------------
- * Reports, for any block of CSS, which custom properties it reads and whether
- * each one is re-declared per theme. A token declared in BOTH theme blocks will
- * change value when the visitor flips the theme; anything the footer reads must
- * not, because the footer is the one surface that stays black either way.
- *
- *   node tools/audit-theme-scope.js "13. FOOTER" "14. UTILITIES"
+/** tools/audit-theme-scope.js (dev only)
+ * Lists the tokens a CSS block reads and flags theme-dependent ones.
+ * node tools/audit-theme-scope.js "13. FOOTER" "14. UTILITIES"
  */
 
 const fs = require('node:fs');
@@ -28,7 +22,7 @@ if (start === -1 || end === -1) {
 }
 const block = css.slice(start, end);
 
-// Theme blocks: dark lives in the first `:root {`, light in the data-theme one.
+// Dark is the first :root block; light is :root[data-theme="light"].
 const lightStart = css.indexOf(':root[data-theme="light"]');
 const aliasStart = css.indexOf('1c. Public aliases');
 const darkBlock = css.slice(css.indexOf(':root {'), lightStart);

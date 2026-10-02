@@ -1,26 +1,6 @@
-/**
- * tools/art-studio/server.js — the art studio (dev only, never shipped)
- * ---------------------------------------------------------------------------
- * A drag-and-drop front end for the gallery. It is one process with three jobs:
- *
- *   1. Serve the real site from the repo root, read-only, so the studio can link
- *      straight into /art/ and show the gallery with the data it just wrote.
- *   2. Serve the studio UI itself under /__studio/.
- *   3. Own the writes: drop an image in, and it lands in images/, its WebP
- *      thumbnail lands in images/thumbs/, and data/projects.json gains the entry
- *      — validated, backed up, written atomically.
- *
- * Zero dependencies. Node only. Uploads are the raw file bytes with the fields
- * in an X-Art-Meta header (base64 JSON), which avoids a multipart parser and
- * keeps large PNGs off the heap.
- *
- *   node tools/art-studio/server.js
- *   node tools/art-studio/server.js --port 8787 --no-open
- *   node tools/art-studio/server.js --thumbs --force     # CLI, no server
- *
- * Bind stays on the loopback interface. State-changing requests must carry the
- * X-Art-Studio header and a loopback Host, so a random page in the browser
- * cannot reach in and rewrite the gallery.
+/** tools/art-studio/server.js (dev only)
+ * Serves the site and studio UI, and owns all writes to images/ and
+ * data/projects.json. Loopback only; writes need the X-Art-Studio header.
  */
 
 const fs = require('node:fs');
@@ -68,9 +48,7 @@ const MIME = {
     '.map': 'application/json; charset=utf-8',
 };
 
-/* ==========================================================================
-   Small shared helpers
-   ========================================================================== */
+/* ===== Small shared helpers ===== */
 
 const log = (...args) => console.log(...args);
 
@@ -82,7 +60,7 @@ function slugify(value) {
         .replace(/^-+|-+$/g, '') || 'project';
 }
 
-/** "conscious0.png" → "Conscious"; "jupiter (1).png" → "Jupiter". */
+/** "conscious0.png" -> "Conscious"; "jupiter (1).png" -> "Jupiter". */
 function titleFromFilename(filename) {
     let stem = path.basename(String(filename || ''), path.extname(String(filename || '')));
     stem = stem.replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -97,7 +75,7 @@ function titleFromFilename(filename) {
         .join(' ');
 }
 
-/** Matches the convention already in data/projects.json: conscious-0, scope-1. */
+/** Matches the id convention in data/projects.json: conscious-0, scope-1. */
 function nextId(title, existingIds, slugOverride) {
     const slug = slugOverride ? slugify(slugOverride) : slugify(title);
     let max = -1;
@@ -135,9 +113,7 @@ function safeJoinAbs(rel) {
     return resolved;
 }
 
-/* ==========================================================================
-   data/projects.json
-   ========================================================================== */
+/* ===== data/projects.json ===== */
 
 function readProjects() {
     const raw = fs.readFileSync(PROJECTS_PATH, 'utf8');
@@ -153,7 +129,7 @@ function orderFields(project) {
         if (value === undefined || value === null || value === '') continue;
         ordered[key] = String(value);
     }
-    // Anything unexpected (a future field) survives instead of being dropped.
+    // Keep unknown fields (a future addition) instead of dropping them.
     for (const [key, value] of Object.entries(project)) {
         if (!(key in ordered)) ordered[key] = value;
     }
@@ -212,9 +188,7 @@ function listBackups() {
     }
 }
 
-/* ==========================================================================
-   Validation
-   ========================================================================== */
+/* ===== Validation ===== */
 
 function validateFilename(value) {
     const name = path.basename(String(value || '').trim());
@@ -259,8 +233,7 @@ function validateEntry(input, options = {}) {
         } catch {
             throw Object.assign(new Error(`"${input.behance}" is not a usable link.`), { status: 400 });
         }
-        // Not fatal: js/main.js just opens the URL in a new tab. Worth saying,
-        // though, because the label on the card says "View on Behance".
+        // Not fatal, but the card label says "View on Behance", so warn anyway.
         if (!/(^|\.)behance\.net$/i.test(host) && Array.isArray(options.warnings)) {
             options.warnings.push(`${behance} is not a behance.net link — it will still open in a new tab.`);
         }
@@ -275,16 +248,14 @@ function ensureUniqueId(entry, projects, previousId) {
     return nextId(entry.title, taken);
 }
 
-/* ==========================================================================
-   Health report — what the store says vs what is on disk
-   ========================================================================== */
+/* ===== Health report: store vs disk ===== */
 
 function listSourceFiles() {
     if (!fs.existsSync(IMAGES_DIR)) return [];
     return fs.readdirSync(IMAGES_DIR, { withFileTypes: true })
         .filter((entry) => entry.isFile())
         .map((entry) => entry.name)
-        // Dotfiles are uploads still in flight; never treat them as content.
+        // Dotfiles are uploads still in flight; not content.
         .filter((name) => !name.startsWith('.'))
         .filter((name) => SOURCE_EXT.has(path.extname(name).toLowerCase()))
         .sort((a, b) => a.localeCompare(b));
@@ -376,9 +347,7 @@ function computeHealth(projects) {
     };
 }
 
-/* ==========================================================================
-   sitemap.xml — the art page's lastmod is site information too
-   ========================================================================== */
+/* ===== sitemap.xml: /art/ lastmod ===== */
 
 function touchArtLastmod() {
     try {
@@ -395,9 +364,7 @@ function touchArtLastmod() {
     }
 }
 
-/* ==========================================================================
-   Background jobs (thumbnail batches)
-   ========================================================================== */
+/* ===== Background jobs ===== */
 
 const jobs = new Map();
 let jobSeq = 0;
@@ -429,9 +396,7 @@ function startJob(label, work) {
     return job;
 }
 
-/* ==========================================================================
-   HTTP plumbing
-   ========================================================================== */
+/* ===== HTTP plumbing ===== */
 
 function sendJson(res, status, payload) {
     const body = JSON.stringify(payload);
@@ -474,7 +439,7 @@ function readJsonBody(req) {
     });
 }
 
-/** Streams the raw upload straight to a scratch file — never into memory. */
+/** Streams the raw upload to a scratch file; never buffers it in memory. */
 function streamToFile(req, destination) {
     return new Promise((resolve, reject) => {
         const out = fs.createWriteStream(destination);
@@ -522,9 +487,7 @@ function isLoopbackHost(host) {
     return name === '127.0.0.1' || name === 'localhost' || name === '::1' || name === '0.0.0.0';
 }
 
-/* ==========================================================================
-   Static files (the live site, read-only)
-   ========================================================================== */
+/* ===== Static files (read-only) ===== */
 
 const DENIED_SEGMENTS = new Set(['.git', '.claude', '.vscode', '.idea', 'node_modules', '_studio']);
 const NO_STORE = new Set(['.json', '.html']);
@@ -566,9 +529,7 @@ function serveFile(req, res, abs, cacheControl) {
     return true;
 }
 
-/* ==========================================================================
-   API routes
-   ========================================================================== */
+/* ===== API routes ===== */
 
 function statePayload() {
     const projects = readProjects();
@@ -635,7 +596,7 @@ async function apiUpload(req, res) {
     const projects = readProjects();
     const warnings = [];
     const entry = validateEntry({ ...meta, image: rel }, { warnings });
-    // The id the page asked for, unless it has since been taken.
+    // Use the id the page asked for unless it has since been taken.
     entry.id = ensureUniqueId(entry, projects);
 
     projects.push(entry);
@@ -666,9 +627,8 @@ async function apiProjects(req, res) {
 
     const existing = readProjects();
 
-    // This endpoint replaces the file, so it must not be possible to truncate
-    // the gallery with a stale or partial array. The client sends the entry
-    // count it loaded; if the file has moved on since, refuse and say so.
+    // Reject stale writes: the client sends the entry count it loaded, so a
+    // partial array cannot truncate the gallery.
     if (Number.isInteger(body.expected) && body.expected !== existing.length) {
         throw Object.assign(new Error(
             `The gallery now has ${existing.length} entries but this page started from ${body.expected}. ` +
@@ -688,7 +648,7 @@ async function apiProjects(req, res) {
             throw Object.assign(new Error(`Duplicate id "${entry.id}".`), { status: 400 });
         }
         seenIds.add(entry.id);
-        // The file on disk is renamed through /api/rename, never silently here.
+        // Files are renamed through /api/rename, never silently here.
         prepared.push(entry);
     }
 
@@ -915,9 +875,7 @@ async function handleApi(req, res, route) {
     }
 }
 
-/* ==========================================================================
-   Server
-   ========================================================================== */
+/* ===== Server ===== */
 
 function createServer() {
     return http.createServer(async (req, res) => {

@@ -1,11 +1,6 @@
-/**
- * tools/pixel.js — dev only
- * ---------------------------------------------------------------------------
- * Reads the exact colour of pixels out of a PNG without pulling in a decoder
- * library: Chrome is already on the machine (tools/shoot.js uses it), so this
- * just decodes the file in a throwaway canvas and prints the sample.
- *
- *   node tools/pixel.js <shot.png> <x,y> [<x,y> ...]
+/** tools/pixel.js (dev only)
+ * Samples pixel colours from a PNG in a throwaway Chrome canvas.
+ * node tools/pixel.js <shot.png> <x,y> [<x,y> ...]
  */
 
 const { spawn } = require('node:child_process');

@@ -1,20 +1,14 @@
 /**
- * Neobrutalist Personal Website - Main JavaScript
- * ================================================
- * Data-driven architecture: loads content from JSON files
- * - data/projects.json  Art gallery
- * - data/experience.json  Timeline & Gantt views
+ * Renders the site from data/projects.json (art gallery) and
+ * data/experience.json (timeline and gantt).
  */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Detect which page we're on
     const isArtPage = document.querySelector('.neo-gallery') !== null;
     const isIndexPage = document.getElementById('timeline-view') !== null;
 
-    // ============================================
-    // DATA LOADING & RENDERING
-    // ============================================
+    // ---- Data loading and rendering ----
 
     if (isArtPage) {
         loadProjects();
@@ -26,13 +20,11 @@ document.addEventListener('DOMContentLoaded', function () {
         loadExperience();
     }
 
-    // One observer owns every scroll reveal, including content rendered later.
+    // A single observer handles reveals, including cards rendered later.
     initScrollAnimations();
     initCountUps();
 
-    // ============================================
-    // PROJECTS / ART GALLERY
-    // ============================================
+    // ---- Projects and art gallery ----
 
     async function loadProjects() {
         try {
@@ -45,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getThumbUrl(imageUrl) {
-        // "/images/conscious0.png" → "/images/thumbs/conscious0.webp"
+        // "/images/foo.png" -> "/images/thumbs/foo.webp"
         var lastSlash = imageUrl.lastIndexOf('/');
         var dir = imageUrl.substring(0, lastSlash);
         var filename = imageUrl.substring(lastSlash + 1);
@@ -125,10 +117,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const gallery = document.querySelector('.neo-gallery');
         if (!gallery) return;
 
-        // Clear existing content
         gallery.innerHTML = '';
 
-        // Render each project
         projects.forEach(project => {
             const item = document.createElement('div');
             item.className = 'neo-gallery-item';
@@ -164,7 +154,6 @@ document.addEventListener('DOMContentLoaded', function () {
             gallery.appendChild(item);
         });
 
-        // After rendering, initialize gallery features
         initGalleryFeatures();
     }
 
@@ -181,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
             [galleryItems[i], galleryItems[j]] = [galleryItems[j], galleryItems[i]];
         }
 
-        // Re-append in shuffled order and assign random sizes
+        // Re-append in shuffled order, then deal sizes.
         galleryItems.forEach((item, index) => {
             gallery.appendChild(item);
             if (index === 0) {
@@ -194,13 +183,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Initialize filter buttons
         initFilterButtons(galleryItems);
 
-        // Initialize modal for gallery items
         initGalleryModal(galleryItems);
 
-        // Initialize scroll animations for gallery
         initScrollAnimations();
     }
 
@@ -297,7 +283,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        // Close modal handlers
         function closeModal() {
             modal.classList.remove('active');
             modal.setAttribute('aria-hidden', 'true');
@@ -326,14 +311,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ============================================
-    // EXPERIENCE / TIMELINE & GANTT
-    // ============================================
+    // ---- Experience: timeline and gantt ----
 
-    // Accent hue per entry, swept from green (hue 135) toward Oxford blue
-    // (hue 210) at the end of the gradient. Lightness stays
-    // low on purpose: these drive translucent fills on a near-black surface,
-    // not solid pastel blocks.
+    // Accent hue per entry, interpolated from start to end across the list.
     const ACCENT_START_HUE = 25;
     const ACCENT_END_HUE = 255;
 
@@ -349,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return `hsl(${hue}, 74%, 58%)`;
     }
 
-    // Glass fill + border for the bars, so text inside can stay light.
+    // Glass fill and border, so light label text stays readable.
     function getBarStyle(index, total) {
         const hue = getAccentHue(index, total);
         return {
@@ -384,7 +364,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const markerClass = exp.type === 'education' ? 'neo-timeline-marker neo-timeline-marker-alt' : 'neo-timeline-marker';
 
-            // Build links HTML
             let linksHtml = '';
             if (exp.links && exp.links.length > 0) {
                 linksHtml = exp.links.map(link =>
@@ -392,7 +371,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 ).join(' ');
             }
 
-            // Build tags HTML
             let tagsHtml = '';
             if (exp.tags && exp.tags.length > 0) {
                 tagsHtml = `
@@ -436,13 +414,11 @@ document.addEventListener('DOMContentLoaded', function () {
             year: 'numeric'
         });
 
-        // Build year markers
         let yearsHtml = '';
         for (let year = range.start; year <= range.end; year++) {
             yearsHtml += `<span class="neo-gantt-year">${year}</span>`;
         }
 
-        // Build grid lines
         let gridHtml = '';
         for (let i = 0; i <= totalYears; i++) {
             gridHtml += '<div class="neo-gantt-gridline"></div>';
@@ -580,7 +556,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function initTimelineFeatures() {
-        // Timeline View Toggle
         const toggleButtons = document.querySelectorAll('.neo-toggle-btn');
         const timelineView = document.getElementById('timeline-view');
         const ganttView = document.getElementById('gantt-view');
@@ -612,7 +587,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        // Gantt bar interactivity
         const ganttBars = document.querySelectorAll('.neo-gantt-bar');
         const ganttEntries = document.querySelectorAll('.neo-gantt-entry');
         const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -682,13 +656,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Initialize scroll animations
         initScrollAnimations();
     }
 
-    // ============================================
-    // SHARED UTILITIES
-    // ============================================
+    // ---- Shared utilities ----
 
     function initScrollAnimations() {
         const elements = document.querySelectorAll('[data-reveal]:not(.is-visible)');
@@ -774,9 +745,7 @@ document.addEventListener('DOMContentLoaded', function () {
         counters.forEach(counter => observer.observe(counter));
     }
 
-    // ============================================
-    // Smooth Scroll for Anchor Links
-    // ============================================
+    // ---- Smooth scroll for anchor links ----
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
@@ -799,9 +768,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ============================================
-    // Active Nav Link on Scroll
-    // ============================================
+    // ---- Active nav link on scroll ----
     const sections = Array.from(document.querySelectorAll('section[id]'));
     const navLinks = document.querySelectorAll('.neo-link[href]');
 
@@ -826,7 +793,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Ensure the final section can become active even when it's shorter than the viewport.
+        // The last section still activates when it is shorter than the viewport.
         if (pageBottom >= docHeight - 2) {
             activeSectionId = sections[sections.length - 1].id;
         }
@@ -848,9 +815,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', updateActiveNav);
     updateActiveNav();
 
-    // ============================================
-    // Mobile Menu Close on Link Click
-    // ============================================
+    // ---- Close the mobile menu on link click ----
     const navbarCollapse = document.querySelector('.navbar-collapse');
     const navbarToggler = document.querySelector('.navbar-toggler');
 
@@ -864,9 +829,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ============================================
-    // Console Easter Egg
-    // ============================================
+    // ---- Console easter egg ----
     console.log('%c Hello there!', 'font-size: 24px; font-weight: bold;');
     console.log('%cInterested in the code? Check out the repo!', 'font-size: 14px;');
     console.log('%c github.com/SumYin/personal_website', 'font-size: 12px; color: #6633ff;');

@@ -12,24 +12,79 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Playground — Interactive Effects | Sum Yin</title>
-    <meta name="description" content="A little museum of interactive effects I built by hand in plain JavaScript: a Lorenz attractor, a cursor-driven vector field, drifting molecules, and a self-typing terminal. Hover to play, click for the story and the code.">
-    <meta name="keywords" content="creative coding, canvas animation, interactive effects, generative art, Lorenz attractor, vector field, JavaScript canvas, Sum Yin">
+    <title>Data Booklets &mdash; Mathematics, Physics, Chemistry | Sum Yin</title>
+    <meta name="description" content="Three annotated data and formula booklets: Mathematics analysis and approaches HL, Physics and Chemistry. Same contents, same pages, printable as A4.">
+    <meta name="keywords" content="formula booklet, data booklet, mathematics, physics, chemistry, study aid, revision, printable A4">
     <meta name="author" content="Sum Yin">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <link rel="canonical" href="https://www.sumyinz.com/playground/">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://www.sumyinz.com/data-booklets/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Playground — Interactive Effects">
-    <meta property="og:description" content="Hand-built interactive canvas and DOM effects: a Lorenz attractor, a cursor-driven vector field, drifting molecules, and a self-typing terminal. Hover to play, click for the story and the code.">
-    <meta property="og:url" content="https://www.sumyinz.com/playground/">
+    <meta property="og:title" content="Data Booklets &mdash; Mathematics, Physics, Chemistry">
+    <meta property="og:description" content="Three annotated data and formula booklets, printable as A4.">
+    <meta property="og:url" content="https://www.sumyinz.com/data-booklets/">
     <meta property="og:site_name" content="Sum Yin">
     <meta property="og:image" content="https://www.sumyinz.com/logo.svg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Playground — Interactive Effects">
-    <meta name="twitter:description" content="Hand-built interactive canvas and DOM effects: a Lorenz attractor, a vector field, drifting molecules, and a self-typing terminal.">
+    <meta name="twitter:title" content="Data Booklets &mdash; Mathematics, Physics, Chemistry">
+    <meta name="twitter:description" content="Three annotated data and formula booklets, printable as A4.">
     <meta name="twitter:image" content="https://www.sumyinz.com/logo.svg">
     <link rel="icon" type="image/svg+xml" href="/logo.svg">
     <script src="/js/theme.js"></script>
+
+    <script type="application/ld+json">
+    [
+    {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Data Booklets",
+        "url": "https://www.sumyinz.com/data-booklets/",
+        "description": "Three annotated data and formula booklets, printable as A4.",
+        "inLanguage": "en",
+        "author": { "@type": "Person", "name": "Sum Yin", "url": "https://www.sumyinz.com/" },
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": 3,
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "item": {
+                        "@type": "CreativeWork",
+                        "name": "Mathematics: analysis and approaches HL formula booklet",
+                        "url": "https://www.sumyinz.com/data-booklets/math-aa-hl/"
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "item": {
+                        "@type": "CreativeWork",
+                        "name": "Physics data booklet",
+                        "url": "https://www.sumyinz.com/data-booklets/physics/"
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "item": {
+                        "@type": "CreativeWork",
+                        "name": "Chemistry data booklet",
+                        "url": "https://www.sumyinz.com/data-booklets/chemistry/"
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.sumyinz.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Data Booklets", "item": "https://www.sumyinz.com/data-booklets/" }
+        ]
+    }
+    ]
+    </script>
 
     <!-- Bootstrap CSS -->
     <link href="/css/bootstrap.min.css" rel="stylesheet">
@@ -37,92 +92,12 @@
     <link href="/css/bootstrap-icons.css" rel="stylesheet">
     <!-- Site styles -->
     <link href="/css/style.css" rel="stylesheet">
-    <!-- Playground page specific CSS -->
-    <link href="/css/playground.css" rel="stylesheet">
-
-        <script type="application/ld+json">
-        [
-        {
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            "name": "Playground — Interactive Effects",
-            "url": "https://www.sumyinz.com/playground/",
-            "description": "A collection of hand-built interactive canvas and DOM effects, each with the story and code behind it.",
-            "inLanguage": "en",
-            "author": {
-                "@type": "Person",
-                "name": "Sum Yin",
-                "url": "https://www.sumyinz.com/"
-            },
-            "mainEntity": {
-                "@type": "ItemList",
-                "numberOfItems": 4,
-                "itemListElement": [
-                    {
-                        "@type": "ListItem",
-                        "position": 1,
-                        "item": {
-                            "@type": "CreativeWork",
-                            "name": "Lorenz Attractor",
-                            "url": "https://www.sumyinz.com/playground/#lorenz-attractor",
-                            "description": "An animated Lorenz strange attractor rendered on an HTML canvas."
-                        }
-                    },
-                    {
-                        "@type": "ListItem",
-                        "position": 2,
-                        "item": {
-                            "@type": "CreativeWork",
-                            "name": "Vector Field",
-                            "url": "https://www.sumyinz.com/playground/#vector-field",
-                            "description": "A grid of field lines on canvas that bend toward the cursor, coloured by proximity."
-                        }
-                    },
-                    {
-                        "@type": "ListItem",
-                        "position": 3,
-                        "item": {
-                            "@type": "CreativeWork",
-                            "name": "Molecular Soup",
-                            "url": "https://www.sumyinz.com/playground/#molecules",
-                            "description": "Real molecules drawn from atom and bond tables, drifting and rotating on canvas."
-                        }
-                    },
-                    {
-                        "@type": "ListItem",
-                        "position": 4,
-                        "item": {
-                            "@type": "CreativeWork",
-                            "name": "Terminal Session",
-                            "url": "https://www.sumyinz.com/playground/#terminal-cli",
-                            "description": "A self-typing fake terminal built from plain DOM nodes."
-                        }
-                    }
-                ]
-            }
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-                {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "Home",
-                    "item": "https://www.sumyinz.com/"
-                },
-                {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "Playground",
-                    "item": "https://www.sumyinz.com/playground/"
-                }
-            ]
-        }
-        ]
-        </script>
+    <!-- Data booklet card styles -->
+    <link href="/css/booklets.css" rel="stylesheet">
+    <!-- Booklet sheet styles, for the printing note and the footer -->
+    <link href="/data-booklets/formulas.css" rel="stylesheet">
 </head>
-<body>
+<body class="fb">
 
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg neo-navbar sticky-top">
@@ -133,27 +108,13 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#experience">Experience</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#toolkit">Toolkit</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#rooms">Work</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#stats">Numbers</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link neo-link" href="/#contact">Contact</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link neo-link neo-link-active" href="/playground/">Playground</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link neo-link" href="/art/">Art</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link neo-link" href="/#experience">Experience</a></li>
+                    <li class="nav-item"><a class="nav-link neo-link" href="/#toolkit">Toolkit</a></li>
+                    <li class="nav-item"><a class="nav-link neo-link" href="/#rooms">Work</a></li>
+                    <li class="nav-item"><a class="nav-link neo-link" href="/#stats">Numbers</a></li>
+                    <li class="nav-item"><a class="nav-link neo-link" href="/#contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link neo-link neo-link-active" href="/data-booklets/">Data Booklets</a></li>
+                    <li class="nav-item"><a class="nav-link neo-link" href="/art/">Art</a></li>
                     <li class="nav-item neo-theme-toggle-item">
                         <button class="nav-link neo-link neo-theme-toggle" type="button" data-theme-toggle aria-label="Theme Light. Switch to Dark." title="Theme: Light">
                             <i class="bi bi-sun-fill" data-theme-icon aria-hidden="true"></i>
@@ -165,66 +126,49 @@
     </nav>
 
     <main>
-        <!-- Hero Section -->
+        <!-- Hero -->
         <section class="neo-formulas-hero">
             <div class="container">
                 <div class="neo-section-head" data-reveal="up">
-                    <h1 class="neo-section-title">Playground</h1>
+                    <span class="neo-section-label">Study editions</span>
+                    <h1 class="neo-section-title">Data Booklets</h1>
                 </div>
                 <p class="neo-text-large" data-reveal="left">
-                    A little museum of interactive effects I built by hand. Hover a card to play with it; click for the story and a peek at the code.
+                    Three reference booklets, annotated page for page. Hover a card to see the
+                    effect behind it; click to open the booklet.
                 </p>
                 <p class="neo-text mb-0" data-reveal="left">
-                    Every piece is plain JavaScript — canvas or DOM, no libraries. More exhibits get added when I make them.
+                    Same topics, same order, same page &mdash; so you can revise with these and still
+                    find anything in a second when the official copy is on your desk.
                 </p>
             </div>
         </section>
 
-        <!-- Exhibits Grid -->
-        <section class="neo-section" aria-labelledby="exhibits-heading">
+        <!-- Booklets -->
+        <section class="neo-section" aria-labelledby="booklets-heading">
             <div class="container">
-                <h2 id="exhibits-heading" class="visually-hidden">Interactive effect exhibits</h2>
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="exhibits-grid" data-reveal-stagger>
-                    <!-- Cards are rendered by JS from the exhibits list -->
+                <h2 id="booklets-heading" class="visually-hidden">The three booklets</h2>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="booklets-grid" data-reveal-stagger>
+                    <!-- Cards are rendered by js/booklets.js -->
                 </div>
+
+                <div class="fb-callout fb-mt-lg" style="max-width:78ch">
+                    <strong>Printing.</strong> Each sheet is exactly one A4 page. Print at 100% scale
+                    with background graphics switched on and you get a booklet that collates the same
+                    way as the original &mdash; or use your browser's <em>Save as PDF</em> on any booklet
+                    page.
+                </div>
+
+                <p class="neo-section-lede" style="margin-top:var(--neo-space-lg)">
+                    Annotated study editions &mdash; always sit the exam with the official copy your
+                    school issues.
+                </p>
             </div>
         </section>
     </main>
 
-    <!-- Exhibit "plaque" Modal -->
-    <div class="neo-modal" id="exhibitModal" aria-hidden="true">
-        <div class="neo-modal-content neo-exhibit-modal-content" role="dialog" aria-modal="true" aria-labelledby="exhibitModalTitle">
-            <button class="neo-modal-close" id="exhibitModalClose" aria-label="Close">
-                <i class="bi bi-x-lg"></i>
-            </button>
-            <div class="neo-modal-header neo-exhibit-modal-header">
-                <h2 class="neo-modal-title" id="exhibitModalTitle">Effect</h2>
-            </div>
-            <div class="neo-modal-body neo-exhibit-body" id="exhibitModalBody">
-                <div class="neo-exhibit-preview-slot" id="exhibitPreview" aria-hidden="true"></div>
-                <p class="neo-exhibit-tagline" id="exhibitTagline"></p>
-                <h3 class="neo-exhibit-subhead">What it is</h3>
-                <p class="neo-exhibit-text" id="exhibitHistory"></p>
-                <h3 class="neo-exhibit-subhead">Why it's here</h3>
-                <p class="neo-exhibit-text" id="exhibitWhy"></p>
-                <h3 class="neo-exhibit-subhead">How it's done</h3>
-                <pre class="neo-exhibit-code"><code id="exhibitCode"></code></pre>
-                <a id="exhibitSource" class="neo-formula-modal-btn neo-exhibit-source" href="#" target="_blank" rel="noopener" hidden>
-                    <i class="bi bi-github"></i>
-                    View full source
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer — asymmetric: tall brand plate left, short accent plate right -->
-    <!-- ===================================================================
-         Footer — three parts on one black plate, after luganolivinglab.ch:
-         a directory, then every contact method exactly once, then two plates
-         on a 50/50 split that run flush to the left, right and bottom edges.
-         Kept byte-identical on all three pages; edit it here and mirror the
-         change with `node tools/sync-footer.js --write`.
-         =================================================================== -->
+<!-- ===================================================================
+         Footer: edit art/index.html, then run tools/sync-footer.js --write -->
     <footer class="neo-footer">
         <div class="neo-footer__top">
             <div class="neo-footer__brand">
@@ -257,8 +201,8 @@
                         </a>
                     </li>
                     <li>
-                        <a class="neo-footer__link" href="/playground/">
-                            <span>Playground</span>
+                        <a class="neo-footer__link" href="/data-booklets/">
+                            <span>Data Booklets</span>
                             <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
                                 <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
                             </svg>
@@ -270,7 +214,7 @@
 
         </div>
 
-        <!-- Every way to reach the site, once. Nothing below repeats these. -->
+        
         <div class="neo-footer__links-bar">
             <a class="neo-footer__contact-link" href="mailto:contact@sumyinz.com">
                 <span>Email</span>
@@ -348,11 +292,11 @@
 
     <!-- Bootstrap JS -->
     <script src="/js/bootstrap.bundle.min.js"></script>
-    <!-- Shared site behavior, including the footer gallery -->
+    <!-- Shared site behaviour, including the footer gallery -->
     <script src="/js/main.js"></script>
-    <!-- Playground JS (must load first to create cards) -->
-    <script src="/js/playground.js" defer></script>
-    <!-- Card effects JS (attaches to cards created above) -->
+    <!-- Booklet cards: must load before effects.js scans [data-fx] -->
+    <script src="/js/booklets.js" defer></script>
+    <!-- Card effects engine -->
     <script src="/js/effects.js" defer></script>
 </body>
 </html>

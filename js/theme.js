@@ -1,9 +1,8 @@
 (function () {
   'use strict';
 
-  /* Two themes, one button: light is the default, dark is the alternate. The
-     OS preference is deliberately ignored — the site should look the same for
-     everyone until the visitor asks otherwise. */
+  /* Light is the default. OS preference is ignored, so every visitor starts
+     the same until they pick a theme. */
 
   const STORAGE_KEY = 'sumyin-theme-preference';
   const DEFAULT_THEME = 'light';
@@ -80,7 +79,7 @@
     updateToggleButtons(currentPreference);
   }
 
-  /* Runs during parsing, so the stored theme is on <html> before first paint. */
+  /* Runs during parsing, so the stored theme is applied before first paint. */
   applyTheme(currentPreference);
 
   if (document.readyState === 'loading') {

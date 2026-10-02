@@ -1,23 +1,8 @@
-/* ==========================================================================
-   tools/art-studio/studio.css — the studio's own layout
-   --------------------------------------------------------------------------
-   Dev-only. It is served from /__studio/ and is never part of the published
-   site. Everything below the base block reads the site's public --neo-* tokens
-   (see css/style.css), so the studio follows both themes for free and stays
-   recognisably the same design system.
+/* tools/art-studio/studio.css (dev only)
+   Served from /__studio/. Reads the site's public --neo-* tokens, so it
+   follows both themes. */
 
-   1. Base
-   2. Top bar and tabs
-   3. Drop zone and batch bar
-   4. Queue cards (the add flow)
-   5. Tables (library and health)
-   6. Status bar and toasts
-   7. Responsive
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. BASE
-   -------------------------------------------------------------------------- */
+/* ===== 1. BASE ===== */
 
 body.studio {
     margin: 0;
@@ -29,14 +14,13 @@ body.studio {
     flex-direction: column;
 }
 
-/* `hidden` has to beat the display rules below, which it cannot do on its own:
-   a class selector outranks the user agent's [hidden] rule. */
+/* [hidden] must beat the class display rules below, so it needs !important;
+   the user agent [hidden] rule loses to any author class selector. */
 [hidden] {
     display: none !important;
 }
 
-/* The site's buttons have no disabled treatment; without this a disabled
-   Publish button looks exactly as inviting as an enabled one. */
+/* The site has no disabled button style; Publish would still look live. */
 .neo-btn:disabled,
 .neo-btn[disabled] {
     opacity: 0.45;
@@ -72,7 +56,6 @@ body.studio {
     font-family: var(--neo-font-mono);
 }
 
-/* One input style for text, search and select alike. */
 .studio-input {
     width: 100%;
     padding: var(--neo-space-sm) var(--neo-space-sm);
@@ -132,9 +115,7 @@ body.studio {
     font-size: var(--neo-font-size-label);
 }
 
-/* --------------------------------------------------------------------------
-   2. TOP BAR AND TABS
-   -------------------------------------------------------------------------- */
+/* ===== 2. TOP BAR AND TABS ===== */
 
 .studio-top {
     position: sticky;
@@ -232,9 +213,7 @@ body.studio {
     color: var(--neo-primary);
 }
 
-/* --------------------------------------------------------------------------
-   3. DROP ZONE AND BATCH BAR
-   -------------------------------------------------------------------------- */
+/* ===== 3. DROP ZONE AND BATCH BAR ===== */
 
 .studio-drop {
     border: 2px dashed var(--neo-border-strong);
@@ -302,9 +281,7 @@ body.studio {
     flex-wrap: wrap;
 }
 
-/* --------------------------------------------------------------------------
-   4. QUEUE CARDS
-   -------------------------------------------------------------------------- */
+/* ===== 4. QUEUE CARDS ===== */
 
 .studio-queue {
     display: flex;
@@ -429,9 +406,7 @@ body.studio {
     color: var(--neo-primary);
 }
 
-/* --------------------------------------------------------------------------
-   5. TABLES
-   -------------------------------------------------------------------------- */
+/* ===== 5. TABLES ===== */
 
 .studio-toolbar {
     display: flex;
@@ -589,9 +564,7 @@ body.studio {
     max-width: 80ch;
 }
 
-/* --------------------------------------------------------------------------
-   6. STATUS BAR AND TOASTS
-   -------------------------------------------------------------------------- */
+/* ===== 6. STATUS BAR AND TOASTS ===== */
 
 .studio-status {
     position: fixed;
@@ -675,9 +648,7 @@ body.studio {
     margin-bottom: 2px;
 }
 
-/* --------------------------------------------------------------------------
-   7. RESPONSIVE
-   -------------------------------------------------------------------------- */
+/* ===== 7. RESPONSIVE ===== */
 
 @media (max-width: 900px) {
     .studio-main {

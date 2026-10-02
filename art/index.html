@@ -53,7 +53,7 @@
                         <a class="nav-link neo-link" href="/#contact">Contact</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link neo-link" href="/playground/">Playground</a>
+                        <a class="nav-link neo-link" href="/data-booklets/">Data Booklets</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link neo-link neo-link-active" href="/art/">Art</a>
@@ -97,9 +97,7 @@
         </div>
     </section>
 
-    <!-- Projects Gallery (loaded from data/projects.json)
-         "All" keeps the loose randomised mosaic; picking a tag switches this
-         container into an even contact-sheet grid. -->
+    <!-- Gallery: "All" renders a mosaic; a tag switches to a grid -->
     <section class="neo-section">
         <div class="container art-container">
             <div class="neo-gallery" id="gallery" data-reveal-stagger>
@@ -129,12 +127,7 @@
     </div>
 
     <!-- ===================================================================
-         Footer — three parts on one black plate, after luganolivinglab.ch:
-         a directory, then every contact method exactly once, then two plates
-         on a 50/50 split that run flush to the left, right and bottom edges.
-         Kept byte-identical on all three pages; edit it here and mirror the
-         change with `node tools/sync-footer.js --write`.
-         =================================================================== -->
+         Footer: edit art/index.html, then run tools/sync-footer.js --write -->
     <footer class="neo-footer">
         <div class="neo-footer__top">
             <div class="neo-footer__brand">
@@ -167,8 +160,8 @@
                         </a>
                     </li>
                     <li>
-                        <a class="neo-footer__link" href="/playground/">
-                            <span>Playground</span>
+                        <a class="neo-footer__link" href="/data-booklets/">
+                            <span>Data Booklets</span>
                             <svg class="neo-footer__arrow" viewBox="0 0 22 22" fill="none" aria-hidden="true">
                                 <path d="M5.673 15.848 5.042 15.217l9.24-9.259H5.765v-.916h10.083v10.083h-.916V6.607z" fill="currentColor"/>
                             </svg>
@@ -180,7 +173,7 @@
 
         </div>
 
-        <!-- Every way to reach the site, once. Nothing below repeats these. -->
+        
         <div class="neo-footer__links-bar">
             <a class="neo-footer__contact-link" href="mailto:contact@sumyinz.com">
                 <span>Email</span>

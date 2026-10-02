@@ -1,17 +1,6 @@
-/**
- * tools/art-studio/studio.js — the studio's behaviour (dev only)
- * ---------------------------------------------------------------------------
- * Three screens over one idea:
- *
- *   Add      drop images, name them, fill the gallery fields, publish in a batch
- *   Library  everything already in data/projects.json: edit, reorder, rename, delete
- *   Health   what the store says vs what is on disk: orphans, missing files,
- *            missing and stale thumbnails, and the backups folder
- *
- * The server owns every write; this file never rewrites data/projects.json
- * itself. Form state lives in the DOM, so a re-render is always a truth pass
- * from state. `syncDom()` is the one exception: it pushes state back into the
- * inputs without touching whichever input has focus, so typing never jumps.
+/** tools/art-studio/studio.js (dev only)
+ * Studio UI: Add queue, Library editor and Health report.
+ * The server owns every write; form state lives in the DOM.
  */
 
 (function () {
@@ -25,9 +14,7 @@
     const $ = (selector, root) => (root || document).querySelector(selector);
     const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
 
-    /* ======================================================================
-       State
-       ====================================================================== */
+    /* ===== State ===== */
 
     const state = {
         tab: 'add',
@@ -60,12 +47,10 @@
         try {
             const stored = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || '{}');
             Object.assign(state.settings, stored);
-        } catch { /* keep defaults */ }
+        } catch {}
     }
 
-    /* ======================================================================
-       Small helpers
-       ====================================================================== */
+    /* ===== Small helpers ===== */
 
     function esc(value) {
         return String(value === undefined || value === null ? '' : value)
@@ -84,7 +69,7 @@
             .replace(/^-+|-+$/g, '') || 'project';
     }
 
-    /** Mirror of server.js titleFromFilename, so the preview matches what lands. */
+    /** Mirrors server.js titleFromFilename so previews match what lands. */
     function titleFromFilename(filename) {
         let stem = String(filename || '').replace(/\.[^.]+$/, '');
         stem = stem.replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -102,7 +87,7 @@
         return (match ? match[0] : '.png').toLowerCase();
     }
 
-    /** conscious-0, conscious-1 … the convention already in data/projects.json. */
+    /** conscious-0, conscious-1: the id scheme in data/projects.json. */
     function nextId(title, taken) {
         const slug = slugify(title);
         const pattern = new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d+)$`);
@@ -152,9 +137,7 @@
         setTimeout(() => node.remove(), kind === 'bad' ? 12000 : 7000);
     }
 
-    /* ======================================================================
-       API
-       ====================================================================== */
+    /* ===== API ===== */
 
     async function parse(response) {
         let payload = {};
@@ -191,9 +174,7 @@
         body: file,
     }).then(parse);
 
-    /* ======================================================================
-       Status bar
-       ====================================================================== */
+    /* ===== Status bar ===== */
 
     function showStatus(text, ratio) {
         $('#statusBar').hidden = false;
@@ -205,9 +186,7 @@
         $('#statusBar').hidden = true;
     }
 
-    /* ======================================================================
-       Add — the queue
-       ====================================================================== */
+    /* ===== Add: the queue ===== */
 
     function readDimensions(url) {
         return new Promise((resolve) => {
@@ -268,8 +247,8 @@
         return state.queue.find((item) => item.key === key) || null;
     }
 
-    /** When "same project" is on the first card is the leader: title, category
-     *  and Behance link are shared, but every file keeps its own id and name. */
+    /** With "same project" on, card 1 is the leader and shares its title,
+     *  category and Behance link; each file keeps its own id and name. */
     function applySameProject() {
         const leader = state.queue[0];
         if (!leader) return;
@@ -400,7 +379,7 @@
         $('#touchSitemap').checked = state.settings.touchSitemap;
     }
 
-    /** Push state back into inputs without disturbing the one being typed in. */
+    /** Copies state into the inputs without disturbing the focused one. */
     function syncDom() {
         const active = document.activeElement;
         for (const item of state.queue) {
@@ -511,9 +490,7 @@
         if (failed) toast('Some did not publish', `${failed} of ${pending.length} need attention.`, 'bad');
     }
 
-    /* ======================================================================
-       Library
-       ====================================================================== */
+    /* ===== Library ===== */
 
     function healthById() {
         const map = new Map();
@@ -614,8 +591,7 @@
             showStatus('Saving data/projects.json…');
             const response = await apiPost('projects', {
                 projects: state.projects,
-                // The server refuses a write that would truncate the gallery
-                // because this page fell behind the file on disk.
+                // The server refuses a write if this page's count is behind.
                 expected: state.library.loadedCount,
             });
             state.library.dirty = false;
@@ -716,9 +692,7 @@
         }
     }
 
-    /* ======================================================================
-       Health
-       ====================================================================== */
+    /* ===== Health ===== */
 
     function issueRow(title, meta, actions) {
         return `
@@ -876,9 +850,7 @@
         $('#bulkCategory').innerHTML = `<option value="">Set category…</option>${options.map((category) => `<option value="${esc(category)}">${esc(category)}</option>`).join('')}`;
     }
 
-    /* ======================================================================
-       Jobs
-       ====================================================================== */
+    /* ===== Jobs ===== */
 
     async function runThumbJob(body, label) {
         try {
@@ -924,9 +896,7 @@
         }
     }
 
-    /* ======================================================================
-       Refresh + render
-       ====================================================================== */
+    /* ===== Refresh + render ===== */
 
     async function refresh() {
         const data = await apiGet('state');
@@ -955,9 +925,7 @@
         renderQueue();
     }
 
-    /* ======================================================================
-       Events
-       ====================================================================== */
+    /* ===== Events ===== */
 
     function bindEvents() {
         const dropzone = $('#dropzone');
@@ -1259,9 +1227,7 @@
         }
     }
 
-    /* ======================================================================
-       Go
-       ====================================================================== */
+    /* ===== Go ===== */
 
     async function init() {
         loadSettings();

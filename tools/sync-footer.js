@@ -1,13 +1,6 @@
-/**
- * tools/sync-footer.js — dev only
- * ---------------------------------------------------------------------------
- * The footer is duplicated verbatim across index.html, art/index.html and
- * playground/index.html. This script keeps them in sync: art/index.html is the
- * source of truth, and the block between the two FOOTER markers is copied into
- * the other two pages.
- *
- *   node tools/sync-footer.js          # check + report drift
- *   node tools/sync-footer.js --write  # copy the source footer into the others
+/** tools/sync-footer.js (dev only)
+ * Copies art/index.html's footer into index.html.
+ * node tools/sync-footer.js [--write]
  */
 
 const fs = require('node:fs');
@@ -15,9 +8,8 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SOURCE = 'art/index.html';
-const TARGETS = ['index.html', 'playground/index.html'];
-// Matches the comment banner that opens the footer block, without pinning the
-// exact number of '=' characters used to underline it.
+const TARGETS = ['index.html'];
+// Matches the footer banner; the '=' underline length is not pinned.
 const START_RE = /<!-- =+\s*\n\s*Footer/;
 const END = '</footer>';
 
@@ -42,7 +34,7 @@ for (const rel of TARGETS) {
     try {
         current = extractFooter(html, rel);
     } catch (err) {
-        // No marker yet (or a malformed one): splice over the raw <footer>…</footer>.
+        // No marker yet (or malformed): splice over the raw <footer> block.
         const start = html.indexOf('<footer class="neo-footer"');
         const end = html.indexOf(END, start);
         if (start === -1 || end === -1) throw err;

@@ -1,10 +1,7 @@
 #!/bin/bash
-# generate-thumbs.sh
-# Generates optimized WebP thumbnails from high-resolution originals.
-# Prerequisites: cwebp (brew install webp), sips (built into macOS)
-#
-# Usage: Run from the repository root:
-#   bash scripts/generate-thumbs.sh
+# Generates WebP thumbnails from images/ into images/thumbs/.
+# Needs cwebp and sips (macOS).
+# Run from the repo root: bash scripts/generate-thumbs.sh
 
 set -euo pipefail
 
@@ -27,14 +24,13 @@ count=0
 skipped=0
 
 for img in "$IMAGES_DIR"/*.png "$IMAGES_DIR"/*.jpg "$IMAGES_DIR"/*.JPG "$IMAGES_DIR"/*.jpeg; do
-    # Skip if glob didn't match anything
+    # Unmatched globs yield the literal pattern; skip those.
     [ -f "$img" ] || continue
 
     filename="$(basename "$img")"
     name="${filename%.*}"
     output="$THUMB_DIR/${name}.webp"
 
-    # Skip if thumbnail already exists and is newer than source
     if [ -f "$output" ] && [ "$output" -nt "$img" ]; then
         echo "SKIP (up to date): $filename"
         skipped=$((skipped + 1))
@@ -43,7 +39,6 @@ for img in "$IMAGES_DIR"/*.png "$IMAGES_DIR"/*.jpg "$IMAGES_DIR"/*.JPG "$IMAGES_
 
     echo "CONVERT: $filename → thumbs/${name}.webp"
 
-    # Resize with sips (macOS built-in), then convert to WebP with cwebp
     tmp="/tmp/thumb_${name}.png"
     sips --resampleWidth "$THUMB_WIDTH" "$img" --out "$tmp" >/dev/null 2>&1
     cwebp -q "$QUALITY" "$tmp" -o "$output" >/dev/null 2>&1
@@ -58,7 +53,6 @@ echo "Converted: $count files"
 echo "Skipped:   $skipped files (already up to date)"
 echo ""
 
-# Report sizes
 echo "Original images (including thumbs dir):"
 du -sh "$IMAGES_DIR" | awk '{print "  " $1 " total"}'
 echo ""
@@ -66,7 +60,6 @@ echo "Thumbnails:"
 du -sh "$THUMB_DIR" | awk '{print "  " $1 " total"}'
 echo ""
 
-# List individual thumbnail sizes
 echo "Individual thumbnails:"
 for thumb in "$THUMB_DIR"/*.webp; do
     [ -f "$thumb" ] || continue

@@ -1,37 +1,10 @@
 /**
- * js/hero.js — the register plate for the home page hero.
+ * Home page hero: three halftone screens (C 15, M 30, Y 45) print an fbm
+ * noise field, and the pointer erases a trail through them. The sheet, the
+ * crop mark and the copy live in css/style.css.
  *
- * Three halftone screens (C 15°, M 30°, Y 45°) print the sheet's own fbm noise
- * field at a ruling that follows the width. The sheet, the crop mark and the
- * copy are css/style.css's.
- *
- * The screen and the pointer are rebuilt from Opal Camera's footer, which is a
- * WebGL halftone fed by a small feedback buffer:
- *
- *   https://web.archive.org/web/20230823143735/https://opalcamera.com/
- *
- * The screen: a dot sits on every corner of a cell `ruling` px square turned to
- * the screen's angle, its radius the density under it raised to 1.125 and
- * multiplied by 0.9 of a cell. That is not the square root a true halftone
- * takes, so a cell with ink on it goes solid and the screen is read at the edge
- * of what it prints. The density under a dot is the field sampled three times:
- * at the dot, and at either end of a diameter 0.66 of a cell long whose angle
- * is hashed from the dot. One field feeds all three screens, the way their one
- * texture did, which leaves the colour to wherever the lattices overlap — cyan
- * where only the 15° screen lands, magenta for the 30°, yellow for the 45°,
- * black where all three do.
- *
- * The pointer: a 64x64 buffer holds the trail, decaying 0.997 a frame but only
- * while the velocity that sizes the splat is still settling, which is why the
- * plate goes still rather than fading to nothing. A splat lands where the
- * pointer is, as wide as the pointer is fast. A dot gives up the eighth power
- * of the trail before its radius is taken, so only the last few percent of a
- * fading splat do anything and the plate closes behind the cursor over about
- * two seconds.
- *
- * Three deliberate departures: the field is ours, where theirs was a black and
- * white mask of their own wordmark; the trail is sampled once per dot rather
- * than once per pixel; and TRAIL_SPEED widens their cursor ramp.
+ * Screen and pointer are rebuilt from Opal Camera's WebGL footer:
+ * https://web.archive.org/web/20230823143735/https://opalcamera.com/
  */
 (function () {
     'use strict';
@@ -39,7 +12,7 @@
     const TAU = Math.PI * 2;
     const FRAME = 1 / 60;
 
-    /* ---- The pattern: the fbm field, its calibration and its inks ---- */
+    /* ---- The field and its inks ---- */
 
     const FIELD_PHASE = 31.4 * 0.333333;
     const FIELD_RATE = 0.025 * 0.333333;
@@ -58,9 +31,8 @@
     const SCREENS = SCREEN_ANGLES.length;
     const FALLBACK_INKS = ['#00ffff', '#ff00ff', '#ffff00'];
 
-    /* 18px at Opal's 1648px design width, and it follows the sheet from there:
-       a wider window gets bigger dots rather than more of them, which keeps the
-       dot count — and the frame — roughly the same size. */
+    /* Ruling follows the sheet, so a wider window gets bigger dots rather
+       than more of them. 18px at Opal's 1648px design width. */
     const RULING = 18;
     const RULING_DESIGN_W = 1648;
     const RULING_MIN = 8;
@@ -79,10 +51,8 @@
     const TRAIL_SPLAT = 0.5 * 0.4;
     const TRAIL_ERASE = 8;
 
-    /* Opal's splat is full width from 1000px/s, which is an unhurried sweep, so
-       every deliberate move opened their widest hole and its size stopped
-       carrying anything. 2.5px/ms leaves a normal move near a third of the
-       width and saves the full fifth for a flick. 1 is theirs. */
+    /* Opal reaches full splat width by 1000px/s, which an ordinary move
+       hits. 2.5px/ms saves that width for a flick. */
     const TRAIL_SPEED = 2.5;
 
     const VEL_LERP = 0.1;
@@ -98,8 +68,7 @@
         return t * t * (3 - 2 * t);
     }
 
-    /* The hero's own background decides whether the screens print on paper or
-       on black, so re-inking it is a token edit and never a script edit. */
+    /* The hero's background decides which way the screens blend. */
     function isDark(color) {
         const rgb = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(String(color));
         if (!rgb) return false;
@@ -109,13 +78,12 @@
         return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5;
     }
 
-    /* Opal damps a fixed fraction a frame. `ratio` is the frame as a multiple of
-       a 60Hz one, so this damps at the same rate on any display. */
+    /* Opal damps a fixed fraction per frame; ratio keeps that rate on any display. */
     function damp(amount, ratio) {
         return 1 - Math.exp(Math.log(1 - amount) * ratio);
     }
 
-    /* The smear angle, hashed out of the dot's whole-pixel position. */
+    /* Smear angle, hashed from the dot's pixel position. */
     function hash(x, y) {
         const value = Math.sin(Math.floor(x) * 12.9898 + Math.floor(y) * 78.233) * 43758.5453;
         return value - Math.floor(value);
@@ -160,9 +128,7 @@
         const contentZone = { left: 0, top: 0, right: 0, bottom: 0 };
         const turn = [0, 0];
 
-        /* The field, sampled into a coarse grid: a dot needs three looks at it
-           and the fbm costs thirty-six sines a look. Built with the field,
-           never a frame. */
+        /* The fbm is expensive, so it is baked into a coarse grid, once per field. */
         let field = null;
         let fieldW = 0;
         let fieldH = 0;
@@ -234,8 +200,8 @@
             return pattern((x / w) * FIELD_SPAN + seedX, (1 - y / h) * FIELD_SPAN + seedY);
         }
 
-        /* The field is normalised against its own mean and spread so the
-           separation lands the same way whatever the seed draws. */
+        /* Normalise against the field's own mean and spread, so every seed
+           separates the same way. */
         function calibrate() {
             let sum = 0;
             let sum2 = 0;
@@ -260,8 +226,7 @@
             return smoothstep(clamp01((rawField(x, y) - fieldLo) / (fieldHi - fieldLo)));
         }
 
-        /* The sheet is inked towards one corner of it, so the plate has a heavy
-           side instead of reading as wallpaper. */
+        /* Bias the ink toward one corner so the plate has a heavy side. */
         function focus(x, y) {
             const dx = x - w * 0.68;
             const dy = y - h * 0.32;
@@ -314,9 +279,8 @@
 
         /* ---- The sheet ---- */
 
-        /* Every corner of every cell of every screen, inked or not: the field
-           re-prints itself every few seconds and a dot has to be able to come
-           back where it went out. */
+        /* Every cell corner of every screen, inked or not, because the field
+           re-prints every few seconds and a dot can come back. */
         function layout() {
             const span = Math.ceil(Math.hypot(w, h) / 2 / ruling) + 2;
             drawInk = Math.pow(MIN_R / (ruling * DOT_MAX), 1 / DOT_GAMMA);
@@ -340,8 +304,7 @@
                         const y = h / 2 + lx * sa + ly * ca;
                         if (x < -ruling || x > w + ruling || y < -ruling || y > h + ruling) continue;
 
-                        /* The copy's own clear zone, measured off its box and
-                           feathered so the screen does not end on a line. */
+                        /* Copy clear zone, feathered so the screen fades out. */
                         const dx = Math.max(contentZone.left - x, 0, x - contentZone.right);
                         const dy = Math.max(contentZone.top - y, 0, y - contentZone.bottom);
                         const clear = 1 - smoothstep(clamp01(Math.hypot(dx, dy) / CONTENT_FEATHER));
@@ -383,11 +346,8 @@
             if (dotsOut) dotsOut.textContent = String(total);
         }
 
-        /* A resize is a new sheet, printed once. The five-second re-print keeps
-           the sheet and eases the ink onto the new field: the noise is seeded
-           into the thousands and the fbm multiplies its coordinates up from
-           there, so a step of a hundredth of a phase is a whole new field
-           rather than a nudge. */
+        /* A resize is a new sheet, built and printed once. After that the
+           five-second re-print eases the ink onto the new field. */
         function build() {
             phase = FIELD_PHASE + time * FIELD_RATE;
             calibrate();
@@ -424,9 +384,8 @@
             return top + (bottom - top) * ty;
         }
 
-        /* Opal's buffer pass: decay the lot, then lay a splat over the pointer as
-           wide as the pointer is fast. Distance is taken in sheet heights, so
-           the splat stays round on a wide sheet. */
+        /* Opal's buffer pass: decay the buffer, then lay a splat over the
+           pointer as wide as the pointer is fast. */
         function updateTrail(dt) {
             const decay = Math.pow(TRAIL_DECAY, dt / FRAME);
             for (let i = 0; i < trail.length; i += 1) trail[i] *= decay;
@@ -458,8 +417,7 @@
             }
         }
 
-        /* The eighth power is the whole trick: a splat has to be nearly white to
-           take any ink off a dot. */
+        /* The eighth power keeps ink on all but the very centre of a splat. */
         function eraseAt(x, y) {
             const value = sampleTrail(x, y);
             return value <= 0 ? 0 : Math.pow(value, TRAIL_ERASE);
@@ -489,8 +447,7 @@
             return damping;
         }
 
-        /* The buttons lean toward the pointer — the hero's other pointer
-           affordance, and nothing to do with the plate. */
+        /* Magnetic buttons; unrelated to the plate. */
         function initMagnets() {
             const off = { start() {}, stop() {}, measure() {} };
             if (reduceMotion || !hasPointer) return off;
@@ -628,8 +585,7 @@
                 dirty = true;
             }
 
-            /* The trail is the only clock the plate has: Opal stops advancing
-               it the moment the pointer's velocity has settled. */
+            /* The trail only advances while the pointer is still settling. */
             if (damping) {
                 updateTrail(dt);
                 dirty = true;
@@ -691,9 +647,8 @@
                 const y = evt.clientY - rect.top;
                 pointer.active = x > 0 && x < w && y > 0 && y < h;
 
-                /* pointerTime starts at zero, as Opal's clock does, so the first
-                   move of the page measures against the whole page life and
-                   opens no hole. */
+                /* pointerTime starts at zero, so the first move of the page
+                   measures against the whole page life and opens no hole. */
                 const now = evt.timeStamp || performance.now();
                 const elapsed = Math.max(now - pointerTime, 1);
                 pointerTime = now;

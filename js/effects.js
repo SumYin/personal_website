@@ -1,14 +1,5 @@
-/* Playground — interactive effect registry.
-   Each effect attaches to a card via its data-fx attribute (see attachCard).
-   Registry:
-     - 'lorenz-attractor' — animated Lorenz strange attractor (canvas)
-     - 'vector-field'     — field lines that bend toward the cursor (canvas)
-     - 'molecules'        — molecules drawn from atom/bond tables (canvas)
-     - 'terminal-cli'     — a self-typing fake terminal (DOM)
-     - 'game-of-life'     — Conway's cellular automaton (canvas)
-     - 'boids'            — Reynolds flocking simulation (canvas)
-     - 'harmonograph'     — damped Lissajous curves (canvas)
-*/
+/* Interactive effects for the playground cards. Each effect is registered
+   under a data-fx name and attaches itself to the matching card. */
 
 (function () {
   'use strict';
@@ -23,14 +14,12 @@
     'harmonograph': createHarmonographEffect,
   };
 
-  // Exposed so the Playground modal can mount a live preview of an effect.
+  // Exposed so the playground modal can mount a live preview.
   window.PlaygroundEffects = registry;
 
   const controllers = new WeakMap();
 
-  // -------------------------
-  // Shared helpers
-  // -------------------------
+  // ---- Shared helpers ----
 
   function parseRgbTriplet(cssValue) {
     const parts = String(cssValue).trim().split(',').map(p => Number(p.trim())).filter(n => Number.isFinite(n));
@@ -41,7 +30,6 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp01(x) { return Math.max(0, Math.min(1, x)); }
 
-  // Theme colors (neobrutalist palette)
   const NEO_PRIMARY  = [34, 197, 94];   // #22c55e green
   const NEO_DANGER   = [239, 68, 68];   // red
   const NEO_WARNING  = [234, 179, 8];   // yellow
@@ -54,9 +42,7 @@
     return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a})`;
   }
 
-  // -------------------------
-  // Card attachment
-  // -------------------------
+  // ---- Card attachment ----
 
   function attachCard(card) {
     const fxName = (card.dataset.fx || '').trim();
@@ -110,9 +96,7 @@
     init();
   }
 
-  // =========================================================================
-  // Effect: vector-field (Physics)
-  // =========================================================================
+  // ---- Effect: vector-field (Physics) ----
 
   function createVectorFieldEffect(card) {
     const canvas = card.querySelector('canvas.fx-canvas');
@@ -282,9 +266,7 @@
     };
   }
 
-  // =========================================================================
-  // Effect: molecules (Chemistry)
-  // =========================================================================
+  // ---- Effect: molecules (Chemistry) ----
 
   function createMoleculesEffect(card) {
     const canvas = card.querySelector('canvas.fx-canvas');
@@ -533,9 +515,7 @@
     };
   }
 
-  // =========================================================================
-  // Effect: lorenz-attractor (Math AA) — one random seed per hover
-  // =========================================================================
+  // ---- Effect: lorenz-attractor (Math AA) ----
 
   function createLorenzAttractorEffect(card) {
     const canvas = card.querySelector('canvas.fx-canvas');
@@ -717,9 +697,7 @@
     };
   }
 
-  // =========================================================================
-  // Effect: terminal-cli (Computer Science) — type commands and auto-scroll
-  // =========================================================================
+  // ---- Effect: terminal-cli (Computer Science) ----
 
   function createTerminalCliEffect(card) {
     const linesEl = card.querySelector('.fx-terminal-lines');
@@ -850,9 +828,7 @@
     };
   }
 
-  // =========================================================================
-  // Effect: game-of-life — Conway's cellular automaton
-  // =========================================================================
+  // ---- Effect: game-of-life ----
 
   function createGameOfLifeEffect(card) {
     const canvas = card.querySelector('canvas.fx-canvas');
@@ -999,9 +975,7 @@
     };
   }
 
-  // =========================================================================
-  // Effect: boids — Reynolds flocking (separation, alignment, cohesion)
-  // =========================================================================
+  // ---- Effect: boids ----
 
   function createBoidsEffect(card) {
     const canvas = card.querySelector('canvas.fx-canvas');
@@ -1176,9 +1150,7 @@
     };
   }
 
-  // =========================================================================
-  // Effect: harmonograph — sum of damped sine waves (Lissajous figures)
-  // =========================================================================
+  // ---- Effect: harmonograph ----
 
   function createHarmonographEffect(card) {
     const canvas = card.querySelector('canvas.fx-canvas');

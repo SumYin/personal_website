@@ -24,3 +24,12 @@ _*/
 # Remove js files in tools folder
 # ---------------------------------------------------------------------------
 pixel.js
+
+# ---------------------------------------------------------------------------
+# IB formula-booklet source material and build tooling.
+# The original IB booklets under formulas/ are copyrighted and must never be
+# published, and neither must the scripts, page renders or PDFs used to turn
+# them into the re-created pages under ib-formulas/. Those build files live in
+# _formulas/, which the _*/ rule above already excludes.
+# ---------------------------------------------------------------------------
+formulas/

@@ -1,11 +1,6 @@
-/**
- * tools/why.js — dev only
- * ---------------------------------------------------------------------------
- * Asks Chrome which CSS rules actually apply to an element and which one wins.
- * Uses the CDP CSS domain, i.e. the same resolver the DevTools Styles pane
- * shows, instead of guessing at specificity from the source order.
- *
- *   node tools/why.js <url> "<selector>" [--theme=light|dark] [property]
+/** tools/why.js (dev only)
+ * Asks Chrome's CDP CSS domain which rules apply to an element.
+ * node tools/why.js <url> "<selector>" [--theme=light|dark] [property]
  */
 
 const { spawn } = require('node:child_process');
@@ -111,10 +106,8 @@ async function main() {
         const found = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector });
         if (!found.nodeId) throw new Error(`selector matched nothing: ${selector}`);
 
-        // --hover forces :hover through the CSS domain. Real mouse events are
-        // unreliable for *measuring* a hover style: the transition is still
-        // running when you read, so you get an interpolated value rather than
-        // the style the rule actually produces.
+        // --hover forces :hover via the CSS domain; real mouse events read an
+        // interpolated value while the transition is still running.
         if (rest.includes('--hover')) {
             await send('CSS.forcePseudoState', {
                 nodeId: found.nodeId,
@@ -137,8 +130,7 @@ async function main() {
             const rule = m.rule;
             const origin = rule.origin || 'regular';
             const media = (rule.media || []).map((x) => x.text).join(' ');
-            // Print every declared property, so a rule that sets padding via a
-            // shorthand or a longhand we did not ask about is still visible.
+            // Print every declared property, including shorthands we did not ask about.
             const props = rule.style.cssProperties
                 .filter((p) => p.name && p.value && p.name !== 'box-sizing')
                 .map((p) => `${p.name}: ${p.value}${p.important ? ' !important' : ''}`);

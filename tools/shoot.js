@@ -1,17 +1,6 @@
-/**
- * tools/shoot.js — headless screenshot + console harness (dev only)
- * ---------------------------------------------------------------------------
- * Drives Chrome over the DevTools Protocol with no npm dependencies: launches
- * a headless instance, loads a URL from the local dev server, records console
- * output and page errors, optionally runs a JS expression, and writes a PNG.
- *
- *   node tools/shoot.js <url> <out.png> [width] [height]
- *        [--full] [--eval=js] [--theme=light|dark]
- *        [--hover=x,y] [--click=x,y] [--settle=ms]
- *
- * --theme seeds the stored preference before the page loads, which is the only
- * reliable way to screenshot a theme: js/theme.js re-applies the stored value
- * on load and will overwrite an attribute set after the fact.
+/** tools/shoot.js (dev only)
+ * Screenshots a URL and prints its console output, via CDP.
+ * node tools/shoot.js <url> <out.png> [w] [h] [flags]
  */
 
 const { spawn } = require('node:child_process');
@@ -156,11 +145,8 @@ async function main() {
             width, height, deviceScaleFactor: 1, mobile: false,
         });
 
-        // --theme=light|dark seeds the stored preference before any page script
-        // runs. Setting the attribute after load does not work: js/theme.js
-        // re-applies the preference (defaulting to light) and overwrites it, so
-        // a late eval silently renders the wrong theme. This has to happen via
-        // addScriptToEvaluateOnNewDocument, i.e. before navigation.
+        // --theme must be seeded before navigation: js/theme.js re-applies the
+        // stored preference on load and overwrites a later attribute.
         const themeFlag = flags.find((f) => f.startsWith('--theme='));
         if (themeFlag) {
             const theme = themeFlag.split('=')[1];
@@ -168,10 +154,7 @@ async function main() {
                 throw new Error(`--theme must be light or dark, got "${theme}"`);
             }
             await send('Page.addScriptToEvaluateOnNewDocument', {
-                // Runs before the document exists on the very first pass, so
-                // documentElement can legitimately be null here — guard rather
-                // than throw, or the page reports a console exception. Setting
-                // the attribute is only a head start; theme.js finishes the job.
+                // documentElement can be null on the first pass; guard it.
                 source: `try { localStorage.setItem('sumyin-theme-preference', ${JSON.stringify(theme)}); } catch (e) {}
                          try { document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)}); } catch (e) {}`,
             });
@@ -191,16 +174,12 @@ async function main() {
 
         await sleep(settleMs);
 
-        // The site sets `scroll-behavior: smooth`, which makes a scripted
-        // scroll animate over several hundred milliseconds — long enough that
-        // the screenshot fires mid-flight and captures the wrong section. Kill
-        // it once the page has settled so any --eval scroll lands instantly.
+        // scroll-behavior: smooth makes scripted scrolls animate; the screenshot can
+        // fire mid-flight. Disable it after the page settles.
         await send('Runtime.evaluate', {
             expression: "document.documentElement.style.scrollBehavior = 'auto';",
         });
 
-        // --hover=x,y dispatches a *real* mouse move so :hover and pointer
-        // listeners behave exactly as they would for a user.
         const hoverFlag = flags.find((f) => f.startsWith('--hover='));
         if (hoverFlag) {
             const [hx, hy] = hoverFlag.split('=')[1].split(',').map(Number);
