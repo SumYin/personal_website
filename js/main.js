@@ -230,11 +230,79 @@ document.addEventListener('DOMContentLoaded', function () {
         const modal = document.getElementById('projectModal');
         const modalClose = document.getElementById('modalClose');
         const modalTitle = document.getElementById('modalTitle');
+        const modalMedia = document.getElementById('modalMedia');
         const modalImage = document.getElementById('modalImage');
+        const modalSpinner = document.getElementById('modalSpinner');
         const modalCounter = document.getElementById('modalCounter');
         if (!modal) return;
 
         let lastFocus = null;
+        let activeLoadId = 0;
+        let activeFullLoader = null;
+        const loadedFullUrls = new Set();
+
+        function cancelActiveLoad() {
+            activeLoadId += 1;
+            if (activeFullLoader) {
+                activeFullLoader.onload = null;
+                activeFullLoader.onerror = null;
+                activeFullLoader.removeAttribute('src');
+                activeFullLoader = null;
+            }
+        }
+
+        function setModalLoading(isLoading) {
+            if (modalSpinner) {
+                modalSpinner.hidden = !isLoading;
+            }
+            if (modalMedia) {
+                modalMedia.classList.toggle('is-loading', isLoading);
+                if (isLoading) {
+                    modalMedia.setAttribute('aria-busy', 'true');
+                } else {
+                    modalMedia.removeAttribute('aria-busy');
+                }
+            }
+        }
+
+        function applyMediaRatio(width, height) {
+            if (modalMedia && width > 0 && height > 0) {
+                modalMedia.style.setProperty('--neo-modal-ratio', String(width / height));
+            }
+        }
+
+        function resolveHref(url) {
+            try {
+                return new URL(url, window.location.href).href;
+            } catch {
+                return url;
+            }
+        }
+
+        function finishFullImage(loadId, fullUrl, fullImg) {
+            if (loadId !== activeLoadId || !activeFullLoader) return;
+            activeFullLoader = null;
+            loadedFullUrls.add(fullUrl);
+            if (fullImg.naturalWidth > 0 && fullImg.naturalHeight > 0) {
+                applyMediaRatio(fullImg.naturalWidth, fullImg.naturalHeight);
+            }
+            if (modalImage) {
+                modalImage.src = fullImg.currentSrc || fullUrl;
+                modalImage.style.display = 'block';
+            }
+            setModalLoading(false);
+        }
+
+        function startFullImageDecode(loadId, fullUrl, fullImg) {
+            if (typeof fullImg.decode === 'function') {
+                fullImg.decode().then(
+                    function () { finishFullImage(loadId, fullUrl, fullImg); },
+                    function () { finishFullImage(loadId, fullUrl, fullImg); }
+                );
+            } else {
+                finishFullImage(loadId, fullUrl, fullImg);
+            }
+        }
 
         function openFor(item) {
             const behanceUrl = item.getAttribute('data-behance');
@@ -245,6 +313,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const imageUrl = item.getAttribute('data-image');
             if (!imageUrl) return;
+
+            cancelActiveLoad();
+            const loadId = activeLoadId;
 
             const titleEl = item.querySelector('.neo-project-title');
             const catEl = item.querySelector('.neo-project-category');
@@ -260,10 +331,59 @@ document.addEventListener('DOMContentLoaded', function () {
                     String(index + 1).padStart(2, '0') + ' / ' + String(galleryItems.length).padStart(2, '0');
             }
 
+            const cardImg = item.querySelector('.neo-project-image img');
+            const fullUrl = resolveHref(imageUrl);
+            const rawPreviewUrl = (cardImg && (cardImg.currentSrc || cardImg.getAttribute('src'))) || getThumbUrl(imageUrl);
+            const previewUrl = resolveHref(rawPreviewUrl);
+            const hasDistinctPreview = previewUrl !== fullUrl;
+            const alreadyLoadedFull = loadedFullUrls.has(fullUrl);
+            const hasCardSize = Boolean(cardImg && cardImg.complete && cardImg.naturalWidth > 0 && cardImg.naturalHeight > 0);
+
+            if (modalMedia) {
+                modalMedia.style.removeProperty('--neo-modal-ratio');
+            }
+            if (hasCardSize) {
+                applyMediaRatio(cardImg.naturalWidth, cardImg.naturalHeight);
+            }
+
             if (modalImage) {
-                modalImage.src = imageUrl;
+                modalImage.onload = function () {
+                    if (loadId !== activeLoadId) return;
+                    if (modalMedia && !modalMedia.style.getPropertyValue('--neo-modal-ratio')) {
+                        applyMediaRatio(modalImage.naturalWidth, modalImage.naturalHeight);
+                    }
+                };
+                modalImage.onerror = null;
                 modalImage.alt = label;
+                modalImage.src = alreadyLoadedFull ? fullUrl : previewUrl;
                 modalImage.style.display = 'block';
+            }
+
+            const shouldLoadFull = !alreadyLoadedFull && (hasDistinctPreview || !hasCardSize);
+
+            if (shouldLoadFull) {
+                setModalLoading(true);
+                const fullImg = new Image();
+                fullImg.decoding = 'async';
+                activeFullLoader = fullImg;
+
+                fullImg.onload = function () {
+                    if (loadId !== activeLoadId) return;
+                    startFullImageDecode(loadId, fullUrl, fullImg);
+                };
+
+                fullImg.onerror = function () {
+                    if (loadId !== activeLoadId) return;
+                    activeFullLoader = null;
+                    setModalLoading(false);
+                };
+
+                fullImg.src = fullUrl;
+                if (fullImg.complete && fullImg.naturalWidth > 0) {
+                    startFullImageDecode(loadId, fullUrl, fullImg);
+                }
+            } else {
+                setModalLoading(false);
             }
 
             lastFocus = document.activeElement;
@@ -284,11 +404,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         function closeModal() {
+            cancelActiveLoad();
+            setModalLoading(false);
             modal.classList.remove('active');
             modal.setAttribute('aria-hidden', 'true');
             if (modalImage) {
+                modalImage.onload = null;
+                modalImage.onerror = null;
                 modalImage.removeAttribute('src');
                 modalImage.style.display = 'none';
+            }
+            if (modalMedia) {
+                modalMedia.style.removeProperty('--neo-modal-ratio');
             }
             document.body.style.overflow = '';
             if (lastFocus && lastFocus.focus) lastFocus.focus();

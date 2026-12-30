@@ -1772,20 +1772,147 @@ a:hover {
     display: block;
 }
 
-/* Framed media stage: the thin border the gallery cards use, scaled up. */
+/* Framed media stage: the thin border the gallery cards use, scaled to the
+   artwork's aspect ratio so the preview and full-res share one steady box. */
 .neo-modal-media {
+    --neo-modal-media-max-h: min(78vh, calc(92vh - 7rem));
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    width: min(100%, calc(var(--neo-modal-media-max-h) * var(--neo-modal-ratio, 1.5)));
+    max-width: 100%;
+    max-height: var(--neo-modal-media-max-h);
+    aspect-ratio: var(--neo-modal-ratio, auto);
     border: var(--neo-border-width) solid var(--neo-border-color);
     background-color: var(--neo-gray-100);
     overflow: hidden;
 }
 
+.neo-modal-media.is-loading:not([style*="--neo-modal-ratio"]) {
+    min-height: 240px;
+}
+
 .neo-modal-media img {
-    max-height: 78vh;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: var(--neo-modal-media-max-h);
+    object-fit: contain;
+}
+
+.neo-modal-spinner-badge {
+    position: absolute;
+    right: var(--neo-space-sm);
+    bottom: var(--neo-space-sm);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background-color: rgba(var(--neo-overlay-rgb), 0.72);
+    border: var(--neo-border-width) solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    pointer-events: none;
+}
+
+.neo-modal-spinner-badge[hidden] {
+    display: none;
+}
+
+@property --neo-arc-start {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --neo-arc-end {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --neo-progress-dash-animation {
+    syntax: "*";
+    inherits: false;
+    initial-value: , neo-progress-dash 3s ease-in-out infinite;
+}
+
+.neo-modal-spinner {
+    --_from: calc(90deg + var(--neo-arc-start, 0deg));
+    --_to: calc(90deg + var(--neo-arc-end, 158deg));
+    --size: 16px;
+    --thickness: 2px;
+    --spinner-color: var(--neo-on-inverse);
+    --track-color: rgba(255, 255, 255, 0.24);
+    --spinner-duration: 1.5s;
+    --_used-spinner-duration: var(--spinner-duration);
+
+    position: relative;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: conic-gradient(
+        from var(--_from),
+        var(--spinner-color) calc(var(--_to) - var(--_from)),
+        transparent 0
+    ) var(--track-color);
+    animation:
+        neo-progress-spin var(--_used-spinner-duration) linear infinite
+        var(--neo-progress-dash-animation, );
+}
+
+@supports (background-clip: border-area) {
+    .neo-modal-spinner {
+        background-clip: border-area;
+        border: var(--thickness) solid transparent;
+        background-origin: border-box;
+    }
+}
+
+@supports not (background-clip: border-area) {
+    .neo-modal-spinner {
+        --clip-boundary: calc(100% - var(--thickness));
+        mask-image: radial-gradient(
+            farthest-side,
+            transparent var(--clip-boundary),
+            black var(--clip-boundary)
+        );
+        border: 0;
+    }
+}
+
+@media (forced-colors: active) {
+    .neo-modal-spinner {
+        forced-color-adjust: none;
+        --spinner-color: CanvasText;
+        --track-color: Canvas;
+    }
+}
+
+@keyframes neo-progress-spin {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@keyframes neo-progress-dash {
+    from {
+        --neo-arc-start: 0deg;
+        --neo-arc-end: 48deg;
+    }
+    50% {
+        --neo-arc-start: 100deg;
+        --neo-arc-end: 330deg;
+    }
+    to {
+        --neo-arc-start: 360deg;
+        --neo-arc-end: 408deg;
+    }
 }
 
 
@@ -2152,6 +2279,9 @@ a:hover {
         transform: none;
         transition: none;
     }
+
+.neo-modal-spinner {
+    animation: none !important;
 }
 
 
