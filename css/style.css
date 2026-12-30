@@ -2280,13 +2280,8 @@ a:hover {
         transition: none;
     }
 
-    .neo-modal-spinner {
-        --_used-spinner-duration: 6s;
-        --neo-progress-dash-animation: ;
-        --neo-arc-end: 158deg;
-        animation-duration: 6s !important;
-        animation-iteration-count: infinite !important;
-    }
+.neo-modal-spinner {
+    animation: none !important;
 }
 
 
