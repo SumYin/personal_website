@@ -20,8 +20,9 @@ For every image in the queue, in one pass:
 1. Writes the original to `images/<name>.<ext>` (the bytes you dropped, untouched).
 2. Runs `scripts/generate-thumbs.sh`, which builds `images/thumbs/<name>.webp` —
    1600px wide, quality 82, never upscaled. That is the file the gallery grid and
-   the footer carousel actually download; the full-size original is only ever
-   opened in the lightbox.
+   the footer carousel actually download. The lightbox shows this preview while
+   the full-size original loads and decodes, then swaps it in with a loading
+   indicator shown until it is ready.
 3. Appends the entry to `data/projects.json`, with the field order already used
    in that file: `id`, `title`, `category`, `image`, `alt`, `behance`.
 4. Stamps `sitemap.xml`'s `/art/` `lastmod` with today's date (toggleable).
