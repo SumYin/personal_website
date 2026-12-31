@@ -218,6 +218,10 @@ entries, renames files on disk, and reports the things that quietly rot: entries
 whose image is gone, thumbnails that are missing or older than their original,
 and images sitting in `images/` that nothing references.
 
+In the gallery lightbox, the thumbnail appears first while the full-size
+original loads and decodes; the original replaces it when ready, with a small
+loading indicator in the meantime.
+
 It writes nothing outside `images/`, `images/thumbs/`, `data/projects.json` and
 `sitemap.xml`, backs up `data/projects.json` into the ignored `_studio/backups/`
 before every change, and only answers to loopback. Thumbnails are still
